@@ -84,10 +84,16 @@ public abstract class IntegrationTestBase {
         return prefix + System.nanoTime() + SEQUENCE.incrementAndGet();
     }
 
+    /** Short unique code: prefix + base-36 sequence + random suffix (max ~12 chars). */
+    protected static String code(String prefix) {
+        return prefix + Integer.toString(SEQUENCE.incrementAndGet(), 36).toUpperCase()
+                + Long.toString(ThreadLocalRandom.current().nextLong(60_466_176L), 36).toUpperCase();
+    }
+
     protected Organization organization() {
         Organization organization = new Organization();
         organization.setName(unique("Org "));
-        organization.setCode(unique("ORG").substring(0, 20));
+        organization.setCode(code("ORG"));
         organization.setActive(true);
         return organizationRepository.save(organization);
     }
@@ -108,7 +114,7 @@ public abstract class IntegrationTestBase {
     protected Course course(Organization organization, String fee) {
         Course course = new Course();
         course.setName("Java Full Stack");
-        course.setCode(unique("C").substring(0, 12));
+        course.setCode(code("C"));
         course.setFee(new BigDecimal(fee));
         course.setActive(true);
         course.setOrganization(organization);
@@ -118,7 +124,7 @@ public abstract class IntegrationTestBase {
     protected Batch batch(Course course, User trainer, int capacity) {
         Batch batch = new Batch();
         batch.setName(unique("Batch "));
-        batch.setCode(unique("B").substring(0, 12));
+        batch.setCode(code("B"));
         batch.setStartDate(LocalDate.now().minusDays(10));
         batch.setEndDate(LocalDate.now().plusDays(80));
         batch.setStartTime(LocalTime.of(9, 0));

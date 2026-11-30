@@ -29,8 +29,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -62,10 +62,10 @@ jobs:
           --health-cmd="mysqladmin ping -h localhost -proot"
           --health-interval=10s --health-timeout=5s --health-retries=12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -76,7 +76,12 @@ jobs:
           git worktree add ../legacy a3569d9545d5a77b7e8c35f798f48669992f40bc
           cd ../legacy/backend
           chmod +x mvnw
-          LUMIORA_BOOTSTRAP_ADMIN_PASSWORD=LegacyAdmin123 ./mvnw -B -ntp test
+          # The legacy main branch fails to finish booting (broken PaymentRepository
+          # query), but Hibernate creates the schema before that point.
+          LUMIORA_BOOTSTRAP_ADMIN_PASSWORD=LegacyAdmin123 ./mvnw -B -ntp test || true
+          TABLES=$(mysql -h127.0.0.1 -uroot -proot lumiora -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='lumiora'")
+          echo "Legacy schema has $TABLES tables"
+          test "$TABLES" -ge 20
 
       - name: Compare V1 baseline with the legacy schema
         continue-on-error: true
@@ -104,6 +109,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build image
         run: docker build -t lumiora-backend:ci backend
