@@ -84,7 +84,6 @@ jobs:
           test "$TABLES" -ge 20
 
       - name: Compare V1 baseline with the legacy schema
-        continue-on-error: true
         run: |
           Q="SELECT table_name, column_name, column_type, is_nullable FROM information_schema.columns
              WHERE table_schema = DATABASE() ORDER BY table_name, column_name"

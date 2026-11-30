@@ -77,7 +77,7 @@ CREATE TABLE student_profiles (
     user_id               BIGINT NOT NULL,
     admission_number      VARCHAR(50),
     date_of_birth         DATE,
-    gender                ENUM ('MALE','FEMALE','OTHER','PREFER_NOT_TO_SAY'),
+    gender                ENUM ('FEMALE','MALE','OTHER','PREFER_NOT_TO_SAY'),
     address               VARCHAR(255),
     city                  VARCHAR(100),
     state                 VARCHAR(100),
@@ -132,7 +132,7 @@ ALTER TABLE fee_accounts
     ADD INDEX idx_fee_accounts_due (active, due_date);
 
 ALTER TABLE payments
-    MODIFY COLUMN payment_method ENUM ('CASH','UPI','CARD','BANK_TRANSFER','CHEQUE','ONLINE','OTHER') NOT NULL,
+    MODIFY COLUMN payment_method ENUM ('BANK_TRANSFER','CARD','CASH','CHEQUE','ONLINE','OTHER','UPI') NOT NULL,
     ADD COLUMN receipt_number VARCHAR(40) NULL,
     ADD COLUMN recorded_by_id BIGINT NULL,
     ADD COLUMN cancelled_at DATETIME(6) NULL,
@@ -160,7 +160,7 @@ CREATE TABLE online_payment_orders (
     created_by_id      BIGINT,
     amount             DECIMAL(12, 2) NOT NULL,
     currency           VARCHAR(3)     NOT NULL,
-    status             ENUM ('CREATED','PAID','FAILED') NOT NULL,
+    status             ENUM ('CREATED','FAILED','PAID') NOT NULL,
     gateway_payment_id VARCHAR(100),
     payment_id         BIGINT,
     failure_reason     VARCHAR(500),
@@ -186,13 +186,9 @@ ALTER TABLE leads
 -- ---------------------------------------------------------------------
 -- New enum values
 -- ---------------------------------------------------------------------
-ALTER TABLE audit_logs MODIFY COLUMN action ENUM (
-    'CREATE','UPDATE','DELETE','LOGIN','LOGOUT','VIEW','DOWNLOAD','UPLOAD','PAYMENT','STATUS_CHANGE','EXPORT',
-    'LOGIN_FAILED','PASSWORD_CHANGE','PASSWORD_RESET','CONVERT') NOT NULL;
+ALTER TABLE audit_logs MODIFY COLUMN action ENUM ('CONVERT','CREATE','DELETE','DOWNLOAD','EXPORT','LOGIN','LOGIN_FAILED','LOGOUT','PASSWORD_CHANGE','PASSWORD_RESET','PAYMENT','STATUS_CHANGE','UPDATE','UPLOAD','VIEW') NOT NULL;
 
-ALTER TABLE notifications MODIFY COLUMN type ENUM (
-    'GENERAL','ANNOUNCEMENT','BATCH','ATTENDANCE','FEE','PAYMENT','LEAD','SYSTEM',
-    'ENROLLMENT','EXAM','ASSIGNMENT','CERTIFICATE') NOT NULL;
+ALTER TABLE notifications MODIFY COLUMN type ENUM ('ANNOUNCEMENT','ASSIGNMENT','ATTENDANCE','BATCH','CERTIFICATE','ENROLLMENT','EXAM','FEE','GENERAL','LEAD','PAYMENT','SYSTEM') NOT NULL;
 
 -- ---------------------------------------------------------------------
 -- Supporting indexes for common filters
