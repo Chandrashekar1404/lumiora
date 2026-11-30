@@ -1,40 +1,20 @@
 package com.lumiora.dashboard.dto;
 
+import com.lumiora.fee.dto.FinanceSummaryResponse;
+import com.lumiora.fee.entity.PaymentMethod;
+
 import java.math.BigDecimal;
+import java.util.List;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+/** Finance totals plus a 12-month collection trend and a payment-method split. */
+public record FinanceDashboardResponse(
+        FinanceSummaryResponse summary,
+        List<MonthlyCollection> monthlyCollections,
+        List<MethodCollection> collectionsByMethod) {
 
-@Getter
-@Setter
-@NoArgsConstructor
-public class FinanceDashboardResponse {
+    public record MonthlyCollection(int year, int month, BigDecimal amount) {
+    }
 
-    private String scopeType;
-
-    private Long organizationId;
-
-    private long totalFeeAccounts;
-
-    private BigDecimal totalFees;
-    private BigDecimal totalDiscount;
-    private BigDecimal totalPayable;
-    private BigDecimal totalPaid;
-    private BigDecimal totalBalance;
-
-    private long pendingFeeAccounts;
-    private long partiallyPaidFeeAccounts;
-    private long paidFeeAccounts;
-    private long cancelledFeeAccounts;
-
-    private long overdueFeeAccounts;
-
-    private long totalPayments;
-
-    private long successfulPaymentCount;
-    private BigDecimal successfulPaymentAmount;
-
-    private long cancelledPaymentCount;
-    private BigDecimal cancelledPaymentAmount;
+    public record MethodCollection(PaymentMethod method, long count, BigDecimal amount) {
+    }
 }

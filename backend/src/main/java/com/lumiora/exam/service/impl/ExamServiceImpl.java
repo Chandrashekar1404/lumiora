@@ -1,5 +1,10 @@
 package com.lumiora.exam.service.impl;
 
+import com.lumiora.audit.entity.AuditAction;
+import com.lumiora.audit.service.AuditService;
+import com.lumiora.notification.entity.NotificationType;
+import com.lumiora.notification.service.NotificationPublisher;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -50,6 +55,12 @@ public class ExamServiceImpl
 
 
     private final ExamRepository examRepository;
+
+
+    private final AuditService auditService;
+
+
+    private final NotificationPublisher notificationPublisher;
 
     private final ExamResultRepository examResultRepository;
 
@@ -139,6 +150,14 @@ public class ExamServiceImpl
 
         Exam saved =
                 examRepository.save(exam);
+
+        auditService.log(AuditAction.CREATE, "Exam", saved.getId(),
+                saved.getOrganization().getId(), "Exam scheduled: " + saved.getName());
+        notificationPublisher.notifyBatch(saved.getBatch(), NotificationType.EXAM,
+                "Exam scheduled: " + saved.getName(),
+                "\"" + saved.getName() + "\" is scheduled on " + saved.getExamDate()
+                        + " for " + saved.getBatch().getName() + ".",
+                true);
 
 
         return toExamResponse(
@@ -774,6 +793,15 @@ public class ExamServiceImpl
                         result
                 );
 
+        auditService.log(AuditAction.CREATE, "ExamResult", saved.getId(),
+                saved.getOrganization().getId(), "Result recorded: " + saved.getMarks());
+        notificationPublisher.notify(saved.getStudent(), NotificationType.EXAM,
+                "Result published: " + saved.getExam().getName(),
+                "Your result for " + saved.getExam().getName() + ": " + saved.getMarks() + " / "
+                        + saved.getExam().getMaxMarks()
+                        + (saved.getGrade() != null ? " (grade " + saved.getGrade() + ")" : "") + ".",
+                true);
+
 
         return toResultResponse(
                 examResultRepository
@@ -1112,6 +1140,9 @@ public class ExamServiceImpl
                 examResultRepository.save(
                         result
                 );
+
+        auditService.log(AuditAction.UPDATE, "ExamResult", updated.getId(),
+                updated.getOrganization().getId(), "Result updated: " + updated.getMarks());
 
 
         return toResultResponse(

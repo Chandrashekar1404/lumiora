@@ -1,27 +1,28 @@
 package com.lumiora.dto.organization;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.lumiora.organization.entity.Organization;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-public class OrganizationResponse {
+import java.time.LocalDateTime;
 
-    private Long id;
+public record OrganizationResponse(
+        Long id,
+        String name,
+        String code,
+        String email,
+        String phone,
+        String address,
+        boolean active,
+        LocalDateTime createdAt) {
 
-    private String name;
-
-    private String code;
-
-    private String email;
-
-    private String phone;
-
-    private String address;
-
-    private boolean active;
+    public static OrganizationResponse from(Organization organization) {
+        return new OrganizationResponse(
+                organization.getId(),
+                organization.getName(),
+                organization.getCode(),
+                organization.getEmail(),
+                organization.getPhone(),
+                organization.getAddress(),
+                organization.isActive(),
+                organization.getCreatedAt());
+    }
 }

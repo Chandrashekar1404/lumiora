@@ -1,91 +1,36 @@
 package com.lumiora.trainer.dto;
 
+import com.lumiora.entity.auth.User;
 import com.lumiora.entity.auth.UserStatus;
+import com.lumiora.trainer.entity.TrainerProfile;
 
-public class TrainerResponse {
+import java.time.LocalDateTime;
 
-    private Long id;
-    private String firstName;
-    private String lastName;
-    private String email;
-    private String phone;
-    private UserStatus status;
-    private Long organizationId;
+public record TrainerResponse(
+        Long id,
+        String firstName,
+        String lastName,
+        String fullName,
+        String email,
+        String phone,
+        UserStatus status,
+        Long organizationId,
+        long activeBatches,
+        LocalDateTime createdAt,
+        TrainerProfileData profile) {
 
-    public TrainerResponse() {
-    }
-
-    public TrainerResponse(
-            Long id,
-            String firstName,
-            String lastName,
-            String email,
-            String phone,
-            UserStatus status,
-            Long organizationId
-    ) {
-        this.id = id;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.email = email;
-        this.phone = phone;
-        this.status = status;
-        this.organizationId = organizationId;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public UserStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(UserStatus status) {
-        this.status = status;
-    }
-
-    public Long getOrganizationId() {
-        return organizationId;
-    }
-
-    public void setOrganizationId(Long organizationId) {
-        this.organizationId = organizationId;
+    public static TrainerResponse from(User user, TrainerProfile profile, long activeBatches) {
+        return new TrainerResponse(
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getStatus(),
+                user.getOrganization() != null ? user.getOrganization().getId() : null,
+                activeBatches,
+                user.getCreatedAt(),
+                TrainerProfileData.from(profile));
     }
 }

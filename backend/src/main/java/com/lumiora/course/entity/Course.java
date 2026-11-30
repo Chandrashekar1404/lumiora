@@ -9,13 +9,18 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
+
 @Entity
-@Table(name = "courses")
+@Table(name = "courses", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_course_org_code", columnNames = {"organization_id", "code"})
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -33,8 +38,8 @@ public class Course extends BaseEntity {
     @Column(length = 100)
     private String duration;
 
-    @Column
-    private Double fee;
+    @Column(precision = 12, scale = 2)
+    private BigDecimal fee;
 
     @Column(nullable = false)
     private boolean active = true;

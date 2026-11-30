@@ -1,12 +1,19 @@
 package com.lumiora.service;
 
-import java.util.List;
+import com.lumiora.dto.response.PageResponse;
+import com.lumiora.dto.user.UserCreateRequest;
+import com.lumiora.dto.user.UserResponse;
+import com.lumiora.dto.user.UserUpdateRequest;
+import com.lumiora.entity.auth.User;
+import com.lumiora.entity.auth.UserStatus;
+
+import org.springframework.data.domain.Pageable;
+
 import java.util.Optional;
 
-import com.lumiora.entity.auth.User;
-
-
 public interface UserService {
+
+    // ---------------- Basic persistence (used by bootstrap code) ----------------
 
     User save(User user);
 
@@ -14,15 +21,38 @@ public interface UserService {
 
     Optional<User> findByEmail(String email);
 
-    Optional<User> findById(Long id);
+    // ---------------- User administration ----------------
 
-    List<User> findAll();
+    UserResponse create(UserCreateRequest request);
 
-    User update(User user);
+    PageResponse<UserResponse> search(
+            Long organizationId, String role, UserStatus status, String search, Pageable pageable);
 
-    void deleteById(Long id);
+    UserResponse get(Long id);
 
-    List<User> findAllByOrganizationId(Long organizationId);
+    UserResponse update(Long id, UserUpdateRequest request);
 
-    Optional<User> findByIdAndOrganizationId(Long id, Long organizationId);
+    void setStatus(Long id, UserStatus status);
+
+    void unlock(Long id);
+
+    void setPassword(Long id, String newPassword);
+
+    void sendPasswordReset(Long id);
+
+    /**
+     * Loads a user of the given role that the caller may manage (same
+     * organization unless SUPER_ADMIN). Used by the trainer/student/
+     * accountant/counselor modules.
+     */
+    User requireManagedUser(Long id, String expectedRole);
+
+    /**
+     * Applies a partial name/phone change (null fields unchanged), checking
+     * phone uniqueness. Used by the people modules.
+     */
+    User updateBasicInfo(User user, com.lumiora.auth.dto.UpdateProfileRequest request);
+
+    /** Validates a user id as an active member of the organization with the given role. */
+    User requireActiveMember(Long userId, Long organizationId, String expectedRole);
 }

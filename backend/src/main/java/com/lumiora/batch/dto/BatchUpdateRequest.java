@@ -16,6 +16,10 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class BatchUpdateRequest {
 
+    /** Set to true to remove the assigned trainer. */
+    private Boolean clearTrainer;
+
+
     private String name;
 
     private String description;

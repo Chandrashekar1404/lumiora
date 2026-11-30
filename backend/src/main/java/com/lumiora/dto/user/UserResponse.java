@@ -1,28 +1,39 @@
 package com.lumiora.dto.user;
 
+import com.lumiora.entity.auth.User;
 import com.lumiora.entity.auth.UserStatus;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class UserResponse {
+import java.time.LocalDateTime;
 
-    private Long id;
+public record UserResponse(
+        Long id,
+        String firstName,
+        String lastName,
+        String fullName,
+        String email,
+        String phone,
+        String role,
+        UserStatus status,
+        boolean locked,
+        Long organizationId,
+        String organizationName,
+        LocalDateTime lastLoginAt,
+        LocalDateTime createdAt) {
 
-    private String firstName;
-
-    private String lastName;
-
-    private String email;
-
-    private String phone;
-
-    private String role;
-
-    private UserStatus status;
-
-    private Long organizationId;
+    public static UserResponse from(User user) {
+        return new UserResponse(
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getRole() != null ? user.getRole().getName() : null,
+                user.getStatus(),
+                user.isTemporarilyLocked(),
+                user.getOrganization() != null ? user.getOrganization().getId() : null,
+                user.getOrganization() != null ? user.getOrganization().getName() : null,
+                user.getLastLoginAt(),
+                user.getCreatedAt());
+    }
 }

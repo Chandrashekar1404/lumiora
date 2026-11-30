@@ -4,183 +4,76 @@ import com.lumiora.dto.organization.OrganizationCreateRequest;
 import com.lumiora.dto.organization.OrganizationResponse;
 import com.lumiora.dto.organization.OrganizationUpdateRequest;
 import com.lumiora.dto.response.ApiResponse;
-import com.lumiora.exception.UserNotFoundException;
-import com.lumiora.organization.entity.Organization;
 import com.lumiora.organization.service.OrganizationService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/organizations")
 @RequiredArgsConstructor
+@Tag(name = "Organizations", description = "Institutions using Lumiora (SUPER_ADMIN)")
 public class OrganizationController {
 
     private final OrganizationService organizationService;
 
     @PostMapping
-    public ResponseEntity<?> createOrganization(
-            @Valid @RequestBody OrganizationCreateRequest request) {
-
-        if (organizationService.existsByName(request.getName())) {
-            return ResponseEntity
-                    .status(HttpStatus.CONFLICT)
-                    .body(
-                            ApiResponse.failure(
-                                    "An organization with this name already exists"
-                            )
-                    );
-        }
-
-        if (organizationService.existsByCode(request.getCode())) {
-            return ResponseEntity
-                    .status(HttpStatus.CONFLICT)
-                    .body(
-                            ApiResponse.failure(
-                                    "An organization with this code already exists"
-                            )
-                    );
-        }
-
-        Organization organization = new Organization();
-
-        organization.setName(request.getName());
-        organization.setCode(request.getCode());
-        organization.setEmail(request.getEmail());
-        organization.setPhone(request.getPhone());
-        organization.setAddress(request.getAddress());
-        organization.setActive(true);
-
-        Organization savedOrganization =
-                organizationService.save(organization);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(
-                        ApiResponse.success(
-                                "Organization created successfully",
-                                toResponse(savedOrganization)
-                        )
-                );
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<OrganizationResponse> create(@Valid @RequestBody OrganizationCreateRequest request) {
+        return ApiResponse.success("Organization created successfully", organizationService.create(request));
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<OrganizationResponse>>> getAllOrganizations() {
+    public ApiResponse<List<OrganizationResponse>> list(@RequestParam(required = false) Boolean active) {
+        return ApiResponse.success("Organizations fetched successfully", organizationService.list(active));
+    }
 
-        List<OrganizationResponse> organizations =
-                organizationService.findAll()
-                        .stream()
-                        .map(this::toResponse)
-                        .toList();
-
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        "Organizations fetched successfully",
-                        organizations
-                )
-        );
+    @GetMapping("/current")
+    @Operation(summary = "Organization of the logged-in user (any role)")
+    public ApiResponse<OrganizationResponse> current() {
+        return ApiResponse.success("Organization fetched successfully", organizationService.current());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<OrganizationResponse>> getOrganizationById(
-            @PathVariable Long id) {
-
-        Organization organization =
-                organizationService.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Organization not found with id: " + id
-                                )
-                        );
-
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        "Organization fetched successfully",
-                        toResponse(organization)
-                )
-        );
+    public ApiResponse<OrganizationResponse> get(@PathVariable Long id) {
+        return ApiResponse.success("Organization fetched successfully", organizationService.get(id));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<OrganizationResponse>> updateOrganization(
+    public ApiResponse<OrganizationResponse> update(
             @PathVariable Long id,
             @Valid @RequestBody OrganizationUpdateRequest request) {
-
-        Organization organization =
-                organizationService.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Organization not found with id: " + id
-                                )
-                        );
-
-        if (request.getName() != null &&
-                !request.getName().isBlank() &&
-                !request.getName().equals(organization.getName()) &&
-                organizationService.existsByName(request.getName())) {
-
-            throw new IllegalArgumentException(
-                    "An organization with this name already exists"
-            );
-        }
-
-        organization.setName(request.getName());
-        organization.setEmail(request.getEmail());
-        organization.setPhone(request.getPhone());
-        organization.setAddress(request.getAddress());
-
-        Organization updatedOrganization =
-                organizationService.update(organization);
-
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        "Organization updated successfully",
-                        toResponse(updatedOrganization)
-                )
-        );
+        return ApiResponse.success("Organization updated successfully", organizationService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> deactivateOrganization(
-            @PathVariable Long id) {
-
-        Organization organization =
-                organizationService.findById(id)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Organization not found with id: " + id
-                                )
-                        );
-
-        organization.setActive(false);
-
-        organizationService.update(organization);
-
-        return ResponseEntity.ok(
-                ApiResponse.success(
-                        "Organization deactivated successfully",
-                        null
-                )
-        );
+    @Operation(summary = "Deactivate an organization and sign out its users")
+    public ApiResponse<Void> deactivate(@PathVariable Long id) {
+        organizationService.setActive(id, false);
+        return ApiResponse.success("Organization deactivated successfully");
     }
 
-    private OrganizationResponse toResponse(
-            Organization organization) {
-
-        return new OrganizationResponse(
-                organization.getId(),
-                organization.getName(),
-                organization.getCode(),
-                organization.getEmail(),
-                organization.getPhone(),
-                organization.getAddress(),
-                organization.isActive()
-        );
+    @PutMapping("/{id}/activate")
+    public ApiResponse<Void> activate(@PathVariable Long id) {
+        organizationService.setActive(id, true);
+        return ApiResponse.success("Organization activated successfully");
     }
 }

@@ -1,31 +1,36 @@
 package com.lumiora.leadconversion.dto;
 
+import com.lumiora.common.validation.PasswordPolicy;
+
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
-public class LeadConversionRequest {
+import java.math.BigDecimal;
+import java.time.LocalDate;
 
-    @NotNull(message = "Batch ID is required")
-    private Long batchId;
+/**
+ * @param createFeeAccount create the student's fee account from the course fee (default true)
+ * @param feeDiscount      optional discount on the course fee
+ * @param feeDueDate       defaults to the batch start date
+ * @param sendWelcomeEmail email the new student their login details (default true)
+ */
+public record LeadConversionRequest(
 
-    @NotBlank(message = "Student password is required")
-    @Size(min = 8, max = 100, message = "Password must be between 8 and 100 characters")
-    private String password;
+        @NotNull(message = "Batch ID is required")
+        Long batchId,
 
-    public Long getBatchId() {
-        return batchId;
-    }
+        @NotBlank(message = "Student password is required")
+        @Pattern(regexp = PasswordPolicy.REGEX, message = PasswordPolicy.MESSAGE)
+        String password,
 
-    public void setBatchId(Long batchId) {
-        this.batchId = batchId;
-    }
+        Boolean createFeeAccount,
 
-    public String getPassword() {
-        return password;
-    }
+        @DecimalMin(value = "0.00", message = "Discount cannot be negative")
+        BigDecimal feeDiscount,
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
+        LocalDate feeDueDate,
+
+        Boolean sendWelcomeEmail) {
 }

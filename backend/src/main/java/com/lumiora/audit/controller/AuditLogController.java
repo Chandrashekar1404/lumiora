@@ -8,7 +8,6 @@ import com.lumiora.audit.repository.AuditLogRepository;
 import com.lumiora.entity.auth.User;
 import com.lumiora.repository.UserRepository;
 
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -41,7 +40,7 @@ public class AuditLogController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
-    public Page<AuditLogResponse> getAuditLogs(
+    public com.lumiora.dto.response.ApiResponse<com.lumiora.dto.response.PageResponse<AuditLogResponse>> getAuditLogs(
             Authentication authentication,
             @RequestParam(required = false) Long actorUserId,
             @RequestParam(required = false) AuditAction action,
@@ -136,7 +135,9 @@ public class AuditLogController {
                             root.get("createdAt"), to));
         }
 
-        return auditLogRepository.findAll(spec, pageable)
-                .map(AuditLogResponse::from);
+        return com.lumiora.dto.response.ApiResponse.success(
+                "Audit logs fetched successfully",
+                com.lumiora.dto.response.PageResponse.of(
+                        auditLogRepository.findAll(spec, pageable), AuditLogResponse::from));
     }
 }

@@ -1,0 +1,22 @@
+# IDE
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# JVM crash / replay logs
+hs_err_pid*.log
+replay_pid*.log
+
+# Local secrets
+.env
+*.env.local
+
+# Uploaded files (runtime data, never commit)
+uploads/
+backend/uploads/

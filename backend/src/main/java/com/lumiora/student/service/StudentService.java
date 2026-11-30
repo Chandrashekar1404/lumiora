@@ -1,44 +1,38 @@
 package com.lumiora.student.service;
 
-import java.util.List;
-import java.util.Optional;
+import com.lumiora.attendance.dto.AttendanceResponse;
+import com.lumiora.attendance.dto.AttendanceSummaryResponse;
+import com.lumiora.dto.response.PageResponse;
+import com.lumiora.enrollment.dto.EnrollmentResponse;
+import com.lumiora.entity.auth.UserStatus;
+import com.lumiora.fee.dto.FeeResponse;
+import com.lumiora.fee.dto.PaymentResponse;
+import com.lumiora.student.dto.StudentResponse;
+import com.lumiora.student.dto.StudentUpdateRequest;
 
-import com.lumiora.attendance.entity.Attendance;
-import com.lumiora.enrollment.entity.Enrollment;
-import com.lumiora.entity.auth.User;
-import com.lumiora.fee.entity.FeeAccount;
+import org.springframework.data.domain.Pageable;
+
+import java.time.LocalDate;
+import java.util.List;
 
 public interface StudentService {
 
-    List<User> findAllStudents();
+    PageResponse<StudentResponse> search(
+            Long organizationId, UserStatus status, Long batchId, String search, Pageable pageable);
 
-    List<User> findAllStudentsByOrganization(Long organizationId);
+    StudentResponse me();
 
-    Optional<User> findStudentById(Long id);
+    StudentResponse get(Long id);
 
-    Optional<User> findStudentByIdAndOrganization(
-            Long id,
-            Long organizationId
-    );
+    StudentResponse update(Long id, StudentUpdateRequest request);
 
-    List<Enrollment> findStudentEnrollments(
-            Long organizationId,
-            Long studentId
-    );
+    List<EnrollmentResponse> enrollments(Long id);
 
-    List<Attendance> findStudentAttendance(
-            Long organizationId,
-            Long studentId
-    );
+    PageResponse<AttendanceResponse> attendance(Long id, LocalDate from, LocalDate to, Pageable pageable);
 
-    List<FeeAccount> findStudentFees(
-            Long organizationId,
-            Long studentId
-    );
+    AttendanceSummaryResponse attendanceSummary(Long id, Long batchId, LocalDate from, LocalDate to);
 
-    boolean existsByPhone(String phone);
+    List<FeeResponse> fees(Long id);
 
-    Optional<User> findByPhone(String phone);
-
-    User save(User student);
+    List<PaymentResponse> payments(Long id);
 }

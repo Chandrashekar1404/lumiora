@@ -1,30 +1,40 @@
 package com.lumiora.fee.service;
 
-import java.util.List;
-import java.util.Optional;
-
+import com.lumiora.dto.response.PageResponse;
+import com.lumiora.enrollment.entity.Enrollment;
+import com.lumiora.fee.dto.FeeCreateRequest;
+import com.lumiora.fee.dto.FeeResponse;
+import com.lumiora.fee.dto.FeeUpdateRequest;
+import com.lumiora.fee.dto.FinanceSummaryResponse;
 import com.lumiora.fee.entity.FeeAccount;
+import com.lumiora.fee.entity.FeeStatus;
+
+import org.springframework.data.domain.Pageable;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 public interface FeeService {
 
-        FeeAccount save(FeeAccount feeAccount);
+    FeeResponse create(FeeCreateRequest request);
 
-        List<FeeAccount> findAll();
+    /** Creates a fee account for a new enrollment (used by enrollment and lead conversion). */
+    FeeAccount createForEnrollment(Enrollment enrollment, BigDecimal totalAmount, BigDecimal discount, LocalDate dueDate);
 
-        Optional<FeeAccount> findById(Long id);
+    PageResponse<FeeResponse> search(
+            Long organizationId, FeeStatus status, Long studentId, Long batchId, boolean overdueOnly, Pageable pageable);
 
-        List<FeeAccount> findAllByOrganizationId(
-                        Long organizationId);
+    FeeResponse get(Long id);
 
-        Optional<FeeAccount> findByIdAndOrganizationId(
-                        Long id,
-                        Long organizationId);
+    List<FeeResponse> listForStudent(Long studentId);
 
-        boolean existsByEnrollmentAndOrganization(
-                        Long enrollmentId,
-                        Long organizationId);
+    FeeResponse update(Long id, FeeUpdateRequest request);
 
-        Optional<FeeAccount> findByEnrollmentAndOrganization(
-                        Long enrollmentId,
-                        Long organizationId);
+    void cancel(Long id);
+
+    FinanceSummaryResponse summary(Long organizationId, LocalDate from, LocalDate to);
+
+    /** Loads a fee account the caller may read (students: only their own). */
+    FeeAccount requireReadable(Long id);
 }

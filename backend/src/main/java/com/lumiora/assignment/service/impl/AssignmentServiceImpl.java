@@ -1,5 +1,10 @@
 package com.lumiora.assignment.service.impl;
 
+import com.lumiora.audit.entity.AuditAction;
+import com.lumiora.audit.service.AuditService;
+import com.lumiora.notification.entity.NotificationType;
+import com.lumiora.notification.service.NotificationPublisher;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
@@ -48,6 +53,10 @@ public class AssignmentServiceImpl
         implements com.lumiora.assignment.service.AssignmentService {
 
     private final AssignmentRepository assignmentRepository;
+
+    private final AuditService auditService;
+
+    private final NotificationPublisher notificationPublisher;
 
     private final AssignmentSubmissionRepository submissionRepository;
 
@@ -109,6 +118,14 @@ public class AssignmentServiceImpl
         assignment.setCreatedBy(currentUser);
 
         Assignment saved = assignmentRepository.save(assignment);
+
+        auditService.log(AuditAction.CREATE, "Assignment", saved.getId(),
+                batch.getOrganization().getId(), "Assignment created: " + saved.getTitle());
+        notificationPublisher.notifyBatch(batch, NotificationType.ASSIGNMENT,
+                "New assignment: " + saved.getTitle(),
+                "A new assignment \"" + saved.getTitle() + "\" was posted for " + batch.getName()
+                        + (saved.getDueDate() != null ? ", due " + saved.getDueDate() : "") + ".",
+                false);
 
         return toAssignmentResponse(
             assignmentRepository.findById(saved.getId())
@@ -597,9 +614,15 @@ public class AssignmentServiceImpl
         submission.setGradedAt(LocalDateTime.now());
         submission.setGradedBy(currentUser);
 
-        return toSubmissionResponse(
-            submissionRepository.save(submission)
-        );
+        AssignmentSubmission graded = submissionRepository.save(submission);
+        auditService.log(AuditAction.UPDATE, "AssignmentSubmission", graded.getId(),
+                graded.getOrganization().getId(), "Graded: " + graded.getMarksAwarded());
+        notificationPublisher.notify(graded.getStudent(), NotificationType.ASSIGNMENT,
+                "Assignment graded: " + graded.getAssignment().getTitle(),
+                "Your submission for \"" + graded.getAssignment().getTitle() + "\" was graded "
+                        + graded.getMarksAwarded() + " / " + graded.getAssignment().getMaxMarks() + ".",
+                false);
+        return toSubmissionResponse(graded);
     }
 
     // =========================================================

@@ -63,4 +63,49 @@ public class FeeAccount extends BaseEntity {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @Column(name = "last_reminder_on")
+    private LocalDate lastReminderOn;
+
+    public boolean isOverdue() {
+        return active
+                && dueDate != null
+                && dueDate.isBefore(LocalDate.now())
+                && balanceAmount != null
+                && balanceAmount.signum() > 0;
+    }
+
+    /** Recomputes payable, balance and status from the amounts. */
+    public void recalculate() {
+        BigDecimal discount = discountAmount == null ? BigDecimal.ZERO : discountAmount;
+        BigDecimal paid = amountPaid == null ? BigDecimal.ZERO : amountPaid;
+        this.payableAmount = totalAmount.subtract(discount);
+        this.balanceAmount = payableAmount.subtract(paid);
+        if (status == FeeStatus.CANCELLED) {
+            return;
+        }
+        if (balanceAmount.signum() <= 0) {
+            status = FeeStatus.PAID;
+        } else if (paid.signum() > 0) {
+            status = FeeStatus.PARTIALLY_PAID;
+        } else {
+            status = FeeStatus.PENDING;
+        }
+    }
+
+    public void applyPayment(BigDecimal amount) {
+        this.amountPaid = (amountPaid == null ? BigDecimal.ZERO : amountPaid).add(amount);
+        recalculate();
+    }
+
+    public void reversePayment(BigDecimal amount) {
+        BigDecimal paid = (amountPaid == null ? BigDecimal.ZERO : amountPaid).subtract(amount);
+        this.amountPaid = paid.signum() < 0 ? BigDecimal.ZERO : paid;
+        recalculate();
+    }
+
+    public void cancel() {
+        this.status = FeeStatus.CANCELLED;
+        this.active = false;
+    }
 }

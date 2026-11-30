@@ -1,40 +1,48 @@
 package com.lumiora.fee.service;
 
-import java.util.List;
-import java.util.Optional;
-
-import com.lumiora.fee.entity.FeeAccount;
+import com.lumiora.dto.response.PageResponse;
+import com.lumiora.fee.dto.PaymentCreateRequest;
+import com.lumiora.fee.dto.PaymentResponse;
+import com.lumiora.fee.dto.PaymentUpdateRequest;
 import com.lumiora.fee.entity.Payment;
+import com.lumiora.fee.entity.PaymentMethod;
+import com.lumiora.fee.entity.PaymentStatus;
+
+import org.springframework.data.domain.Pageable;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 
 public interface PaymentService {
 
-    Payment save(Payment payment);
+    PaymentResponse record(Long feeAccountId, PaymentCreateRequest request);
 
-    List<Payment> findAll();
+    /**
+     * Records a payment confirmed by the payment gateway. Idempotent on the
+     * gateway payment id: a second call returns the existing payment.
+     */
+    Payment recordGatewayPayment(
+            Long feeAccountId, BigDecimal amount, PaymentMethod method,
+            String gatewayOrderId, String gatewayPaymentId);
 
-    Optional<Payment> findById(Long id);
+    PageResponse<PaymentResponse> search(
+            Long organizationId, Long feeAccountId, Long studentId, PaymentMethod method,
+            PaymentStatus status, LocalDate from, LocalDate to, Pageable pageable);
 
-    List<Payment> findAllByOrganizationId(
-            Long organizationId
-    );
+    List<PaymentResponse> listForFee(Long feeAccountId);
 
-    Optional<Payment> findByIdAndOrganizationId(
-            Long id,
-            Long organizationId
-    );
+    List<PaymentResponse> listForStudent(Long studentId);
 
-    List<Payment> findAllByFeeIdAndOrganizationId(
-            Long feeId,
-            Long organizationId
-    );
+    PaymentResponse get(Long id);
 
-    Payment recordPayment(
-            FeeAccount feeAccount,
-            Payment payment
-    );
+    PaymentResponse update(Long id, PaymentUpdateRequest request);
 
-    Payment cancelPayment(
-            FeeAccount feeAccount,
-            Payment payment
-    );
+    PaymentResponse cancel(Long id, String reason);
+
+    /** PDF receipt for a payment the caller may read. */
+    byte[] receiptPdf(Long id);
+
+    /** Loads a payment the caller may read (students: only their own). */
+    Payment requireReadable(Long id);
 }

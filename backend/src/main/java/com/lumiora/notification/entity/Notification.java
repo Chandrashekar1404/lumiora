@@ -46,9 +46,6 @@ public class Notification extends BaseEntity {
     @Column(nullable = false)
     private boolean active = true;
 
-    @Column(nullable = false)
-    private LocalDateTime createdAt;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "organization_id", nullable = false)
     private Organization organization;
@@ -64,10 +61,6 @@ public class Notification extends BaseEntity {
 
     @PrePersist
     protected void onCreate() {
-
-        if (createdAt == null) {
-            createdAt = LocalDateTime.now();
-        }
 
         if (type == null) {
             type = NotificationType.GENERAL;

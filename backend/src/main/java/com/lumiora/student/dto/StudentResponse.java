@@ -1,91 +1,34 @@
 package com.lumiora.student.dto;
 
+import com.lumiora.entity.auth.User;
 import com.lumiora.entity.auth.UserStatus;
+import com.lumiora.student.entity.StudentProfile;
 
-public class StudentResponse {
+import java.time.LocalDateTime;
 
-    private Long id;
-    private String firstName;
-    private String lastName;
-    private String email;
-    private String phone;
-    private UserStatus status;
-    private Long organizationId;
+public record StudentResponse(
+        Long id,
+        String firstName,
+        String lastName,
+        String fullName,
+        String email,
+        String phone,
+        UserStatus status,
+        Long organizationId,
+        LocalDateTime createdAt,
+        StudentProfileData profile) {
 
-    public StudentResponse() {
-    }
-
-    public StudentResponse(
-            Long id,
-            String firstName,
-            String lastName,
-            String email,
-            String phone,
-            UserStatus status,
-            Long organizationId
-    ) {
-        this.id = id;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.email = email;
-        this.phone = phone;
-        this.status = status;
-        this.organizationId = organizationId;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public UserStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(UserStatus status) {
-        this.status = status;
-    }
-
-    public Long getOrganizationId() {
-        return organizationId;
-    }
-
-    public void setOrganizationId(Long organizationId) {
-        this.organizationId = organizationId;
+    public static StudentResponse from(User user, StudentProfile profile) {
+        return new StudentResponse(
+                user.getId(),
+                user.getFirstName(),
+                user.getLastName(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getStatus(),
+                user.getOrganization() != null ? user.getOrganization().getId() : null,
+                user.getCreatedAt(),
+                StudentProfileData.from(profile));
     }
 }

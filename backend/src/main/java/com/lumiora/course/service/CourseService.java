@@ -1,27 +1,25 @@
 package com.lumiora.course.service;
 
+import com.lumiora.course.dto.CourseCreateRequest;
+import com.lumiora.course.dto.CourseResponse;
+import com.lumiora.course.dto.CourseUpdateRequest;
 import com.lumiora.course.entity.Course;
+import com.lumiora.dto.response.PageResponse;
 
-import java.util.List;
-import java.util.Optional;
+import org.springframework.data.domain.Pageable;
 
 public interface CourseService {
 
-    Course save(Course course);
+    CourseResponse create(CourseCreateRequest request);
 
-    List<Course> findAll();
+    PageResponse<CourseResponse> search(Long organizationId, Boolean active, String search, Pageable pageable);
 
-    Optional<Course> findById(Long id);
+    CourseResponse get(Long id);
 
-    List<Course> findAllByOrganizationId(Long organizationId);
+    CourseResponse update(Long id, CourseUpdateRequest request);
 
-    Optional<Course> findByIdAndOrganizationId(
-            Long id,
-            Long organizationId
-    );
+    void setActive(Long id, boolean active);
 
-    boolean existsByCodeAndOrganizationId(
-            String code,
-            Long organizationId
-    );
+    /** Loads a course in the given organization or throws 404. */
+    Course requireInOrganization(Long courseId, Long organizationId);
 }

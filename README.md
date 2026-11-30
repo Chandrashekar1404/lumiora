@@ -2,406 +2,240 @@
 
 **An AI-native Education Operating System for managing the operational lifecycle of educational institutions.**
 
-Lumiora is being developed as a unified platform for training institutes, colleges, schools and coaching centres. Its goal is to bring admissions, users, academics, attendance, finance, communication and institutional reporting into one system instead of relying on disconnected tools.
+Lumiora brings admissions, users, academics, attendance, finance, communication and reporting for training institutes, colleges, schools and coaching centres into one multi-organization platform.
 
-> **Project status:** Active development. The current repository contains a Java Spring Boot backend. A frontend application and the AI intelligence layer are not present in this repository yet.
+> **Project status:** the Spring Boot backend is feature-complete for the MVP and covered by unit and integration tests. The web frontend and the AI intelligence layer are not in this repository yet.
 
 ---
 
-## Table of contents
+## Contents
 
-- [Overview](#overview)
-- [Current implementation](#current-implementation)
-- [Technology stack](#technology-stack)
-- [Backend architecture](#backend-architecture)
-- [Repository structure](#repository-structure)
-- [User roles and security](#user-roles-and-security)
-- [API overview](#api-overview)
-- [Getting started](#getting-started)
+- [Features](#features)
+- [Technology](#technology)
+- [Quick start](#quick-start)
 - [Configuration](#configuration)
-- [Database](#database)
+- [Roles and access](#roles-and-access)
+- [API overview](#api-overview)
+- [Database and migrations](#database-and-migrations)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
 - [Documentation](#documentation)
-- [Development notes](#development-notes)
-- [Roadmap](#roadmap)
 
-## Overview
+## Features
 
-Educational institutions often manage enquiries, student records, batches, trainers, attendance, assignments and fee collection through separate applications or spreadsheets. This can lead to duplicated data, manual work and limited visibility.
-
-Lumiora aims to provide a centralized, role-aware system with organization-level data separation and a foundation for future automation and AI-assisted insights.
-
-### Intended user groups
-
-- Training institutes and coaching centres
-- Colleges and universities
-- Schools and other education providers
-
-## Current implementation
-
-The backend source currently includes the following domain areas and REST controllers:
-
-| Area | Backend capability represented in the codebase |
+| Area | What is implemented |
 |---|---|
-| Authentication | Login endpoint, JWT service and request authentication filter |
-| User management | User administration and role-aware access |
-| Organizations | Organization management |
-| Leads | Enquiry/lead management and lead conversion |
-| Students | Student profiles and related academic information |
-| Trainers | Trainer management |
-| Accountants | Accountant management |
-| Courses | Course creation and management |
-| Batches | Batch management |
-| Enrollments | Student-to-batch enrollment |
-| Attendance | Attendance records and status |
-| Assignments | Assignment creation and submissions |
-| Examinations | Exams and exam results |
-| Fees and payments | Fee accounts and payment records |
-| Timetable | Timetable entries |
-| Learning materials | Study material management |
-| Documents | Document metadata and local document storage |
-| Certificates | Certificate records and status |
-| Notifications | Notification management |
-| Dashboard and reports | Dashboard, finance summary and reporting endpoints |
-| Audit | Audit log records |
+| Authentication | JWT access tokens (15 min) + rotating refresh tokens with reuse detection, logout (one/all devices), `/me`, change password, forgot/reset password by email, lockout after repeated failed logins |
+| Organizations & users | Multi-organization data isolation, user administration with search/filter/pagination, activation, unlock, admin password reset |
+| Admissions | Leads with counselor ownership, follow-ups, pipeline stats, and one-step conversion into a student + enrollment + fee account |
+| Academics | Courses, batches (capacity enforced under row lock), enrollments, timetable with clash detection, study materials, assignments and grading, exams and results, certificates (PDF + public verification) |
+| Attendance | Single and bulk marking, marking sheet per batch/day, summaries and attendance percentage |
+| Finance | Fee accounts (auto-created from course fee on enrollment), discounts, payments with receipt numbers and PDF receipts, cancellations, overdue tracking, daily due/overdue reminders, Razorpay online payments with webhook |
+| People | Student and trainer profiles, accountant and counselor directories, self-service views for every role |
+| Communication | In-app notifications created automatically for enrollments, payments, fees, absences, exams, results, assignments, certificates and schedule changes; optional email via SMTP |
+| Insights | Organization and finance dashboards, a role-specific dashboard for every user, period reports, CSV exports |
+| Operations | Audit log of every change, consistent JSON errors, OpenAPI/Swagger UI, Flyway migrations, Docker image, GitHub Actions CI |
 
-These are code-level module indicators, not a claim that every workflow has been fully tested or is production-ready. See the [Roadmap](#roadmap) for the broader product direction.
-
-## Technology stack
+## Technology
 
 | Layer | Technology |
 |---|---|
 | Language | Java 21 |
-| Backend framework | Spring Boot 4.1.0 |
-| Web/API | Spring MVC |
-| Persistence | Spring Data JPA / Hibernate |
-| Database | MySQL |
-| Authentication | Spring Security, JWT (JJWT 0.13.0) |
-| Validation | Jakarta Bean Validation / Spring Boot Validation |
-| Boilerplate reduction | Lombok |
-| Monitoring support | Spring Boot Actuator |
-| Build | Maven (Maven Wrapper included) |
-| File storage | Local filesystem for uploaded documents |
+| Framework | Spring Boot 4.1 (Spring MVC, Spring Security, Spring Data JPA, Validation, Mail, Actuator) |
+| Database | MySQL 8 with Flyway migrations |
+| Auth | JJWT 0.13 access tokens + database-backed refresh tokens |
+| Documents | OpenPDF (receipts, certificates) |
+| Payments | Razorpay Orders API + webhooks |
+| API docs | springdoc-openapi (Swagger UI) |
+| Build | Maven Wrapper, Docker, GitHub Actions |
 
-There is currently no frontend package manifest or frontend source directory in the repository. React, Vite and Tailwind CSS are part of the earlier product direction, not the current checked-in implementation.
+## Quick start
 
-## Backend architecture
-
-The backend follows a domain-oriented, layered Spring Boot structure. Most business modules separate their web controller, DTOs, entity, repository and service responsibilities.
-
-Typical request flow:
-
-```text
-Client
-  |
-  v
-REST Controller
-  |
-  v
-Service / Business Logic
-  |
-  v
-Spring Data JPA Repository
-  |
-  v
-MySQL Database
-```
-
-Authentication requests are handled by the authentication service. Protected requests pass through the JWT authentication filter and Spring Security authorization rules.
-
-### Design characteristics
-
-- REST endpoints organized around business resources.
-- DTOs used for request and response data.
-- JPA entities mapped to relational data.
-- Service and repository layers separate business logic from persistence.
-- Validation annotations are used on request objects.
-- Shared response and base-entity classes provide common infrastructure.
-- Roles are stored in the database and initialized at application startup when missing.
-- Organization-aware checks are implemented in parts of the business layer.
-
-## Repository structure
-
-The current repository is backend-first:
-
-```text
-lumiora/
-├── backend/
-│   ├── .mvn/
-│   ├── mvnw
-│   ├── mvnw.cmd
-│   ├── pom.xml
-│   └── src/
-│       ├── main/
-│       │   ├── java/com/lumiora/
-│       │   │   ├── accountant/
-│       │   │   ├── assignment/
-│       │   │   ├── attendance/
-│       │   │   ├── audit/
-│       │   │   ├── auth/
-│       │   │   ├── batch/
-│       │   │   ├── certificate/
-│       │   │   ├── course/
-│       │   │   ├── dashboard/
-│       │   │   ├── document/
-│       │   │   ├── enrollment/
-│       │   │   ├── exam/
-│       │   │   ├── fee/
-│       │   │   ├── lead/
-│       │   │   ├── leadconversion/
-│       │   │   ├── material/
-│       │   │   ├── notification/
-│       │   │   ├── organization/
-│       │   │   ├── reports/
-│       │   │   ├── security/
-│       │   │   ├── startup/
-│       │   │   ├── student/
-│       │   │   ├── timetable/
-│       │   │   ├── trainer/
-│       │   │   ├── user/
-│       │   │   ├── config/
-│       │   │   ├── common/
-│       │   │   └── ...
-│       │   └── resources/
-│       │       └── application.properties
-│       └── test/
-├── docs/
-│   ├── api/
-│   ├── architechture/
-│   ├── database/
-│   ├── decisions/
-│   ├── development/
-│   └── product/
-├── README.md
-├── ROADMAP.md
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-└── LICENSE
-```
-
-## User roles and security
-
-The backend defines these application roles:
-
-- `SUPER_ADMIN`
-- `ADMIN`
-- `TRAINER`
-- `STUDENT`
-- `COUNSELOR`
-- `ACCOUNTANT`
-
-The current security implementation uses:
-
-- Spring Security with stateless session management.
-- JWT bearer-token authentication.
-- A custom JWT authentication filter.
-- Password encoding through Spring Security's password encoder.
-- Role-based endpoint authorization.
-- Organization-aware access checks in selected modules.
-
-The role initializer creates the standard roles when they do not already exist.
-
-**Security note:** The checked-in development configuration contains a fallback JWT secret and local database defaults. Replace these before using the application outside a local development environment. Never commit real credentials or production secrets.
-
-## API overview
-
-The controllers currently expose resource groups under paths such as:
-
-| Resource | Base path |
-|---|---|
-| Authentication | `/api/auth` |
-| Users | `/api/users` |
-| Organizations | `/api/organizations` |
-| Leads | `/api/leads` |
-| Students | `/api/students` |
-| Trainers | `/api/trainers` |
-| Courses | `/api/courses` |
-| Batches | `/api/batches` |
-| Enrollments | `/api/enrollments` |
-| Attendance | `/api/attendance` |
-| Assignments | `/api/assignments` |
-| Exams | `/api/exams` |
-| Fees | `/api/fees` |
-| Payments | `/api/payments` |
-| Timetable | `/api/timetable` |
-| Materials | `/api/materials` |
-| Notifications | `/api/notifications` |
-| Dashboard | `/api/dashboard` |
-| Reports | `/api/reports` |
-
-The implemented login endpoint is `POST /api/auth/login`. Protected endpoints require the JWT bearer token according to the configured security rules. Check each controller for its supported HTTP methods, request DTOs, response structure and role restrictions.
-
-> The API standards document describes a planned `/api/v1` convention, but the current controllers use `/api/...` paths. The examples above follow the controller mappings.
-
-## Getting started
-
-### Prerequisites
-
-- Java Development Kit (JDK) 21
-- MySQL Server
-- Git
-- Windows PowerShell, Command Prompt, macOS Terminal or Linux shell
-
-### 1. Clone the repository
+Prerequisites: JDK 21 and Docker (or a local MySQL 8).
 
 ```bash
 git clone https://github.com/Chandrashekar1404/lumiora.git
 cd lumiora
-```
 
-### 2. Create the database
+# 1. Start MySQL
+docker compose up -d mysql
 
-Start MySQL and create the application database:
-
-```sql
-CREATE DATABASE lumiora;
-```
-
-### 3. Configure the backend
-
-Open:
-
-`backend/src/main/resources/application.properties`
-
-Set the datasource username and password for your local MySQL instance. Also provide the bootstrap administrator password using the environment variable described below.
-
-### 4. Run the backend
-
-From the repository root:
-
-**Windows**
-
-```powershell
+# 2. Run the backend (dev profile is the default)
 cd backend
-.\mvnw.cmd spring-boot:run
+export LUMIORA_BOOTSTRAP_ADMIN_PASSWORD='ChangeMe123'   # PowerShell: $env:LUMIORA_BOOTSTRAP_ADMIN_PASSWORD='ChangeMe123'
+./mvnw spring-boot:run                                   # Windows: .\mvnw.cmd spring-boot:run
 ```
 
-**macOS / Linux**
+The API runs on `http://localhost:8080`:
+
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- Health: `http://localhost:8080/actuator/health`
+
+On first start Flyway creates the schema, the six roles are seeded, a SUPER_ADMIN `admin@lumiora.com` is created with the password you exported, and (dev profile only) a demo organization with the student `student@lumiora.com` / `Student@123`.
 
 ```bash
-cd backend
-chmod +x ./mvnw
-./mvnw spring-boot:run
+curl -s -X POST http://localhost:8080/api/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"admin@lumiora.com","password":"ChangeMe123"}'
 ```
 
-The application is configured to start on:
+Use the returned `data.token` as `Authorization: Bearer <token>`. When it expires, call `POST /api/auth/refresh` with `data.refreshToken`.
 
-`http://localhost:8080`
-
-### 5. Build and run tests
-
-From the `backend` directory:
-
-```bash
-# Compile and package
-./mvnw clean package
-
-# Run tests
-./mvnw test
-```
-
-On Windows, use `mvnw.cmd` instead of `./mvnw`.
-
-A successful build does not replace integration testing against a configured MySQL database.
+To run the whole stack in containers instead: `cp .env.example .env`, edit it, then `docker compose --profile app up -d --build`.
 
 ## Configuration
 
-The current `application.properties` includes local defaults. Configure these values for your own environment:
+All settings live in `backend/src/main/resources/application*.properties` and can be overridden with environment variables. `.env.example` lists them.
 
-| Setting | Purpose |
+| Variable | Default | Purpose |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | `dev` | `dev` (demo data, debug logs) or `prod` |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | local MySQL, `root`/`root` | Database connection |
+| `JWT_SECRET` | dev-only value | HMAC key, at least 32 characters. **Required in prod** |
+| `JWT_EXPIRATION_MS` / `JWT_REFRESH_DAYS` | `900000` / `7` | Access-token and refresh-token lifetimes |
+| `MAX_FAILED_LOGINS` / `LOCKOUT_MINUTES` | `5` / `15` | Login lockout policy |
+| `LUMIORA_BOOTSTRAP_ADMIN_PASSWORD` | _(empty)_ | Creates the first SUPER_ADMIN when set |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Frontend origins |
+| `FRONTEND_URL` | `http://localhost:5173` | Used in password-reset and certificate links |
+| `STORAGE_LOCATION` | `./uploads/documents` | Uploaded documents directory |
+| `MAIL_ENABLED`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | disabled | SMTP email. When disabled, emails are written to the log |
+| `RAZORPAY_ENABLED`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | disabled | Online fee payments |
+| `FEE_REMINDER_CRON`, `FEE_REMINDER_DAYS_BEFORE` | `0 0 9 * * *`, `3` | Daily fee reminders |
+| `API_DOCS_ENABLED` | `true` (dev), `false` (prod) | Swagger UI and `/v3/api-docs` |
+
+## Roles and access
+
+Every non-super-admin user belongs to one organization and only ever sees that organization's data. Records from another organization return `404`.
+
+| Role | Can do |
 |---|---|
-| `spring.datasource.url` | MySQL JDBC connection URL |
-| `spring.datasource.username` | MySQL username |
-| `spring.datasource.password` | MySQL password |
-| `LUMIORA_BOOTSTRAP_ADMIN_PASSWORD` | Password supplied to the bootstrap administrator configuration |
-| `lumiora.jwt.secret` | JWT signing secret; replace the development fallback |
-| `lumiora.jwt.expiration` | JWT validity duration in milliseconds |
-| `lumiora.storage.location` | Local directory used for uploaded documents |
+| `SUPER_ADMIN` | Everything, across all organizations; manages organizations |
+| `ADMIN` | Everything inside their organization (users, academics, finance, reports, audit log) |
+| `TRAINER` | Their own batches: attendance, timetable, materials, assignments and grading, exams and results |
+| `STUDENT` | Their own profile, enrollments, attendance, fees and receipts, online payment, assignments, results, certificates |
+| `COUNSELOR` | Leads assigned to them (create, follow up, convert), courses and batches for conversion |
+| `ACCOUNTANT` | Fee accounts, payments, receipts, finance dashboard and reports, payment exports |
 
-For local development, set the bootstrap password in your shell before starting the application:
+## API overview
 
-**PowerShell**
+All endpoints are under `/api` and return the same envelope:
 
-```powershell
-$env:LUMIORA_BOOTSTRAP_ADMIN_PASSWORD = "Use-A-Strong-Local-Password"
+```json
+{ "success": true,  "message": "…", "data": { … }, "timestamp": "…" }
+{ "success": false, "message": "Validation failed", "errors": { "email": "Invalid email address" }, "timestamp": "…" }
 ```
 
-**macOS / Linux**
+List endpoints are paginated (`page`, `size` ≤ 100, `sort=field,desc`) and return `{ content, page, size, totalElements, totalPages, first, last }`. Status codes: `400` validation, `401` not authenticated, `403` role not allowed, `404` not found or outside your organization, `409` conflict (duplicates, capacity, business rules), `423` account locked, `503` payment gateway unavailable.
+
+| Resource | Base path | Highlights |
+|---|---|---|
+| Auth | `/api/auth` | `login`, `refresh`, `logout`, `me`, `change-password`, `forgot-password`, `reset-password` |
+| Organizations | `/api/organizations` | CRUD, `activate`, `current` |
+| Users | `/api/users` | search, `activate`, `unlock`, `password`, `send-password-reset` |
+| Courses / Batches | `/api/courses`, `/api/batches` | search & filters, activate/deactivate |
+| Enrollments | `/api/enrollments` | enroll (creates fee account), status changes, cancel |
+| Attendance | `/api/attendance` | `bulk`, `batch/{id}/sheet`, `summary`, search |
+| Leads | `/api/leads` | search, `follow-ups`, `stats`, `{id}/convert` |
+| Students / Trainers | `/api/students`, `/api/trainers` | `me`, profiles, enrollments, attendance, fees, payments, batches |
+| Accountants / Counselors | `/api/accountants`, `/api/counselors` | `me`, finance summary, leads and stats |
+| Fees / Payments | `/api/fees`, `/api/payments` | `summary`, overdue filter, record/cancel payments, `{id}/receipt` (PDF) |
+| Online payments | `/api/online-payments` | `orders`, `verify`; webhook at `/api/webhooks/razorpay` |
+| Timetable, Exams, Results, Assignments, Materials, Documents | `/api/timetable`, `/api/exams`, `/api/results`, `/api/assignments`, `/api/assignment-submissions`, `/api/materials`, `/api/documents` | role-aware CRUD |
+| Certificates | `/api/certificates` | issue/revoke, `{id}/pdf`, public `verify/{number}` |
+| Notifications | `/api/notifications` | inbox, unread count, read/read-all, broadcast |
+| Dashboard | `/api/dashboard` | organization, `finance`, and `me` (any role) |
+| Reports | `/api/reports` | overview, finance, attendance, enrollments, leads, `export/{dataset}` (CSV) |
+| Audit log | `/api/audit-logs` | filter by actor, action, entity, date |
+
+The full, always-current reference is the Swagger UI.
+
+### Razorpay setup
+
+1. Set `RAZORPAY_ENABLED=true`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`.
+2. In the Razorpay dashboard add a webhook to `https://<your-host>/api/webhooks/razorpay` for `payment.captured`, `payment.failed` and `order.paid`, and set `RAZORPAY_WEBHOOK_SECRET` to its secret.
+3. Frontend flow: `POST /api/online-payments/orders` → open Razorpay Checkout with the returned `keyId`/`orderId`/`amountInPaise` → send the handler's `razorpay_order_id`, `razorpay_payment_id`, `razorpay_signature` to `POST /api/online-payments/verify`.
+
+## Database and migrations
+
+The schema is owned by Flyway (`backend/src/main/resources/db/migration`); Hibernate only validates it (`ddl-auto=validate`).
+
+- `V1__baseline.sql` is the schema the earlier `ddl-auto=update` setup produced.
+- `V2__backend_hardening.sql` adds timestamps, auth/session tables, profiles, payment metadata, online payments, new enum values and indexes.
+
+**Upgrading an existing database** created before Flyway: the default configuration has `spring.flyway.baseline-on-migrate=true` with baseline version 1, so the first start records V1 as applied and runs V2 onward. Back up the database first. In `prod` the baseline flag is off; enable it once with `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true` for the upgrade.
+
+Add schema changes as new `V<n>__description.sql` files; never edit an applied migration.
+
+## Testing
 
 ```bash
-export LUMIORA_BOOTSTRAP_ADMIN_PASSWORD="Use-A-Strong-Local-Password"
+docker compose up -d mysql   # integration tests need MySQL
+cd backend
+./mvnw verify
 ```
 
-The current configuration also defines a development student bootstrap account. Do not reuse development credentials in shared or production environments.
+- Unit tests cover fee calculations, attendance maths, JWT handling, token hashing, password policy, pagination and Razorpay signature verification.
+- Integration tests boot the full app against MySQL (Flyway + schema validation) and exercise authentication, lockout and token rotation, organization isolation, enrollment capacity and fee creation, payments and receipts, attendance ownership, lead conversion, and a smoke run over every list, dashboard, report and export endpoint.
+- Point tests at another database with `TEST_DB_URL`, `TEST_DB_USERNAME`, `TEST_DB_PASSWORD`.
 
-### Production configuration checklist
+CI (`.github/workflows/backend-ci.yml`) runs the full suite on a fresh database, verifies that a database created by the old pre-Flyway code upgrades cleanly, and builds the Docker image.
 
-- Move database credentials and JWT secrets out of source-controlled properties.
-- Use a long, randomly generated JWT signing secret and rotate exposed development secrets.
-- Set strong, unique bootstrap credentials.
-- Restrict database network access and use a least-privilege database account.
-- Store uploaded documents in durable, access-controlled storage.
-- Configure HTTPS, CORS, logging, backups and monitoring before deployment.
-- Review Actuator exposure and security rules for the deployment environment.
+## Deployment
 
-## Database
+```bash
+docker build -t lumiora-backend backend
+docker run -p 8080:8080 \
+  -e SPRING_PROFILES_ACTIVE=prod \
+  -e DB_URL='jdbc:mysql://db-host:3306/lumiora?serverTimezone=UTC' \
+  -e DB_USERNAME=lumiora -e DB_PASSWORD=*** \
+  -e JWT_SECRET="$(openssl rand -base64 48)" \
+  -e CORS_ALLOWED_ORIGINS=https://app.example.com -e FRONTEND_URL=https://app.example.com \
+  -v lumiora-uploads:/app/uploads \
+  lumiora-backend
+```
 
-Lumiora uses MySQL with Spring Data JPA/Hibernate. The application configuration currently sets:
+Production checklist: strong unique `JWT_SECRET` and database credentials from a secret store, HTTPS at the proxy, least-privilege DB user, backups, persistent volume (or object storage) for uploads, SMTP for password resets, Swagger disabled (default in `prod`), and monitoring on `/actuator/health`.
 
-- Database: `lumiora`
-- Hibernate schema mode: `update` (development convenience; use controlled migrations for production)
-- SQL logging: enabled
-- Open Session in View: disabled
+## Project structure
 
-The database design documentation describes the intended relational domain, including organizations, users, roles, permissions, students, trainers, courses, batches, enrollments, attendance, assignments, examinations, fees, payments, notifications, AI insights and audit logs.
+```text
+lumiora/
+├── backend/
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── src/
+│       ├── main/java/com/lumiora/
+│       │   ├── auth/            login, tokens, password flows
+│       │   ├── common/          security helpers, mail, PDF, analytics queries, paging, validation
+│       │   ├── config/          security, CORS, OpenAPI, async/scheduling
+│       │   ├── organization/ user/ student/ trainer/ accountant/ counselor/
+│       │   ├── course/ batch/ enrollment/ attendance/ timetable/ material/
+│       │   ├── assignment/ exam/ certificate/ document/
+│       │   ├── lead/ leadconversion/ fee/ (incl. fee/online for Razorpay)
+│       │   ├── notification/ audit/ dashboard/ reports/
+│       │   └── exception/ security/ startup/
+│       ├── main/resources/      application*.properties, db/migration
+│       └── test/                unit and integration tests
+├── docs/                        product, architecture, database, API, development
+├── docker-compose.yml
+└── .github/workflows/backend-ci.yml
+```
 
-See [Database Design](docs/database/database-design.md) for the conceptual model. The conceptual design may include future entities that are not all implemented in the current backend.
+Each module follows `controller → service (transactional business rules) → repository`. Controllers are thin; organization scoping and role checks go through `CurrentUserService`.
 
 ## Documentation
 
 | Document | Description |
 |---|---|
-| [Product Requirements](docs/product/product-requirement.md) | Product vision, target users and MVP goals |
-| [Module Overview](docs/architechture/modules.md) | Planned education-management modules |
-| [Database Design](docs/database/database-design.md) | Relational data model and core entities |
-| [API Standards](docs/api/api-standards.md) | API conventions and response format |
-| [Roadmap](ROADMAP.md) | Sprint-level product plan |
-
-## Development notes
-
-- The project is actively evolving; endpoint contracts and module coverage may change.
-- The repository currently contains a backend implementation, not a complete deployable full-stack UI.
-- The current test source tree is minimal. Add unit and integration tests for authentication, role restrictions, organization boundaries and business workflows as modules mature.
-- Uploaded documents are configured for local filesystem storage. A production deployment needs persistent storage and an access-control review.
-- The root repository currently includes JVM crash/replay log files. These are diagnostic artifacts and should generally be removed from version control and ignored.
-
-## Roadmap
-
-The broader product roadmap includes:
-
-- [x] Product foundation and initial documentation
-- [x] Backend project initialization and domain-oriented package structure
-- [x] Initial authentication and JWT security foundation
-- [x] Initial implementation across multiple education-management API modules
-- [ ] Complete and verify all module workflows and authorization rules
-- [ ] Build the web frontend and connect it to the backend APIs
-- [ ] Expand automated unit, integration and end-to-end tests
-- [ ] Add the AI intelligence layer and institution-focused insights
-- [ ] Production deployment, monitoring and operational hardening
-
-The checklist reflects the repository's current direction and code structure, not a certification that the application is production-ready.
-
----
+| [Product Requirements](docs/product/product-requirement.md) | Vision, users, MVP goals |
+| [System Architecture](docs/architechture/system-architecture.md) | Layers, security model, cross-cutting concerns |
+| [Modules](docs/architechture/modules.md) | Module overview |
+| [Database Design](docs/database/database-design.md) | Conceptual model |
+| [API Standards](docs/api/api-standards.md) | Conventions, envelope, errors, pagination |
+| [ADR-001](docs/decisions/ADR-001-project-architecture.md) | Architecture decisions |
+| [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) | History and plan |
 
 ## License
 
-The repository currently contains a placeholder `LICENSE` file. Add the intended license text before distributing the project as open source.
-
----
-
-<div align="center">
-
-**Lumiora — Bringing educational operations into one intelligent platform.**
-
-Built with Java, Spring Boot and MySQL.
-
-</div>
+The repository contains a placeholder `LICENSE` file. Add the intended license text before distributing the project.

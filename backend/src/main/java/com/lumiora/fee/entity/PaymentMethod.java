@@ -7,5 +7,6 @@ public enum PaymentMethod {
     CARD,
     BANK_TRANSFER,
     CHEQUE,
+    ONLINE,
     OTHER
 }

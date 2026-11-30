@@ -1,1101 +1,241 @@
 package com.lumiora.reports.service.impl;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-import java.util.function.Function;
-
-import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
+import com.lumiora.attendance.dto.AttendanceSummaryResponse;
 import com.lumiora.attendance.entity.Attendance;
 import com.lumiora.attendance.entity.AttendanceStatus;
 import com.lumiora.attendance.repository.AttendanceRepository;
-
-import com.lumiora.course.repository.CourseRepository;
-
-import com.lumiora.batch.repository.BatchRepository;
-
+import com.lumiora.audit.entity.AuditAction;
+import com.lumiora.audit.service.AuditService;
+import com.lumiora.common.analytics.AnalyticsQueries;
+import com.lumiora.common.constants.RoleConstants;
+import com.lumiora.common.security.CurrentUserService;
+import com.lumiora.dashboard.dto.FinanceDashboardResponse;
 import com.lumiora.enrollment.entity.Enrollment;
 import com.lumiora.enrollment.entity.EnrollmentStatus;
 import com.lumiora.enrollment.repository.EnrollmentRepository;
-
-import com.lumiora.entity.auth.User;
-
-import com.lumiora.fee.entity.FeeAccount;
-import com.lumiora.fee.entity.FeeStatus;
+import com.lumiora.exception.BadRequestException;
+import com.lumiora.exception.ForbiddenException;
 import com.lumiora.fee.entity.Payment;
-import com.lumiora.fee.entity.PaymentStatus;
-import com.lumiora.fee.repository.FeeAccountRepository;
+import com.lumiora.fee.entity.PaymentMethod;
 import com.lumiora.fee.repository.PaymentRepository;
-
+import com.lumiora.fee.service.FeeService;
+import com.lumiora.fee.service.impl.FeeServiceImpl;
 import com.lumiora.lead.entity.Lead;
 import com.lumiora.lead.entity.LeadStatus;
 import com.lumiora.lead.repository.LeadRepository;
-
 import com.lumiora.reports.dto.AttendanceReportResponse;
 import com.lumiora.reports.dto.EnrollmentReportResponse;
 import com.lumiora.reports.dto.FinanceReportResponse;
 import com.lumiora.reports.dto.LeadReportResponse;
 import com.lumiora.reports.dto.OverviewReportResponse;
+import com.lumiora.reports.dto.ReportPeriod;
 import com.lumiora.reports.service.ReportService;
 
-import com.lumiora.organization.repository.OrganizationRepository;
-import com.lumiora.repository.UserRepository;
-
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ReportServiceImpl implements ReportService {
 
-    private final UserRepository userRepository;
+    /** Upper bound on exported rows to protect the server. */
+    private static final int MAX_EXPORT_ROWS = 50_000;
 
-    private final OrganizationRepository organizationRepository;
-
-    private final CourseRepository courseRepository;
-
-    private final BatchRepository batchRepository;
-
-    private final EnrollmentRepository enrollmentRepository;
-
-    private final AttendanceRepository attendanceRepository;
-
-    private final LeadRepository leadRepository;
-
-    private final FeeAccountRepository feeAccountRepository;
-
+    private final AnalyticsQueries analytics;
+    private final CurrentUserService currentUserService;
+    private final FeeService feeService;
     private final PaymentRepository paymentRepository;
-
-
-    @Override
-    public OverviewReportResponse getOverviewReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    ) {
-
-        validateDates(fromDate, toDate);
-
-        User user = getCurrentUser(authentication);
-
-        String role = user.getRole().getName();
-
-        OverviewReportResponse response =
-                new OverviewReportResponse();
-
-        response.setFromDate(
-                fromDate != null ? fromDate.toString() : null
-        );
-
-        response.setToDate(
-                toDate != null ? toDate.toString() : null
-        );
-
-
-        List<Enrollment> enrollments =
-                getEnrollments(user, role);
-
-        List<Attendance> attendance =
-                getAttendance(user, role);
-
-        List<Lead> leads =
-                getLeads(user, role);
-
-
-        response.setTotalStudents(
-                getUsers(user, role, "STUDENT").size()
-        );
-
-        response.setTotalTrainers(
-                getUsers(user, role, "TRAINER").size()
-        );
-
-        response.setTotalCounselors(
-                getUsers(user, role, "COUNSELOR").size()
-        );
-
-        response.setTotalAccountants(
-                getUsers(user, role, "ACCOUNTANT").size()
-        );
-
-
-        if ("SUPER_ADMIN".equals(role)) {
-
-            response.setScopeType("GLOBAL");
-            response.setOrganizationId(null);
-
-            response.setTotalCourses(
-                    courseRepository.count()
-            );
-
-            response.setTotalBatches(
-                    batchRepository.count()
-            );
-
-        } else if ("ADMIN".equals(role)) {
-
-            Long organizationId =
-                    getOrganizationId(user);
-
-            response.setScopeType("ORGANIZATION");
-            response.setOrganizationId(
-                    organizationId
-            );
-
-            response.setTotalCourses(
-                    courseRepository
-                            .findAllByOrganization_Id(
-                                    organizationId
-                            )
-                            .size()
-            );
-
-            response.setTotalBatches(
-                    batchRepository
-                            .findAllByOrganization_Id(
-                                    organizationId
-                            )
-                            .size()
-            );
-
-        } else {
-
-            throw new IllegalArgumentException(
-                    "Overview reports are available only for SUPER_ADMIN and ADMIN"
-            );
-        }
-
-
-        response.setTotalEnrollments(
-                filterByDate(
-                        enrollments,
-                        Enrollment::getEnrollmentDate,
-                        fromDate,
-                        toDate
-                ).size()
-        );
-
-        response.setTotalAttendanceRecords(
-                filterByDate(
-                        attendance,
-                        Attendance::getAttendanceDate,
-                        fromDate,
-                        toDate
-                ).size()
-        );
-
-        List<Lead> filteredLeads =
-                filterByDate(
-                        leads,
-                        Lead::getFollowUpDate,
-                        fromDate,
-                        toDate
-                );
-
-        response.setTotalLeads(
-                filteredLeads.size()
-        );
-
-        response.setConvertedLeads(
-                countLeadStatus(
-                        filteredLeads,
-                        LeadStatus.CONVERTED
-                )
-        );
-
-        return response;
-    }
-
+    private final EnrollmentRepository enrollmentRepository;
+    private final AttendanceRepository attendanceRepository;
+    private final LeadRepository leadRepository;
+    private final AuditService auditService;
 
     @Override
-    public FinanceReportResponse getFinanceReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    ) {
-
-        validateDates(fromDate, toDate);
-
-        User user = getCurrentUser(authentication);
-
-        String role = user.getRole().getName();
-
-        FinanceReportResponse response =
-                new FinanceReportResponse();
-
-        List<FeeAccount> feeAccounts;
-
-        List<Payment> payments;
-
-
-        if ("SUPER_ADMIN".equals(role)) {
-
-            response.setScopeType("GLOBAL");
-            response.setOrganizationId(null);
-
-            feeAccounts =
-                    feeAccountRepository.findAll();
-
-            payments =
-                    paymentRepository.findAll();
-
-        } else if ("ADMIN".equals(role)
-                || "ACCOUNTANT".equals(role)) {
-
-            Long organizationId =
-                    getOrganizationId(user);
-
-            response.setScopeType("ORGANIZATION");
-            response.setOrganizationId(
-                    organizationId
-            );
-
-            feeAccounts =
-                    feeAccountRepository
-                            .findAllByOrganization_Id(
-                                    organizationId
-                            );
-
-            payments =
-                    paymentRepository
-                            .findAllByOrganization_Id(
-                                    organizationId
-                            );
-
-        } else {
-
-            throw new IllegalArgumentException(
-                    "Finance reports are available only for SUPER_ADMIN, ADMIN and ACCOUNTANT"
-            );
-        }
-
-
-        response.setFromDate(
-                fromDate != null ? fromDate.toString() : null
-        );
-
-        response.setToDate(
-                toDate != null ? toDate.toString() : null
-        );
-
-
-        /*
-         * Fee accounts are associated with enrollment dates.
-         */
-        feeAccounts =
-                feeAccounts.stream()
-                        .filter(fee -> {
-
-                            if (fromDate == null
-                                    && toDate == null) {
-                                return true;
-                            }
-
-                            if (fee.getEnrollment() == null
-                                    || fee.getEnrollment()
-                                    .getEnrollmentDate() == null) {
-                                return false;
-                            }
-
-                            return isWithinRange(
-                                    fee.getEnrollment()
-                                            .getEnrollmentDate(),
-                                    fromDate,
-                                    toDate
-                            );
-
-                        })
-                        .toList();
-
-
-        /*
-         * Payments are filtered by payment date.
-         */
-        payments =
-                payments.stream()
-                        .filter(payment ->
-                                isWithinRange(
-                                        payment.getPaymentDate(),
-                                        fromDate,
-                                        toDate
-                                )
-                        )
-                        .toList();
-
-
-        response.setTotalFeeAccounts(
-                feeAccounts.size()
-        );
-
-        response.setPendingFeeAccounts(
-                countFeeStatus(
-                        feeAccounts,
-                        FeeStatus.PENDING
-                )
-        );
-
-        response.setPartiallyPaidFeeAccounts(
-                countFeeStatus(
-                        feeAccounts,
-                        FeeStatus.PARTIALLY_PAID
-                )
-        );
-
-        response.setPaidFeeAccounts(
-                countFeeStatus(
-                        feeAccounts,
-                        FeeStatus.PAID
-                )
-        );
-
-        response.setCancelledFeeAccounts(
-                countFeeStatus(
-                        feeAccounts,
-                        FeeStatus.CANCELLED
-                )
-        );
-
-
-        response.setTotalFees(
-                sumFeeAmount(
-                        feeAccounts,
-                        FeeAccount::getTotalAmount
-                )
-        );
-
-        response.setTotalDiscount(
-                sumFeeAmount(
-                        feeAccounts,
-                        FeeAccount::getDiscountAmount
-                )
-        );
-
-        response.setTotalPayable(
-                sumFeeAmount(
-                        feeAccounts,
-                        FeeAccount::getPayableAmount
-                )
-        );
-
-        response.setTotalPaid(
-                sumFeeAmount(
-                        feeAccounts,
-                        FeeAccount::getAmountPaid
-                )
-        );
-
-        response.setTotalBalance(
-                sumFeeAmount(
-                        feeAccounts,
-                        FeeAccount::getBalanceAmount
-                )
-        );
-
-
-        response.setTotalPayments(
-                payments.size()
-        );
-
-        response.setSuccessfulPayments(
-                countPaymentStatus(
-                        payments,
-                        PaymentStatus.SUCCESS
-                )
-        );
-
-        response.setCancelledPayments(
-                countPaymentStatus(
-                        payments,
-                        PaymentStatus.CANCELLED
-                )
-        );
-
-        response.setSuccessfulPaymentAmount(
-                sumPaymentAmount(
-                        payments,
-                        PaymentStatus.SUCCESS
-                )
-        );
-
-        response.setCancelledPaymentAmount(
-                sumPaymentAmount(
-                        payments,
-                        PaymentStatus.CANCELLED
-                )
-        );
-
-        return response;
+    public OverviewReportResponse overview(Long organizationId, LocalDate from, LocalDate to) {
+        ReportPeriod period = period(organizationId, from, to);
+        Long scope = period.organizationId();
+        Map<LeadStatus, Long> leads = analytics.leadsByStatus(scope, from, to);
+        return new OverviewReportResponse(
+                period,
+                analytics.usersWithRole(scope, RoleConstants.STUDENT),
+                analytics.usersWithRole(scope, RoleConstants.TRAINER),
+                analytics.usersWithRole(scope, RoleConstants.COUNSELOR),
+                analytics.usersWithRole(scope, RoleConstants.ACCOUNTANT),
+                analytics.courses(scope, false),
+                analytics.courses(scope, true),
+                sum(analytics.enrollmentsByStatus(scope, from, to)),
+                sum(analytics.attendanceByStatus(scope, from, to)),
+                sum(leads),
+                leads.getOrDefault(LeadStatus.CONVERTED, 0L));
     }
-
 
     @Override
-    public AttendanceReportResponse getAttendanceReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    ) {
-
-        validateDates(fromDate, toDate);
-
-        User user = getCurrentUser(authentication);
-
-        String role = user.getRole().getName();
-
-        AttendanceReportResponse response =
-                new AttendanceReportResponse();
-
-        List<Attendance> attendance =
-                getAttendance(user, role);
-
-        attendance =
-                filterByDate(
-                        attendance,
-                        Attendance::getAttendanceDate,
-                        fromDate,
-                        toDate
-                );
-
-
-        setScope(
-                response,
-                user,
-                role,
-                fromDate,
-                toDate
-        );
-
-
-        response.setTotalRecords(
-                attendance.size()
-        );
-
-        response.setPresentCount(
-                countAttendanceStatus(
-                        attendance,
-                        AttendanceStatus.PRESENT
-                )
-        );
-
-        response.setAbsentCount(
-                countAttendanceStatus(
-                        attendance,
-                        AttendanceStatus.ABSENT
-                )
-        );
-
-        response.setLateCount(
-                countAttendanceStatus(
-                        attendance,
-                        AttendanceStatus.LATE
-                )
-        );
-
-        response.setHalfDayCount(
-                countAttendanceStatus(
-                        attendance,
-                        AttendanceStatus.HALF_DAY
-                )
-        );
-
-
-        long attendanceCount =
-                response.getPresentCount()
-                        + response.getAbsentCount()
-                        + response.getLateCount()
-                        + response.getHalfDayCount();
-
-        if (attendanceCount == 0) {
-
-            response.setAttendancePercentage(
-                    BigDecimal.ZERO
-            );
-
-        } else {
-
-            BigDecimal percentage =
-                    BigDecimal.valueOf(
-                            response.getPresentCount()
-                                    * 100.0
-                                    / attendanceCount
-                    );
-
-            response.setAttendancePercentage(
-                    percentage.setScale(
-                            2,
-                            java.math.RoundingMode.HALF_UP
-                    )
-            );
-        }
-
-
-        return response;
-    }
-
-
-    @Override
-    public EnrollmentReportResponse getEnrollmentReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    ) {
-
-        validateDates(fromDate, toDate);
-
-        User user = getCurrentUser(authentication);
-
-        String role = user.getRole().getName();
-
-        List<Enrollment> enrollments =
-                getEnrollments(user, role);
-
-        enrollments =
-                filterByDate(
-                        enrollments,
-                        Enrollment::getEnrollmentDate,
-                        fromDate,
-                        toDate
-                );
-
-
-        EnrollmentReportResponse response =
-                new EnrollmentReportResponse();
-
-        setScope(
-                response,
-                user,
-                role,
-                fromDate,
-                toDate
-        );
-
-        response.setTotalEnrollments(
-                enrollments.size()
-        );
-
-        response.setEnrolledCount(
-                countEnrollmentStatus(
-                        enrollments,
-                        EnrollmentStatus.ENROLLED
-                )
-        );
-
-        response.setCompletedCount(
-                countEnrollmentStatus(
-                        enrollments,
-                        EnrollmentStatus.COMPLETED
-                )
-        );
-
-        response.setDroppedCount(
-                countEnrollmentStatus(
-                        enrollments,
-                        EnrollmentStatus.DROPPED
-                )
-        );
-
-        response.setCancelledCount(
-                countEnrollmentStatus(
-                        enrollments,
-                        EnrollmentStatus.CANCELLED
-                )
-        );
-
-        return response;
-    }
-
-
-    @Override
-    public LeadReportResponse getLeadReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    ) {
-
-        validateDates(fromDate, toDate);
-
-        User user = getCurrentUser(authentication);
-
-        String role = user.getRole().getName();
-
-        List<Lead> leads =
-                getLeads(user, role);
-
-        leads =
-                filterByDate(
-                        leads,
-                        Lead::getFollowUpDate,
-                        fromDate,
-                        toDate
-                );
-
-
-        LeadReportResponse response =
-                new LeadReportResponse();
-
-        setScope(
-                response,
-                user,
-                role,
-                fromDate,
-                toDate
-        );
-
-
-        response.setTotalLeads(
-                leads.size()
-        );
-
-        response.setNewLeads(
-                countLeadStatus(
-                        leads,
-                        LeadStatus.NEW
-                )
-        );
-
-        response.setContactedLeads(
-                countLeadStatus(
-                        leads,
-                        LeadStatus.CONTACTED
-                )
-        );
-
-        response.setInterestedLeads(
-                countLeadStatus(
-                        leads,
-                        LeadStatus.INTERESTED
-                )
-        );
-
-        response.setFollowUpLeads(
-                countLeadStatus(
-                        leads,
-                        LeadStatus.FOLLOW_UP
-                )
-        );
-
-        response.setConvertedLeads(
-                countLeadStatus(
-                        leads,
-                        LeadStatus.CONVERTED
-                )
-        );
-
-        response.setLostLeads(
-                countLeadStatus(
-                        leads,
-                        LeadStatus.LOST
-                )
-        );
-
-
-        long total =
-                response.getTotalLeads();
-
-        if (total == 0) {
-
-            response.setConversionPercentage(
-                    BigDecimal.ZERO
-            );
-
-        } else {
-
-            BigDecimal percentage =
-                    BigDecimal.valueOf(
-                            response.getConvertedLeads()
-                                    * 100.0
-                                    / total
-                    );
-
-            response.setConversionPercentage(
-                    percentage.setScale(
-                            2,
-                            java.math.RoundingMode.HALF_UP
-                    )
-            );
-        }
-
-
-        return response;
-    }
-
-
-    private User getCurrentUser(
-            Authentication authentication
-    ) {
-
-        return userRepository
-                .findByEmail(authentication.getName())
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Authenticated user not found"
-                        )
-                );
-    }
-
-
-    private Long getOrganizationId(User user) {
-
-        if (user.getOrganization() == null) {
-
-            throw new IllegalArgumentException(
-                    "User is not associated with an organization"
-            );
-        }
-
-        return user.getOrganization().getId();
-    }
-
-
-    private List<User> getUsers(
-            User currentUser,
-            String role,
-            String targetRole
-    ) {
-
-        if ("SUPER_ADMIN".equals(role)) {
-
-            return userRepository
-                    .findAllByRole_Name(
-                            targetRole
-                    );
-        }
-
-        if ("ADMIN".equals(role)) {
-
-            return userRepository
-                    .findAllByOrganization_IdAndRole_Name(
-                            getOrganizationId(currentUser),
-                            targetRole
-                    );
-        }
-
-        throw new IllegalArgumentException(
-                "Report access denied"
-        );
-    }
-
-
-    private List<Enrollment> getEnrollments(
-            User user,
-            String role
-    ) {
-
-        if ("SUPER_ADMIN".equals(role)) {
-
-            return enrollmentRepository.findAll();
-        }
-
-        if ("ADMIN".equals(role)) {
-
-            return enrollmentRepository
-                    .findAllByOrganization_Id(
-                            getOrganizationId(user)
-                    );
-        }
-
-        throw new IllegalArgumentException(
-                "Enrollment report access denied"
-        );
-    }
-
-
-    private List<Attendance> getAttendance(
-            User user,
-            String role
-    ) {
-
-        if ("SUPER_ADMIN".equals(role)) {
-
-            return attendanceRepository.findAll();
-        }
-
-        if ("ADMIN".equals(role)) {
-
-            return attendanceRepository
-                    .findAllByOrganization_Id(
-                            getOrganizationId(user)
-                    );
-        }
-
-        throw new IllegalArgumentException(
-                "Attendance report access denied"
-        );
-    }
-
-
-    private List<Lead> getLeads(
-            User user,
-            String role
-    ) {
-
-        if ("SUPER_ADMIN".equals(role)) {
-
-            return leadRepository.findAll();
-        }
-
-        if ("ADMIN".equals(role)) {
-
-            return leadRepository
-                    .findAllByOrganization_Id(
-                            getOrganizationId(user)
-                    );
-        }
-
-        throw new IllegalArgumentException(
-                "Lead report access denied"
-        );
-    }
-
-
-    private <T> List<T> filterByDate(
-            List<T> records,
-            Function<T, LocalDate> dateExtractor,
-            LocalDate fromDate,
-            LocalDate toDate
-    ) {
-
-        return records.stream()
-                .filter(record -> {
-
-                    LocalDate date =
-                            dateExtractor.apply(record);
-
-                    return date != null
-                            && isWithinRange(
-                                    date,
-                                    fromDate,
-                                    toDate
-                            );
-                })
+    public FinanceReportResponse finance(Long organizationId, LocalDate from, LocalDate to) {
+        ReportPeriod period = period(organizationId, from, to);
+        List<FinanceDashboardResponse.MethodCollection> byMethod = paymentRepository
+                .totalsByMethod(period.organizationId(), from, to).stream()
+                .map(row -> new FinanceDashboardResponse.MethodCollection(
+                        (PaymentMethod) row[0], (Long) row[1], FeeServiceImpl.toDecimal(row[2])))
                 .toList();
+        return new FinanceReportResponse(period, feeService.summary(period.organizationId(), from, to), byMethod);
     }
 
+    @Override
+    public AttendanceReportResponse attendance(Long organizationId, LocalDate from, LocalDate to) {
+        ReportPeriod period = period(organizationId, from, to);
+        Map<AttendanceStatus, Long> counts = analytics.attendanceByStatus(period.organizationId(), from, to);
+        return new AttendanceReportResponse(period, AttendanceSummaryResponse.of(
+                counts.get(AttendanceStatus.PRESENT),
+                counts.get(AttendanceStatus.ABSENT),
+                counts.get(AttendanceStatus.LATE),
+                counts.get(AttendanceStatus.HALF_DAY)));
+    }
 
-    private boolean isWithinRange(
-            LocalDate date,
-            LocalDate fromDate,
-            LocalDate toDate
-    ) {
+    @Override
+    public EnrollmentReportResponse enrollments(Long organizationId, LocalDate from, LocalDate to) {
+        ReportPeriod period = period(organizationId, from, to);
+        Map<EnrollmentStatus, Long> counts = analytics.enrollmentsByStatus(period.organizationId(), from, to);
+        return new EnrollmentReportResponse(period, sum(counts), counts);
+    }
 
-        if (date == null) {
-            return false;
+    @Override
+    public LeadReportResponse leads(Long organizationId, LocalDate from, LocalDate to) {
+        ReportPeriod period = period(organizationId, from, to);
+        Map<LeadStatus, Long> counts = analytics.leadsByStatus(period.organizationId(), from, to);
+        long converted = counts.get(LeadStatus.CONVERTED);
+        long closed = converted + counts.get(LeadStatus.LOST);
+        BigDecimal rate = closed == 0
+                ? BigDecimal.ZERO
+                : BigDecimal.valueOf(converted * 100).divide(BigDecimal.valueOf(closed), 2, RoundingMode.HALF_UP);
+        return new LeadReportResponse(period, sum(counts), counts, rate);
+    }
+
+    @Override
+    @Transactional
+    public byte[] exportCsv(String dataset, Long organizationId, LocalDate from, LocalDate to) {
+        ReportPeriod period = period(organizationId, from, to);
+        Long scope = period.organizationId();
+        Pageable all = PageRequest.of(0, MAX_EXPORT_ROWS);
+        StringBuilder csv = new StringBuilder();
+
+        switch (dataset.toLowerCase(Locale.ROOT)) {
+            case "payments" -> {
+                csv.append("receipt_number,payment_date,student,email,batch,amount,method,reference,status\n");
+                for (Payment p : paymentRepository.search(scope, null, null, null, null, from, to,
+                        PageRequest.of(0, MAX_EXPORT_ROWS, Sort.by("paymentDate"))).getContent()) {
+                    row(csv, p.getReceiptNumber(), p.getPaymentDate(),
+                            p.getFeeAccount().getEnrollment().getStudent().getFullName(),
+                            p.getFeeAccount().getEnrollment().getStudent().getEmail(),
+                            p.getFeeAccount().getEnrollment().getBatch().getName(),
+                            p.getAmount(), p.getPaymentMethod(), p.getReferenceNumber(), p.getStatus());
+                }
+            }
+            case "enrollments" -> {
+                requireNotAccountantOnly(dataset);
+                csv.append("enrollment_date,student,email,batch,course,status\n");
+                for (Enrollment e : enrollmentRepository.search(scope, null, null, null,
+                        PageRequest.of(0, MAX_EXPORT_ROWS, Sort.by("enrollmentDate"))).getContent()) {
+                    if ((from != null && e.getEnrollmentDate().isBefore(from))
+                            || (to != null && e.getEnrollmentDate().isAfter(to))) {
+                        continue;
+                    }
+                    row(csv, e.getEnrollmentDate(), e.getStudent().getFullName(), e.getStudent().getEmail(),
+                            e.getBatch().getName(),
+                            e.getBatch().getCourse() != null ? e.getBatch().getCourse().getName() : "",
+                            e.getStatus());
+                }
+            }
+            case "attendance" -> {
+                requireNotAccountantOnly(dataset);
+                csv.append("date,student,email,batch,status,remarks\n");
+                for (Attendance a : attendanceRepository.search(scope, null, null, null, null, from, to,
+                        PageRequest.of(0, MAX_EXPORT_ROWS, Sort.by("attendanceDate"))).getContent()) {
+                    row(csv, a.getAttendanceDate(), a.getStudent().getFullName(), a.getStudent().getEmail(),
+                            a.getBatch().getName(), a.getStatus(), a.getRemarks());
+                }
+            }
+            case "leads" -> {
+                requireNotAccountantOnly(dataset);
+                csv.append("created_at,first_name,last_name,email,phone,source,status,course,counselor\n");
+                for (Lead l : leadRepository.search(scope, null, null, null, null, null, null, all).getContent()) {
+                    if ((from != null && l.getCreatedAt() != null && l.getCreatedAt().toLocalDate().isBefore(from))
+                            || (to != null && l.getCreatedAt() != null && l.getCreatedAt().toLocalDate().isAfter(to))) {
+                        continue;
+                    }
+                    row(csv, l.getCreatedAt(), l.getFirstName(), l.getLastName(), l.getEmail(), l.getPhone(),
+                            l.getSource(), l.getStatus(),
+                            l.getInterestedCourse() != null ? l.getInterestedCourse().getName() : "",
+                            l.getCounselor() != null ? l.getCounselor().getFullName() : "");
+                }
+            }
+            default -> throw new BadRequestException(
+                    "Unknown dataset '" + dataset + "'. Use payments, enrollments, attendance or leads.");
         }
 
-        if (fromDate != null
-                && date.isBefore(fromDate)) {
-
-            return false;
-        }
-
-        if (toDate != null
-                && date.isAfter(toDate)) {
-
-            return false;
-        }
-
-        return true;
+        auditService.log(AuditAction.EXPORT, "Report", null, scope,
+                "Exported " + dataset + " (" + period.fromDate() + " to " + period.toDate() + ")");
+        // UTF-8 BOM so spreadsheet apps detect the encoding.
+        return ("﻿" + csv).getBytes(StandardCharsets.UTF_8);
     }
 
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
 
-    private void validateDates(
-            LocalDate fromDate,
-            LocalDate toDate
-    ) {
+    private ReportPeriod period(Long organizationId, LocalDate from, LocalDate to) {
+        if (from != null && to != null && to.isBefore(from)) {
+            throw new BadRequestException("toDate cannot be before fromDate");
+        }
+        Long scope = currentUserService.readScope(organizationId);
+        return new ReportPeriod(scope == null ? "PLATFORM" : "ORGANIZATION", scope, from, to);
+    }
 
-        if (fromDate != null
-                && toDate != null
-                && fromDate.isAfter(toDate)) {
-
-            throw new IllegalArgumentException(
-                    "fromDate cannot be after toDate"
-            );
+    private void requireNotAccountantOnly(String dataset) {
+        if (currentUserService.hasRole(RoleConstants.ACCOUNTANT)) {
+            throw new ForbiddenException("Accountants can only export payments");
         }
     }
 
-
-    private long countLeadStatus(
-            List<Lead> leads,
-            LeadStatus status
-    ) {
-
-        return leads.stream()
-                .filter(lead ->
-                        lead.getStatus() == status
-                )
-                .count();
+    private static long sum(Map<?, Long> counts) {
+        return counts.values().stream().mapToLong(Long::longValue).sum();
     }
 
-
-    private long countEnrollmentStatus(
-            List<Enrollment> enrollments,
-            EnrollmentStatus status
-    ) {
-
-        return enrollments.stream()
-                .filter(enrollment ->
-                        enrollment.getStatus() == status
-                )
-                .count();
-    }
-
-
-    private long countAttendanceStatus(
-            List<Attendance> records,
-            AttendanceStatus status
-    ) {
-
-        return records.stream()
-                .filter(attendance ->
-                        attendance.getStatus() == status
-                )
-                .count();
-    }
-
-
-    private long countFeeStatus(
-            List<FeeAccount> fees,
-            FeeStatus status
-    ) {
-
-        return fees.stream()
-                .filter(fee ->
-                        fee.getStatus() == status
-                )
-                .count();
-    }
-
-
-    private long countPaymentStatus(
-            List<Payment> payments,
-            PaymentStatus status
-    ) {
-
-        return payments.stream()
-                .filter(payment ->
-                        payment.getStatus() == status
-                )
-                .count();
-    }
-
-
-    private BigDecimal sumFeeAmount(
-            List<FeeAccount> fees,
-            Function<FeeAccount, BigDecimal> extractor
-    ) {
-
-        return fees.stream()
-                .map(extractor)
-                .filter(value -> value != null)
-                .reduce(
-                        BigDecimal.ZERO,
-                        BigDecimal::add
-                );
-    }
-
-
-    private BigDecimal sumPaymentAmount(
-            List<Payment> payments,
-            PaymentStatus status
-    ) {
-
-        return payments.stream()
-                .filter(payment ->
-                        payment.getStatus() == status
-                )
-                .map(Payment::getAmount)
-                .filter(value -> value != null)
-                .reduce(
-                        BigDecimal.ZERO,
-                        BigDecimal::add
-                );
-    }
-
-
-    private void setScope(
-            Object response,
-            User user,
-            String role,
-            LocalDate fromDate,
-            LocalDate toDate
-    ) {
-
-        Long organizationId = null;
-
-        String scopeType;
-
-
-        if ("SUPER_ADMIN".equals(role)) {
-
-            scopeType = "GLOBAL";
-
-        } else if ("ADMIN".equals(role)) {
-
-            scopeType = "ORGANIZATION";
-
-            organizationId =
-                    getOrganizationId(user);
-
-        } else {
-
-            throw new IllegalArgumentException(
-                    "Report access denied"
-            );
+    private static void row(StringBuilder csv, Object... values) {
+        for (int i = 0; i < values.length; i++) {
+            if (i > 0) {
+                csv.append(',');
+            }
+            csv.append(escape(values[i]));
         }
+        csv.append('\n');
+    }
 
-
-        if (response instanceof AttendanceReportResponse r) {
-
-            r.setScopeType(scopeType);
-            r.setOrganizationId(organizationId);
-
-            r.setFromDate(
-                    fromDate != null
-                            ? fromDate.toString()
-                            : null
-            );
-
-            r.setToDate(
-                    toDate != null
-                            ? toDate.toString()
-                            : null
-            );
-
-        } else if (response instanceof EnrollmentReportResponse r) {
-
-            r.setScopeType(scopeType);
-            r.setOrganizationId(organizationId);
-
-            r.setFromDate(
-                    fromDate != null
-                            ? fromDate.toString()
-                            : null
-            );
-
-            r.setToDate(
-                    toDate != null
-                            ? toDate.toString()
-                            : null
-            );
-
-        } else if (response instanceof LeadReportResponse r) {
-
-            r.setScopeType(scopeType);
-            r.setOrganizationId(organizationId);
-
-            r.setFromDate(
-                    fromDate != null
-                            ? fromDate.toString()
-                            : null
-            );
-
-            r.setToDate(
-                    toDate != null
-                            ? toDate.toString()
-                            : null
-            );
+    /** RFC 4180 quoting plus a guard against spreadsheet formula injection. */
+    private static String escape(Object value) {
+        if (value == null) {
+            return "";
         }
+        String text = value.toString();
+        if (!text.isEmpty() && "=+-@".indexOf(text.charAt(0)) >= 0 && !(value instanceof Number)) {
+            text = "'" + text;
+        }
+        if (text.contains(",") || text.contains("\"") || text.contains("\n") || text.contains("\r")) {
+            text = "\"" + text.replace("\"", "\"\"") + "\"";
+        }
+        return text;
     }
 }

@@ -15,6 +15,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import com.lumiora.entity.auth.User;
+
+import java.time.LocalDateTime;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -60,4 +64,25 @@ public class Payment extends BaseEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private PaymentStatus status = PaymentStatus.SUCCESS;
+
+    @Column(name = "receipt_number", unique = true, length = 40)
+    private String receiptNumber;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recorded_by_id")
+    private User recordedBy;
+
+    @Column(name = "cancelled_at")
+    private LocalDateTime cancelledAt;
+
+    @Column(name = "cancellation_reason", length = 500)
+    private String cancellationReason;
+
+    /** Razorpay order id for online payments. */
+    @Column(name = "gateway_order_id", length = 100)
+    private String gatewayOrderId;
+
+    /** Razorpay payment id; unique so a webhook and a client callback cannot record twice. */
+    @Column(name = "gateway_payment_id", unique = true, length = 100)
+    private String gatewayPaymentId;
 }

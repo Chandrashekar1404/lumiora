@@ -5,8 +5,5 @@ import com.lumiora.leadconversion.dto.LeadConversionResponse;
 
 public interface LeadConversionService {
 
-    LeadConversionResponse convertLead(
-            Long leadId,
-            LeadConversionRequest request
-    );
+    LeadConversionResponse convertLead(Long leadId, LeadConversionRequest request);
 }

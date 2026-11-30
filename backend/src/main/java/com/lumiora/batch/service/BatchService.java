@@ -1,27 +1,31 @@
 package com.lumiora.batch.service;
 
-import java.util.List;
-import java.util.Optional;
-
+import com.lumiora.batch.dto.BatchCreateRequest;
+import com.lumiora.batch.dto.BatchResponse;
+import com.lumiora.batch.dto.BatchUpdateRequest;
 import com.lumiora.batch.entity.Batch;
+import com.lumiora.batch.entity.BatchStatus;
+import com.lumiora.dto.response.PageResponse;
+
+import org.springframework.data.domain.Pageable;
 
 public interface BatchService {
 
-    Batch save(Batch batch);
+    BatchResponse create(BatchCreateRequest request);
 
-    List<Batch> findAll();
+    PageResponse<BatchResponse> search(
+            Long organizationId, Long courseId, Long trainerId, BatchStatus status,
+            Boolean active, String search, Pageable pageable);
 
-    Optional<Batch> findById(Long id);
+    BatchResponse get(Long id);
 
-    List<Batch> findAllByOrganizationId(Long organizationId);
+    BatchResponse update(Long id, BatchUpdateRequest request);
 
-    Optional<Batch> findByIdAndOrganizationId(
-            Long id,
-            Long organizationId
-    );
+    void setActive(Long id, boolean active);
 
-    boolean existsByCodeAndOrganizationId(
-            String code,
-            Long organizationId
-    );
+    /**
+     * Loads a batch the caller may work with: inside their organization, and
+     * for TRAINERs only batches assigned to them. Otherwise 404.
+     */
+    Batch requireAccessibleBatch(Long batchId);
 }

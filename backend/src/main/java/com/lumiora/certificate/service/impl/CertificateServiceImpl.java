@@ -1,5 +1,10 @@
 package com.lumiora.certificate.service.impl;
 
+import com.lumiora.audit.entity.AuditAction;
+import com.lumiora.audit.service.AuditService;
+import com.lumiora.notification.entity.NotificationType;
+import com.lumiora.notification.service.NotificationPublisher;
+
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -33,6 +38,14 @@ public class CertificateServiceImpl
         implements com.lumiora.certificate.service.CertificateService {
 
     private final CertificateRepository certificateRepository;
+    private final com.lumiora.common.pdf.PdfService pdfService;
+
+    @org.springframework.beans.factory.annotation.Value("${lumiora.app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
+
+    private final AuditService auditService;
+
+    private final NotificationPublisher notificationPublisher;
 
     private final EnrollmentRepository enrollmentRepository;
 
@@ -138,6 +151,14 @@ public class CertificateServiceImpl
 
         Certificate saved =
                 certificateRepository.save(certificate);
+
+        auditService.log(AuditAction.CREATE, "Certificate", saved.getId(),
+                saved.getOrganization().getId(), "Certificate issued: " + saved.getCertificateNumber());
+        notificationPublisher.notify(saved.getStudent(), NotificationType.CERTIFICATE,
+                "Certificate issued",
+                "Congratulations! Certificate " + saved.getCertificateNumber() + " has been issued for "
+                        + saved.getCourse().getName() + ". You can download it from your dashboard.",
+                true);
 
         return toResponse(saved);
     }
@@ -391,6 +412,23 @@ public class CertificateServiceImpl
 
     @Override
     @Transactional(readOnly = true)
+    public byte[] getCertificatePdf(
+            Long certificateId,
+            Authentication authentication) {
+
+        User currentUser = getCurrentUser(authentication);
+        Certificate certificate = findCertificate(certificateId);
+        validateCertificateViewAccess(certificate, currentUser);
+
+        if (!certificate.isActive() || certificate.getStatus() == CertificateStatus.REVOKED) {
+            throw new IllegalStateException("Revoked certificates cannot be downloaded");
+        }
+        return pdfService.certificate(certificate,
+                frontendUrl + "/verify/" + certificate.getCertificateNumber());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public CertificateResponse getCertificateById(
             Long certificateId,
             Authentication authentication) {
@@ -415,7 +453,7 @@ public class CertificateServiceImpl
 
     @Override
     @Transactional(readOnly = true)
-    public CertificateResponse verifyCertificate(
+    public com.lumiora.certificate.dto.CertificateVerificationResponse verifyCertificate(
             String certificateNumber) {
 
         if (certificateNumber == null
@@ -437,16 +475,7 @@ public class CertificateServiceImpl
                                 )
                         );
 
-        if (!certificate.isActive()
-                || certificate.getStatus()
-                        == CertificateStatus.REVOKED) {
-
-            throw new IllegalArgumentException(
-                    "Certificate is revoked or inactive"
-            );
-        }
-
-        return toResponse(certificate);
+        return com.lumiora.certificate.dto.CertificateVerificationResponse.from(certificate);
     }
 
     // =========================================================
@@ -553,6 +582,9 @@ public class CertificateServiceImpl
         certificate.setActive(false);
 
         certificateRepository.save(certificate);
+
+        auditService.log(AuditAction.STATUS_CHANGE, "Certificate", certificate.getId(),
+                certificate.getOrganization().getId(), "Certificate revoked: " + certificate.getCertificateNumber());
     }
 
     // =========================================================

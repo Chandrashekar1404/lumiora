@@ -1,38 +1,28 @@
 package com.lumiora.trainer.service;
 
-import java.util.List;
-import java.util.Optional;
+import com.lumiora.attendance.dto.AttendanceResponse;
+import com.lumiora.batch.dto.BatchResponse;
+import com.lumiora.dto.response.PageResponse;
+import com.lumiora.entity.auth.UserStatus;
+import com.lumiora.trainer.dto.TrainerResponse;
+import com.lumiora.trainer.dto.TrainerUpdateRequest;
 
-import com.lumiora.attendance.entity.Attendance;
-import com.lumiora.batch.entity.Batch;
-import com.lumiora.entity.auth.User;
+import org.springframework.data.domain.Pageable;
+
+import java.time.LocalDate;
+import java.util.List;
 
 public interface TrainerService {
 
-    List<User> findAllTrainers();
+    PageResponse<TrainerResponse> search(Long organizationId, UserStatus status, String search, Pageable pageable);
 
-    List<User> findAllTrainersByOrganization(
-            Long organizationId
-    );
+    TrainerResponse me();
 
-    Optional<User> findTrainerById(Long id);
+    TrainerResponse get(Long id);
 
-    Optional<User> findTrainerByIdAndOrganization(
-            Long id,
-            Long organizationId
-    );
+    TrainerResponse update(Long id, TrainerUpdateRequest request);
 
-    List<Batch> findTrainerBatches(
-            Long organizationId,
-            Long trainerId
-    );
+    List<BatchResponse> batches(Long id);
 
-    List<Attendance> findTrainerAttendance(
-            Long organizationId,
-            Long trainerId
-    );
-
-    Optional<User> findByPhone(String phone);
-
-    User save(User trainer);
+    PageResponse<AttendanceResponse> attendance(Long id, LocalDate from, LocalDate to, Pageable pageable);
 }

@@ -1,45 +1,15 @@
 package com.lumiora.student.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import com.lumiora.auth.dto.UpdateProfileRequest;
 
-public class StudentUpdateRequest {
+import jakarta.validation.Valid;
 
-    @NotBlank(message = "First name is required")
-    @Size(max = 100, message = "First name cannot exceed 100 characters")
-    private String firstName;
-
-    @Size(max = 100, message = "Last name cannot exceed 100 characters")
-    private String lastName;
-
-    @NotBlank(message = "Phone is required")
-    @Size(max = 15, message = "Phone cannot exceed 15 characters")
-    private String phone;
-
-    public StudentUpdateRequest() {
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
+/**
+ * Partial update of a student. {@code basic} holds name/phone, {@code profile}
+ * the student profile. Students editing themselves cannot change their name,
+ * admission number or notes.
+ */
+public record StudentUpdateRequest(
+        @Valid UpdateProfileRequest basic,
+        @Valid StudentProfileData profile) {
 }
