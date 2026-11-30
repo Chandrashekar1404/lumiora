@@ -1,5 +1,10 @@
 package com.lumiora.timetable.service.impl;
 
+import com.lumiora.audit.entity.AuditAction;
+import com.lumiora.audit.service.AuditService;
+import com.lumiora.notification.entity.NotificationType;
+import com.lumiora.notification.service.NotificationPublisher;
+
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -41,6 +46,12 @@ public class TimetableServiceImpl
 
 
     private final TimetableRepository timetableRepository;
+
+
+    private final AuditService auditService;
+
+
+    private final NotificationPublisher notificationPublisher;
 
     private final BatchRepository batchRepository;
 
@@ -145,6 +156,14 @@ public class TimetableServiceImpl
 
         TimetableEntry saved =
                 timetableRepository.save(entry);
+
+        auditService.log(AuditAction.CREATE, "TimetableEntry", saved.getId(),
+                saved.getOrganization().getId(), "Class added: " + saved.getDayOfWeek() + " " + saved.getStartTime());
+        notificationPublisher.notifyBatch(saved.getBatch(), NotificationType.BATCH,
+                "Timetable updated for " + saved.getBatch().getName(),
+                "A class was added on " + saved.getDayOfWeek() + " " + saved.getStartTime() + "-" + saved.getEndTime()
+                        + (saved.getRoom() != null ? " in " + saved.getRoom() : "") + ".",
+                false);
 
 
         TimetableEntry refreshed =
@@ -608,6 +627,14 @@ public class TimetableServiceImpl
         TimetableEntry updated =
                 timetableRepository.save(entry);
 
+        auditService.log(AuditAction.UPDATE, "TimetableEntry", updated.getId(),
+                updated.getOrganization().getId(), "Class updated");
+        notificationPublisher.notifyBatch(updated.getBatch(), NotificationType.BATCH,
+                "Timetable updated for " + updated.getBatch().getName(),
+                "A class now runs on " + updated.getDayOfWeek() + " " + updated.getStartTime() + "-"
+                        + updated.getEndTime() + (updated.getRoom() != null ? " in " + updated.getRoom() : "") + ".",
+                false);
+
 
         TimetableEntry refreshed =
                 timetableRepository
@@ -649,6 +676,9 @@ public class TimetableServiceImpl
         entry.setActive(false);
 
         timetableRepository.save(entry);
+
+        auditService.log(AuditAction.DELETE, "TimetableEntry", entry.getId(),
+                entry.getOrganization().getId(), "Class removed");
     }
 
 

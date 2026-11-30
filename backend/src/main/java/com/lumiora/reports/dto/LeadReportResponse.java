@@ -1,30 +1,14 @@
 package com.lumiora.reports.dto;
 
+import com.lumiora.lead.entity.LeadStatus;
+
 import java.math.BigDecimal;
+import java.util.Map;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
-@Getter
-@Setter
-@NoArgsConstructor
-public class LeadReportResponse {
-
-    private String scopeType;
-    private Long organizationId;
-
-    private String fromDate;
-    private String toDate;
-
-    private long totalLeads;
-
-    private long newLeads;
-    private long contactedLeads;
-    private long interestedLeads;
-    private long followUpLeads;
-    private long convertedLeads;
-    private long lostLeads;
-
-    private BigDecimal conversionPercentage;
+/** Leads created in the period by current status; conversion % of closed leads. */
+public record LeadReportResponse(
+        ReportPeriod period,
+        long totalLeads,
+        Map<LeadStatus, Long> byStatus,
+        BigDecimal conversionPercentage) {
 }

@@ -1,51 +1,34 @@
 package com.lumiora.dashboard.dto;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.lumiora.attendance.entity.AttendanceStatus;
+import com.lumiora.batch.entity.BatchStatus;
+import com.lumiora.enrollment.entity.EnrollmentStatus;
+import com.lumiora.lead.entity.LeadStatus;
 
-@Getter
-@Setter
-@NoArgsConstructor
-public class DashboardResponse {
+import java.util.List;
+import java.util.Map;
 
-    private String scopeType;
+/**
+ * Organization overview (SUPER_ADMIN without filter: whole platform).
+ * Attendance figures cover the last 30 days.
+ */
+public record DashboardResponse(
+        String scopeType,
+        Long organizationId,
+        long totalOrganizations,
+        long totalStudents,
+        long totalTrainers,
+        long totalCounselors,
+        long totalAccountants,
+        long totalCourses,
+        long activeCourses,
+        Map<BatchStatus, Long> batchesByStatus,
+        Map<EnrollmentStatus, Long> enrollmentsByStatus,
+        Map<AttendanceStatus, Long> attendanceLast30Days,
+        java.math.BigDecimal attendancePercentageLast30Days,
+        Map<LeadStatus, Long> leadsByStatus,
+        List<BatchUtilisation> busiestBatches) {
 
-    private Long organizationId;
-
-    private long totalOrganizations;
-
-    private long totalStudents;
-    private long totalTrainers;
-    private long totalCounselors;
-    private long totalAccountants;
-
-    private long totalCourses;
-    private long activeCourses;
-
-    private long totalBatches;
-    private long upcomingBatches;
-    private long ongoingBatches;
-    private long completedBatches;
-    private long cancelledBatches;
-
-    private long totalEnrollments;
-    private long enrolledEnrollments;
-    private long completedEnrollments;
-    private long droppedEnrollments;
-    private long cancelledEnrollments;
-
-    private long totalAttendanceRecords;
-    private long presentAttendance;
-    private long absentAttendance;
-    private long lateAttendance;
-    private long halfDayAttendance;
-
-    private long totalLeads;
-    private long newLeads;
-    private long contactedLeads;
-    private long interestedLeads;
-    private long followUpLeads;
-    private long convertedLeads;
-    private long lostLeads;
+    public record BatchUtilisation(Long batchId, String batchName, long enrolled, Integer capacity) {
+    }
 }

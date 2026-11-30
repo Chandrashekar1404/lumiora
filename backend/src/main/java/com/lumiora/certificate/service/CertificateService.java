@@ -38,7 +38,7 @@ public interface CertificateService {
             Authentication authentication
     );
 
-    CertificateResponse verifyCertificate(
+    com.lumiora.certificate.dto.CertificateVerificationResponse verifyCertificate(
             String certificateNumber
     );
 

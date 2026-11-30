@@ -173,13 +173,13 @@ public class CertificateController {
 
     @GetMapping("/verify/{certificateNumber}")
     public ResponseEntity<
-            ApiResponse<CertificateResponse>>
+            ApiResponse<com.lumiora.certificate.dto.CertificateVerificationResponse>>
             verifyCertificate(
                     @PathVariable String certificateNumber) {
 
         return ResponseEntity.ok(
                 ApiResponse.success(
-                        "Certificate is valid",
+                        "Certificate verification result",
                         certificateService
                                 .verifyCertificate(
                                         certificateNumber

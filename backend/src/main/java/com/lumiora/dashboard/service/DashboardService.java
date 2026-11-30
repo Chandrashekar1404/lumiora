@@ -1,17 +1,14 @@
 package com.lumiora.dashboard.service;
 
-import org.springframework.security.core.Authentication;
-
 import com.lumiora.dashboard.dto.DashboardResponse;
 import com.lumiora.dashboard.dto.FinanceDashboardResponse;
+import com.lumiora.dashboard.dto.RoleDashboardResponse;
 
 public interface DashboardService {
 
-    DashboardResponse getDashboard(
-            Authentication authentication
-    );
+    DashboardResponse overview(Long organizationId);
 
-    FinanceDashboardResponse getFinanceDashboard(
-            Authentication authentication
-    );
+    FinanceDashboardResponse finance(Long organizationId);
+
+    RoleDashboardResponse me();
 }

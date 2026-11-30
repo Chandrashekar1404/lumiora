@@ -1,44 +1,25 @@
 package com.lumiora.reports.service;
 
-import java.time.LocalDate;
-
-import org.springframework.security.core.Authentication;
-
 import com.lumiora.reports.dto.AttendanceReportResponse;
 import com.lumiora.reports.dto.EnrollmentReportResponse;
 import com.lumiora.reports.dto.FinanceReportResponse;
 import com.lumiora.reports.dto.LeadReportResponse;
 import com.lumiora.reports.dto.OverviewReportResponse;
 
+import java.time.LocalDate;
+
 public interface ReportService {
 
-    OverviewReportResponse getOverviewReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    );
+    OverviewReportResponse overview(Long organizationId, LocalDate from, LocalDate to);
 
-    FinanceReportResponse getFinanceReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    );
+    FinanceReportResponse finance(Long organizationId, LocalDate from, LocalDate to);
 
-    AttendanceReportResponse getAttendanceReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    );
+    AttendanceReportResponse attendance(Long organizationId, LocalDate from, LocalDate to);
 
-    EnrollmentReportResponse getEnrollmentReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    );
+    EnrollmentReportResponse enrollments(Long organizationId, LocalDate from, LocalDate to);
 
-    LeadReportResponse getLeadReport(
-            Authentication authentication,
-            LocalDate fromDate,
-            LocalDate toDate
-    );
+    LeadReportResponse leads(Long organizationId, LocalDate from, LocalDate to);
+
+    /** CSV export of raw records: payments, enrollments, attendance or leads. */
+    byte[] exportCsv(String dataset, Long organizationId, LocalDate from, LocalDate to);
 }

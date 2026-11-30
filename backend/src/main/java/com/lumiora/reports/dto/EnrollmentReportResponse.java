@@ -1,24 +1,8 @@
 package com.lumiora.reports.dto;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.lumiora.enrollment.entity.EnrollmentStatus;
 
-@Getter
-@Setter
-@NoArgsConstructor
-public class EnrollmentReportResponse {
+import java.util.Map;
 
-    private String scopeType;
-    private Long organizationId;
-
-    private String fromDate;
-    private String toDate;
-
-    private long totalEnrollments;
-
-    private long enrolledCount;
-    private long completedCount;
-    private long droppedCount;
-    private long cancelledCount;
+public record EnrollmentReportResponse(ReportPeriod period, long totalEnrollments, Map<EnrollmentStatus, Long> byStatus) {
 }

@@ -1,6 +1,10 @@
 package com.lumiora.notification.service;
 
+import com.lumiora.batch.entity.Batch;
 import com.lumiora.common.mail.EmailService;
+import com.lumiora.enrollment.entity.Enrollment;
+import com.lumiora.enrollment.entity.EnrollmentStatus;
+import com.lumiora.enrollment.repository.EnrollmentRepository;
 import com.lumiora.entity.auth.User;
 import com.lumiora.notification.entity.Notification;
 import com.lumiora.notification.entity.NotificationType;
@@ -32,6 +36,7 @@ public class NotificationPublisher {
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
     private final EmailService emailService;
+    private final EnrollmentRepository enrollmentRepository;
 
     @Transactional
     public void notify(User recipient, NotificationType type, String title, String message, boolean alsoEmail) {
@@ -57,6 +62,17 @@ public class NotificationPublisher {
         } catch (RuntimeException exception) {
             log.warn("Could not create {} notification for user {}: {}",
                     type, recipient.getId(), exception.getMessage());
+        }
+    }
+
+    /** Notifies every student currently enrolled in the batch. */
+    @Transactional
+    public void notifyBatch(Batch batch, NotificationType type, String title, String message, boolean alsoEmail) {
+        if (batch == null) {
+            return;
+        }
+        for (Enrollment enrollment : enrollmentRepository.findAllByBatch_IdAndStatus(batch.getId(), EnrollmentStatus.ENROLLED)) {
+            notify(enrollment.getStudent(), type, title, message, alsoEmail);
         }
     }
 

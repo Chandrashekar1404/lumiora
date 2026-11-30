@@ -1,5 +1,10 @@
 package com.lumiora.material.service;
 
+import com.lumiora.audit.entity.AuditAction;
+import com.lumiora.audit.service.AuditService;
+import com.lumiora.notification.entity.NotificationType;
+import com.lumiora.notification.service.NotificationPublisher;
+
 import com.lumiora.batch.entity.Batch;
 import com.lumiora.batch.repository.BatchRepository;
 import com.lumiora.course.entity.Course;
@@ -34,6 +39,10 @@ import java.util.Objects;
 public class MaterialService {
 
     private final MaterialRepository materialRepository;
+
+    private final AuditService auditService;
+
+    private final NotificationPublisher notificationPublisher;
     private final UserRepository userRepository;
     private final OrganizationRepository organizationRepository;
     private final CourseRepository courseRepository;
@@ -289,7 +298,16 @@ public class MaterialService {
         material.setCreatedBy(user);
         material.setActive(true);
 
-        return toResponse(materialRepository.save(material));
+        Material created = materialRepository.save(material);
+        auditService.log(AuditAction.CREATE, "Material", created.getId(),
+                created.getOrganization().getId(), "Material added: " + created.getTitle());
+        if (created.getBatch() != null) {
+            notificationPublisher.notifyBatch(created.getBatch(), NotificationType.BATCH,
+                    "New study material: " + created.getTitle(),
+                    "New material \"" + created.getTitle() + "\" was shared for " + created.getBatch().getName() + ".",
+                    false);
+        }
+        return toResponse(created);
     }
 
     @Transactional(readOnly = true)
@@ -430,6 +448,8 @@ public class MaterialService {
 
         material.setActive(false);
         materialRepository.save(material);
+        auditService.log(AuditAction.DELETE, "Material", material.getId(),
+                material.getOrganization().getId(), "Material deactivated");
     }
 
     private Material findMaterial(Long id) {
