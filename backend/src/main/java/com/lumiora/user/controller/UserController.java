@@ -1,10 +1,24 @@
 package com.lumiora.user.controller;
 
-import java.util.List;
+import com.lumiora.common.web.PageRequests;
+import com.lumiora.dto.response.ApiResponse;
+import com.lumiora.dto.response.PageResponse;
+import com.lumiora.dto.user.AdminSetPasswordRequest;
+import com.lumiora.dto.user.UserCreateRequest;
+import com.lumiora.dto.user.UserResponse;
+import com.lumiora.dto.user.UserUpdateRequest;
+import com.lumiora.entity.auth.UserStatus;
+import com.lumiora.service.UserService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+import jakarta.validation.Valid;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,375 +26,85 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.lumiora.dto.user.UserCreateRequest;
-import com.lumiora.dto.user.UserResponse;
-import com.lumiora.dto.user.UserUpdateRequest;
-import com.lumiora.entity.auth.Role;
-import com.lumiora.entity.auth.User;
-import com.lumiora.entity.auth.UserStatus;
-import com.lumiora.service.RoleService;
-import com.lumiora.service.UserService;
-
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-import com.lumiora.exception.UserNotFoundException;
-import com.lumiora.dto.response.ApiResponse;
-import com.lumiora.organization.entity.Organization;
-import com.lumiora.organization.repository.OrganizationRepository;
-import org.springframework.security.core.Authentication;
-
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PathVariable;
-
-import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
+@Tag(name = "Users", description = "User administration (SUPER_ADMIN, ADMIN)")
 public class UserController {
 
-        private final UserService userService;
-        private final RoleService roleService;
-        private final PasswordEncoder passwordEncoder;
-        private final OrganizationRepository organizationRepository;
-
-        @PostMapping
-        public ResponseEntity<?> createUser(
-                        @Valid @RequestBody UserCreateRequest request,
-                        Authentication authentication) {
-
-                if (userService.existsByEmail(request.getEmail())) {
-                        return ResponseEntity
-                                        .status(HttpStatus.CONFLICT)
-                                        .body(
-                                                        ApiResponse.failure(
-                                                                        "A user with this email already exists"));
-                }
-
-                boolean isSuperAdmin = authentication.getAuthorities()
-                                .stream()
-                                .anyMatch(authority -> authority.getAuthority()
-                                                .equals("ROLE_SUPER_ADMIN"));
-
-                if (!isSuperAdmin &&
-                                "SUPER_ADMIN".equalsIgnoreCase(request.getRole())) {
-
-                        return ResponseEntity
-                                        .status(HttpStatus.FORBIDDEN)
-                                        .body(
-                                                        ApiResponse.failure(
-                                                                        "You cannot assign the SUPER_ADMIN role"));
-                }
-
-                Role role = roleService
-                                .findByName(request.getRole())
-                                .orElseThrow(() -> new IllegalArgumentException(
-                                                "Role not found: " + request.getRole()));
-
-                Organization organization;
-
-                if (isSuperAdmin) {
-
-                        // SUPER_ADMIN can create a user in any organization
-                        organization = organizationRepository
-                                        .findById(request.getOrganizationId())
-                                        .orElseThrow(() -> new IllegalArgumentException(
-                                                        "Organization not found: "
-                                                                        + request.getOrganizationId()));
-
-                } else {
-
-                        // Get the logged-in ADMIN
-                        User currentUser = userService
-                                        .findByEmail(authentication.getName())
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "Logged-in user not found"));
-
-                        if (currentUser.getOrganization() == null) {
-                                throw new IllegalStateException(
-                                                "Admin is not assigned to an organization");
-                        }
-
-                        Long currentOrganizationId = currentUser.getOrganization().getId();
-
-                        // ADMIN cannot create a user in another organization
-                        if (!currentOrganizationId.equals(
-                                        request.getOrganizationId())) {
-
-                                return ResponseEntity
-                                                .status(HttpStatus.FORBIDDEN)
-                                                .body(
-                                                                ApiResponse.failure(
-                                                                                "You cannot create a user for another organization"));
-                        }
-
-                        organization = currentUser.getOrganization();
-                }
-
-                User user = new User();
-
-                user.setFirstName(request.getFirstName());
-                user.setLastName(request.getLastName());
-                user.setEmail(request.getEmail());
-                user.setPhone(request.getPhone());
-                user.setPassword(
-                                passwordEncoder.encode(request.getPassword()));
-                user.setRole(role);
-                user.setOrganization(organization);
-                user.setStatus(UserStatus.ACTIVE);
-
-                User savedUser = userService.save(user);
-
-                return ResponseEntity
-                                .status(HttpStatus.CREATED)
-                                .body(
-                                                ApiResponse.success(
-                                                                "User created successfully",
-                                                                toResponse(savedUser)));
-        }
-
-        @GetMapping
-        public ResponseEntity<ApiResponse<List<UserResponse>>> getAllUsers(
-                        Authentication authentication) {
-
-                String email = authentication.getName();
-
-                User currentUser = userService.findByEmail(email)
-                                .orElseThrow(() -> new IllegalStateException("Logged-in user not found"));
-
-                List<User> users;
-
-                boolean isSuperAdmin = authentication.getAuthorities()
-                                .stream()
-                                .anyMatch(authority -> authority.getAuthority()
-                                                .equals("ROLE_SUPER_ADMIN"));
-
-                if (isSuperAdmin) {
-
-                        // SUPER_ADMIN can see users from all organizations
-                        users = userService.findAll();
-
-                } else {
-
-                        // ADMIN can see only users from their organization
-                        if (currentUser.getOrganization() == null) {
-                                throw new IllegalStateException(
-                                                "Admin is not assigned to an organization");
-                        }
-
-                        Long organizationId = currentUser.getOrganization().getId();
-
-                        users = userService.findAllByOrganizationId(
-                                        organizationId);
-                }
-
-                List<UserResponse> responses = users.stream()
-                                .map(this::toResponse)
-                                .toList();
-
-                return ResponseEntity.ok(
-                                ApiResponse.success(
-                                                "Users fetched successfully",
-                                                responses));
-        }
-
-        @GetMapping("/{id}")
-        public ResponseEntity<ApiResponse<UserResponse>> getUserById(
-                        @PathVariable Long id,
-                        Authentication authentication) {
-
-                boolean isSuperAdmin = authentication.getAuthorities()
-                                .stream()
-                                .anyMatch(authority -> authority.getAuthority()
-                                                .equals("ROLE_SUPER_ADMIN"));
-
-                User user;
-
-                if (isSuperAdmin) {
-
-                        // SUPER_ADMIN can access any user
-                        user = userService.findById(id)
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "User not found with id: " + id));
-
-                } else {
-
-                        // Get the currently logged-in user
-                        User currentUser = userService
-                                        .findByEmail(authentication.getName())
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "Logged-in user not found"));
-
-                        if (currentUser.getOrganization() == null) {
-                                throw new IllegalStateException(
-                                                "Admin is not assigned to an organization");
-                        }
-
-                        Long organizationId = currentUser.getOrganization().getId();
-
-                        // User must belong to the same organization
-                        user = userService
-                                        .findByIdAndOrganizationId(id, organizationId)
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "User not found with id: " + id));
-                }
-
-                return ResponseEntity.ok(
-                                ApiResponse.success(
-                                                "User fetched successfully",
-                                                toResponse(user)));
-        }
-
-        @PutMapping("/{id}")
-        public ResponseEntity<ApiResponse<UserResponse>> updateUser(
-                        @PathVariable Long id,
-                        @Valid @RequestBody UserUpdateRequest request,
-                        Authentication authentication) {
-
-                boolean isSuperAdmin = authentication.getAuthorities()
-                                .stream()
-                                .anyMatch(authority -> authority.getAuthority()
-                                                .equals("ROLE_SUPER_ADMIN"));
-
-                User user;
-
-                if (isSuperAdmin) {
-
-                        // SUPER_ADMIN can update any user
-                        user = userService.findById(id)
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "User not found with id: " + id));
-
-                } else {
-
-                        // Get logged-in ADMIN
-                        User currentUser = userService
-                                        .findByEmail(authentication.getName())
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "Logged-in user not found"));
-
-                        if (currentUser.getOrganization() == null) {
-                                throw new IllegalStateException(
-                                                "Admin is not assigned to an organization");
-                        }
-
-                        Long organizationId = currentUser.getOrganization().getId();
-
-                        // User must belong to the same organization
-                        user = userService
-                                        .findByIdAndOrganizationId(id, organizationId)
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "User not found with id: " + id));
-                }
-
-                // Keep your existing update assignments here
-                user.setFirstName(request.getFirstName());
-                user.setLastName(request.getLastName());
-                user.setPhone(request.getPhone());
-
-                if (request.getRole() != null &&
-                                !request.getRole().isBlank()) {
-
-                        if (!isSuperAdmin &&
-                                        "SUPER_ADMIN".equalsIgnoreCase(request.getRole())) {
-
-                                return ResponseEntity
-                                                .status(HttpStatus.FORBIDDEN)
-                                                .body(
-                                                                ApiResponse.failure(
-                                                                                "You cannot assign the SUPER_ADMIN role"));
-                        }
-
-                        Role role = roleService
-                                        .findByName(request.getRole())
-                                        .orElseThrow(() -> new IllegalArgumentException(
-                                                        "Role not found: " + request.getRole()));
-
-                        user.setRole(role);
-                }
-
-                User updatedUser = userService.update(user);
-
-                return ResponseEntity.ok(
-                                ApiResponse.success(
-                                                "User updated successfully",
-                                                toResponse(updatedUser)));
-        }
-
-        @DeleteMapping("/{id}")
-        public ResponseEntity<ApiResponse<Void>> deactivateUser(
-                        @PathVariable Long id,
-                        Authentication authentication) {
-
-                boolean isSuperAdmin = authentication.getAuthorities()
-                                .stream()
-                                .anyMatch(authority -> authority.getAuthority()
-                                                .equals("ROLE_SUPER_ADMIN"));
-
-                User user;
-
-                if (isSuperAdmin) {
-
-                        user = userService.findById(id)
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "User not found with id: " + id));
-
-                } else {
-
-                        User currentUser = userService
-                                        .findByEmail(authentication.getName())
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "Logged-in user not found"));
-
-                        if (currentUser.getOrganization() == null) {
-                                throw new IllegalStateException(
-                                                "Admin is not assigned to an organization");
-                        }
-
-                        Long organizationId = currentUser.getOrganization().getId();
-
-                        user = userService
-                                        .findByIdAndOrganizationId(id, organizationId)
-                                        .orElseThrow(() -> new UserNotFoundException(
-                                                        "User not found with id: " + id));
-                }
-
-                user.setStatus(UserStatus.INACTIVE);
-
-                userService.update(user);
-
-                return ResponseEntity.ok(
-                                ApiResponse.success(
-                                                "User deactivated successfully",
-                                                null));
-        }
-
-        @GetMapping("/security-test")
-        public String securityTest(
-                        org.springframework.security.core.Authentication authentication) {
-
-                return "User: " + authentication.getName()
-                                + " | Authorities: " + authentication.getAuthorities();
-        };
-
-        private UserResponse toResponse(User user) {
-
-                String roleName = user.getRole() != null
-                                ? user.getRole().getName()
-                                : null;
-
-                return new UserResponse(
-                                user.getId(),
-                                user.getFirstName(),
-                                user.getLastName(),
-                                user.getEmail(),
-                                user.getPhone(),
-                                user.getRole().getName(),
-                                user.getStatus(),
-                                user.getOrganization() != null
-                                                ? user.getOrganization().getId()
-                                                : null);
-        }
+    private static final Set<String> SORTABLE = Set.of("firstName", "lastName", "email", "createdAt", "status");
+
+    private final UserService userService;
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
+        return ApiResponse.success("User created successfully", userService.create(request));
+    }
+
+    @GetMapping
+    @Operation(summary = "Search users with optional role/status/text filters (paginated)")
+    public ApiResponse<PageResponse<UserResponse>> search(
+            @RequestParam(required = false) String role,
+            @RequestParam(required = false) UserStatus status,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long organizationId,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) String sort) {
+
+        return ApiResponse.success("Users fetched successfully", userService.search(
+                organizationId, role, status, PageRequests.search(search),
+                PageRequests.of(page, size, sort, SORTABLE, Sort.by("firstName", "lastName"))));
+    }
+
+    @GetMapping("/{id}")
+    public ApiResponse<UserResponse> get(@PathVariable Long id) {
+        return ApiResponse.success("User fetched successfully", userService.get(id));
+    }
+
+    @PutMapping("/{id}")
+    public ApiResponse<UserResponse> update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request) {
+        return ApiResponse.success("User updated successfully", userService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Deactivate a user and end their sessions")
+    public ApiResponse<Void> deactivate(@PathVariable Long id) {
+        userService.setStatus(id, UserStatus.INACTIVE);
+        return ApiResponse.success("User deactivated successfully");
+    }
+
+    @PutMapping("/{id}/activate")
+    public ApiResponse<Void> activate(@PathVariable Long id) {
+        userService.setStatus(id, UserStatus.ACTIVE);
+        return ApiResponse.success("User activated successfully");
+    }
+
+    @PostMapping("/{id}/unlock")
+    @Operation(summary = "Clear a lockout caused by failed logins")
+    public ApiResponse<Void> unlock(@PathVariable Long id) {
+        userService.unlock(id);
+        return ApiResponse.success("User unlocked successfully");
+    }
+
+    @PutMapping("/{id}/password")
+    @Operation(summary = "Set a new password for a user (ends their sessions)")
+    public ApiResponse<Void> setPassword(@PathVariable Long id, @Valid @RequestBody AdminSetPasswordRequest request) {
+        userService.setPassword(id, request.newPassword());
+        return ApiResponse.success("Password updated successfully");
+    }
+
+    @PostMapping("/{id}/send-password-reset")
+    @Operation(summary = "Email the user a password reset link")
+    public ApiResponse<Void> sendPasswordReset(@PathVariable Long id) {
+        userService.sendPasswordReset(id);
+        return ApiResponse.success("Password reset email sent");
+    }
 }

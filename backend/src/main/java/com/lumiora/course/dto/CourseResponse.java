@@ -2,28 +2,30 @@ package com.lumiora.course.dto;
 
 import com.lumiora.course.entity.Course;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class CourseResponse {
+public record CourseResponse(
+        Long id,
+        String name,
+        String code,
+        String description,
+        String duration,
+        BigDecimal fee,
+        boolean active,
+        Long organizationId,
+        LocalDateTime createdAt) {
 
-    private Long id;
-
-    private String name;
-
-    private String code;
-
-    private String description;
-
-    private String duration;
-
-    private Double fee;
-
-    private boolean active;
-
-    private Long organizationId;
+    public static CourseResponse from(Course course) {
+        return new CourseResponse(
+                course.getId(),
+                course.getName(),
+                course.getCode(),
+                course.getDescription(),
+                course.getDuration(),
+                course.getFee(),
+                course.isActive(),
+                course.getOrganization() != null ? course.getOrganization().getId() : null,
+                course.getCreatedAt());
+    }
 }

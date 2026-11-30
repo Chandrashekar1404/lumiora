@@ -44,7 +44,7 @@ public class BatchCreateRequest {
     @Min(value = 1, message = "Capacity must be at least 1")
     private Integer capacity;
 
-    @NotNull(message = "Organization ID is required")
+    /** Required for SUPER_ADMIN; defaults to the caller's organization otherwise. */
     private Long organizationId;
 
     @NotNull(message = "Course ID is required")

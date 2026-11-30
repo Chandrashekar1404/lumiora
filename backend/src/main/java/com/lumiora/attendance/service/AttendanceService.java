@@ -1,43 +1,36 @@
 package com.lumiora.attendance.service;
 
+import com.lumiora.attendance.dto.AttendanceCreateRequest;
+import com.lumiora.attendance.dto.AttendanceResponse;
+import com.lumiora.attendance.dto.AttendanceSheetRow;
+import com.lumiora.attendance.dto.AttendanceSummaryResponse;
+import com.lumiora.attendance.dto.AttendanceUpdateRequest;
+import com.lumiora.attendance.dto.BulkAttendanceRequest;
+import com.lumiora.attendance.entity.AttendanceStatus;
+import com.lumiora.dto.response.PageResponse;
+
+import org.springframework.data.domain.Pageable;
+
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
-
-import com.lumiora.attendance.entity.Attendance;
 
 public interface AttendanceService {
 
-    Attendance save(Attendance attendance);
+    AttendanceResponse mark(AttendanceCreateRequest request);
 
-    List<Attendance> findAll();
+    List<AttendanceResponse> markBulk(BulkAttendanceRequest request);
 
-    Optional<Attendance> findById(Long id);
+    PageResponse<AttendanceResponse> search(
+            Long organizationId, Long batchId, Long studentId, AttendanceStatus status,
+            LocalDate from, LocalDate to, Pageable pageable);
 
-    List<Attendance> findAllByOrganizationId(
-            Long organizationId
-    );
+    AttendanceResponse get(Long id);
 
-    Optional<Attendance> findByIdAndOrganizationId(
-            Long id,
-            Long organizationId
-    );
+    List<AttendanceSheetRow> sheet(Long batchId, LocalDate date);
 
-    boolean existsByStudentAndBatchAndDate(
-            Long studentId,
-            Long batchId,
-            LocalDate attendanceDate
-    );
+    AttendanceSummaryResponse summary(Long organizationId, Long batchId, Long studentId, LocalDate from, LocalDate to);
 
-    List<Attendance> findAllByOrganizationAndBatch(
-            Long organizationId,
-            Long batchId
-    );
-
-    List<Attendance> findAllByOrganizationAndDate(
-            Long organizationId,
-            LocalDate attendanceDate
-    );
+    AttendanceResponse update(Long id, AttendanceUpdateRequest request);
 
     void delete(Long id);
 }

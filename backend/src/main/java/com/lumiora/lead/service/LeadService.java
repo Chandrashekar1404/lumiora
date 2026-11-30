@@ -1,43 +1,34 @@
 package com.lumiora.lead.service;
 
-import java.util.List;
-import java.util.Optional;
-
+import com.lumiora.dto.response.PageResponse;
+import com.lumiora.lead.dto.LeadCreateRequest;
+import com.lumiora.lead.dto.LeadResponse;
+import com.lumiora.lead.dto.LeadStatsResponse;
+import com.lumiora.lead.dto.LeadUpdateRequest;
 import com.lumiora.lead.entity.Lead;
+import com.lumiora.lead.entity.LeadSource;
+import com.lumiora.lead.entity.LeadStatus;
+
+import org.springframework.data.domain.Pageable;
+
+import java.time.LocalDate;
 
 public interface LeadService {
 
-    Lead save(Lead lead);
+    LeadResponse create(LeadCreateRequest request);
 
-    List<Lead> findAll();
+    PageResponse<LeadResponse> search(
+            Long organizationId, Long counselorId, LeadStatus status, LeadSource source, Long courseId,
+            LocalDate followUpBy, String search, Pageable pageable);
 
-    Optional<Lead> findById(Long id);
+    LeadResponse get(Long id);
 
-    List<Lead> findAllByOrganizationId(Long organizationId);
+    LeadResponse update(Long id, LeadUpdateRequest request);
 
-    Optional<Lead> findByIdAndOrganizationId(
-            Long id,
-            Long organizationId
-    );
+    void deactivate(Long id);
 
-    List<Lead> findAllByOrganizationAndCounselor(
-            Long organizationId,
-            Long counselorId
-    );
+    LeadStatsResponse stats(Long organizationId, Long counselorId);
 
-    Optional<Lead> findByIdAndOrganizationAndCounselor(
-            Long id,
-            Long organizationId,
-            Long counselorId
-    );
-
-    boolean existsByEmailAndOrganizationId(
-            String email,
-            Long organizationId
-    );
-
-    boolean existsByPhoneAndOrganizationId(
-            String phone,
-            Long organizationId
-    );
+    /** Loads a lead the caller may manage (counselors: only their own). */
+    Lead requireManageable(Long id);
 }

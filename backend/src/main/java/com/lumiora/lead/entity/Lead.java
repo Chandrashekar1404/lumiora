@@ -67,4 +67,14 @@ public class Lead extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "counselor_id")
     private User counselor;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "converted_student_id")
+    private User convertedStudent;
+
+    @Column(name = "converted_at")
+    private java.time.LocalDateTime convertedAt;
+
+    @Column(name = "lost_reason", length = 500)
+    private String lostReason;
 }

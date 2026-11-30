@@ -1,276 +1,256 @@
 package com.lumiora.fee.service.impl;
 
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
 import com.lumiora.audit.entity.AuditAction;
 import com.lumiora.audit.service.AuditService;
-import com.lumiora.entity.auth.User;
+import com.lumiora.common.constants.RoleConstants;
+import com.lumiora.common.security.CurrentUserService;
+import com.lumiora.dto.response.PageResponse;
+import com.lumiora.exception.BadRequestException;
+import com.lumiora.exception.ConflictException;
+import com.lumiora.exception.ResourceNotFoundException;
+import com.lumiora.fee.dto.PaymentCreateRequest;
+import com.lumiora.fee.dto.PaymentResponse;
+import com.lumiora.fee.dto.PaymentUpdateRequest;
 import com.lumiora.fee.entity.FeeAccount;
 import com.lumiora.fee.entity.FeeStatus;
 import com.lumiora.fee.entity.Payment;
+import com.lumiora.fee.entity.PaymentMethod;
 import com.lumiora.fee.entity.PaymentStatus;
 import com.lumiora.fee.repository.FeeAccountRepository;
 import com.lumiora.fee.repository.PaymentRepository;
 import com.lumiora.fee.service.PaymentService;
+import com.lumiora.notification.entity.NotificationType;
+import com.lumiora.notification.service.NotificationPublisher;
 import com.lumiora.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Payment recording and cancellation. Every balance change locks the fee
+ * account row first (then the payment row, always in that order) so
+ * concurrent requests cannot overpay an account or double-cancel a payment.
+ */
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class PaymentServiceImpl implements PaymentService {
+
+    private static final String ENTITY = "Payment";
 
     private final PaymentRepository paymentRepository;
     private final FeeAccountRepository feeAccountRepository;
-    private final AuditService auditService;
     private final UserRepository userRepository;
+    private final CurrentUserService currentUserService;
+    private final AuditService auditService;
+    private final NotificationPublisher notificationPublisher;
 
     @Override
-    public Payment save(Payment payment) {
-        return paymentRepository.save(payment);
+    public PaymentResponse record(Long feeAccountId, PaymentCreateRequest request) {
+        FeeAccount fee = lockFeeAccount(feeAccountId);
+        currentUserService.assertInScope(fee.getOrganization(), "Fee account not found with id: " + feeAccountId);
+
+        Payment payment = new Payment();
+        payment.setAmount(request.getAmount());
+        payment.setPaymentDate(request.getPaymentDate());
+        payment.setPaymentMethod(request.getPaymentMethod());
+        payment.setReferenceNumber(request.getReferenceNumber());
+        payment.setInstallmentNumber(request.getInstallmentNumber());
+        payment.setNotes(request.getNotes());
+        payment.setRecordedBy(userRepository.getReferenceById(currentUserService.getCurrentUserId()));
+
+        Payment saved = apply(fee, payment);
+        return PaymentResponse.from(paymentRepository.findById(saved.getId()).orElseThrow());
     }
 
     @Override
-    public List<Payment> findAll() {
-        return paymentRepository.findAll();
-    }
+    public Payment recordGatewayPayment(
+            Long feeAccountId, BigDecimal amount, PaymentMethod method,
+            String gatewayOrderId, String gatewayPaymentId) {
 
-    @Override
-    public Optional<Payment> findById(Long id) {
-        return paymentRepository.findById(id);
-    }
-
-    @Override
-    public List<Payment> findAllByOrganizationId(Long organizationId) {
-        return paymentRepository.findAllByOrganization_Id(organizationId);
-    }
-
-    @Override
-    public Optional<Payment> findByIdAndOrganizationId(
-            Long id,
-            Long organizationId) {
-        return paymentRepository.findByIdAndOrganization_Id(id, organizationId);
-    }
-
-    @Override
-    public List<Payment> findAllByFeeIdAndOrganizationId(
-            Long feeId,
-            Long organizationId) {
-        return paymentRepository.findAllByOrganization_IdAndFeeAccount_Id(
-                organizationId,
-                feeId
-        );
-    }
-
-    @Override
-    @Transactional
-    public Payment recordPayment(FeeAccount suppliedFeeAccount, Payment payment) {
-        if (suppliedFeeAccount == null || suppliedFeeAccount.getId() == null) {
-            throw new IllegalArgumentException("A valid fee account is required");
-        }
-        if (payment == null) {
-            throw new IllegalArgumentException("Payment details are required");
+        Optional<Payment> existing = paymentRepository.findByGatewayPaymentId(gatewayPaymentId);
+        if (existing.isPresent()) {
+            return existing.get();
         }
 
-        // Lock and reload the latest fee account state inside this transaction.
-        FeeAccount feeAccount = feeAccountRepository
-                .findByIdForUpdate(suppliedFeeAccount.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Fee account not found"));
+        FeeAccount fee = lockFeeAccount(feeAccountId);
 
-        if (payment.getFeeAccount() != null
-                && !feeAccount.getId().equals(payment.getFeeAccount().getId())) {
-            throw new IllegalArgumentException(
-                    "Payment fee account does not match the requested fee account"
-            );
+        // Re-check after acquiring the lock in case a concurrent callback won.
+        existing = paymentRepository.findByGatewayPaymentId(gatewayPaymentId);
+        if (existing.isPresent()) {
+            return existing.get();
         }
 
-        validateFeeAccountForPayment(feeAccount);
-        validateFeeLedger(feeAccount);
+        Payment payment = new Payment();
+        payment.setAmount(amount);
+        payment.setPaymentDate(LocalDate.now());
+        payment.setPaymentMethod(method);
+        payment.setReferenceNumber(gatewayPaymentId);
+        payment.setNotes("Online payment via Razorpay");
+        payment.setGatewayOrderId(gatewayOrderId);
+        payment.setGatewayPaymentId(gatewayPaymentId);
+        return apply(fee, payment);
+    }
 
-        BigDecimal amount = payment.getAmount();
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Payment amount must be greater than zero");
+    private Payment apply(FeeAccount fee, Payment payment) {
+        if (fee.getStatus() == FeeStatus.CANCELLED || !fee.isActive()) {
+            throw new ConflictException("Cannot record a payment for a cancelled or inactive fee account");
         }
-        if (amount.compareTo(feeAccount.getBalanceAmount()) > 0) {
-            throw new IllegalArgumentException(
-                    "Payment amount cannot exceed the pending balance"
-            );
+        if (payment.getAmount() == null || payment.getAmount().signum() <= 0) {
+            throw new BadRequestException("Payment amount must be greater than zero");
+        }
+        if (payment.getAmount().compareTo(fee.getBalanceAmount()) > 0) {
+            throw new ConflictException("Payment amount " + payment.getAmount()
+                    + " exceeds the pending balance " + fee.getBalanceAmount());
         }
 
-        BigDecimal newPaid = feeAccount.getAmountPaid().add(amount);
-        BigDecimal newBalance = feeAccount.getBalanceAmount().subtract(amount);
-
-        feeAccount.setAmountPaid(newPaid);
-        feeAccount.setBalanceAmount(newBalance);
-        feeAccount.setStatus(
-                newBalance.compareTo(BigDecimal.ZERO) == 0
-                        ? FeeStatus.PAID
-                        : FeeStatus.PARTIALLY_PAID
-        );
-
-        // Never trust organization/account associations supplied by the caller.
-        payment.setFeeAccount(feeAccount);
-        payment.setOrganization(feeAccount.getOrganization());
+        payment.setFeeAccount(fee);
+        payment.setOrganization(fee.getOrganization());
         payment.setStatus(PaymentStatus.SUCCESS);
+        Payment saved = paymentRepository.save(payment);
+        saved.setReceiptNumber(receiptNumber(saved));
 
-        Payment savedPayment = paymentRepository.save(payment);
-        feeAccountRepository.save(feeAccount);
+        fee.applyPayment(saved.getAmount());
 
-        User actor = currentUser();
-        auditService.record(
-                actor.getId(),
-                actor.getEmail(),
-                AuditAction.PAYMENT,
-                "Payment",
-                savedPayment.getId(),
-                feeAccount.getOrganization().getId(),
-                "Payment recorded"
-        );
+        auditService.log(AuditAction.PAYMENT, ENTITY, saved.getId(), fee.getOrganization().getId(),
+                "Payment " + saved.getReceiptNumber() + " of " + saved.getAmount() + " via " + saved.getPaymentMethod()
+                        + "; balance now " + fee.getBalanceAmount());
 
-        return savedPayment;
+        notificationPublisher.notify(fee.getEnrollment().getStudent(), NotificationType.PAYMENT,
+                "Payment received - " + saved.getReceiptNumber(),
+                "We received your payment of " + saved.getAmount() + " on " + saved.getPaymentDate()
+                        + " (receipt " + saved.getReceiptNumber() + "). Remaining balance: "
+                        + fee.getBalanceAmount() + ".",
+                true);
+        return saved;
     }
 
     @Override
-    @Transactional
-    public Payment cancelPayment(FeeAccount suppliedFeeAccount, Payment suppliedPayment) {
-        if (suppliedFeeAccount == null || suppliedFeeAccount.getId() == null) {
-            throw new IllegalArgumentException("A valid fee account is required");
-        }
-        if (suppliedPayment == null || suppliedPayment.getId() == null) {
-            throw new IllegalArgumentException("A valid payment is required");
-        }
+    @Transactional(readOnly = true)
+    public PageResponse<PaymentResponse> search(
+            Long organizationId, Long feeAccountId, Long studentId, PaymentMethod method,
+            PaymentStatus status, LocalDate from, LocalDate to, Pageable pageable) {
 
-        // Use the same lock order everywhere: fee account, then payment.
-        FeeAccount feeAccount = feeAccountRepository
-                .findByIdForUpdate(suppliedFeeAccount.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Fee account not found"));
+        Long scope = currentUserService.readScope(organizationId);
+        return PageResponse.of(
+                paymentRepository.search(scope, feeAccountId, studentId, method, status, from, to, pageable),
+                PaymentResponse::from);
+    }
 
-        Payment payment = paymentRepository
-                .findByIdForUpdate(suppliedPayment.getId())
-                .orElseThrow(() -> new IllegalArgumentException("Payment not found"));
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> listForFee(Long feeAccountId) {
+        FeeAccount fee = feeAccountRepository.findById(feeAccountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Fee account not found with id: " + feeAccountId));
+        currentUserService.assertInScope(fee.getOrganization(), "Fee account not found with id: " + feeAccountId);
+        return paymentRepository.findAllByFeeAccount_IdOrderByPaymentDateDesc(feeAccountId).stream()
+                .map(PaymentResponse::from)
+                .toList();
+    }
 
-        if (!feeAccount.getId().equals(payment.getFeeAccount().getId())) {
-            throw new IllegalArgumentException(
-                    "Payment does not belong to the supplied fee account"
-            );
-        }
-        if (!feeAccount.getOrganization().getId()
-                .equals(payment.getOrganization().getId())) {
-            throw new IllegalArgumentException(
-                    "Payment organization does not match the fee account"
-            );
-        }
+    @Override
+    @Transactional(readOnly = true)
+    public List<PaymentResponse> listForStudent(Long studentId) {
+        return paymentRepository.findAllByFeeAccount_Enrollment_Student_IdOrderByPaymentDateDesc(studentId).stream()
+                .map(PaymentResponse::from)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PaymentResponse get(Long id) {
+        return PaymentResponse.from(requireReadable(id));
+    }
+
+    @Override
+    public PaymentResponse update(Long id, PaymentUpdateRequest request) {
+        Payment payment = findScoped(id);
         if (payment.getStatus() == PaymentStatus.CANCELLED) {
-            throw new IllegalArgumentException("Payment is already cancelled");
+            throw new ConflictException("Cannot update a cancelled payment");
         }
-        if (payment.getStatus() != PaymentStatus.SUCCESS) {
-            throw new IllegalArgumentException("Only successful payments can be cancelled");
+        if (request.getPaymentMethod() != null) {
+            payment.setPaymentMethod(request.getPaymentMethod());
         }
-
-        BigDecimal amount = payment.getAmount();
-        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Payment amount is invalid");
+        if (request.getReferenceNumber() != null) {
+            payment.setReferenceNumber(request.getReferenceNumber());
         }
-
-        validateFeeLedger(feeAccount);
-        if (feeAccount.getAmountPaid().compareTo(amount) < 0) {
-            throw new IllegalArgumentException(
-                    "Cannot cancel payment because the fee account paid amount is inconsistent"
-            );
+        if (request.getNotes() != null) {
+            payment.setNotes(request.getNotes());
         }
+        auditService.log(AuditAction.UPDATE, ENTITY, id, payment.getOrganization().getId(), "Payment details corrected");
+        return PaymentResponse.from(payment);
+    }
 
-        BigDecimal newPaid = feeAccount.getAmountPaid().subtract(amount);
-        BigDecimal newBalance = feeAccount.getPayableAmount().subtract(newPaid);
+    @Override
+    public PaymentResponse cancel(Long id, String reason) {
+        Payment unlocked = findScoped(id);
 
-        feeAccount.setAmountPaid(newPaid);
-        feeAccount.setBalanceAmount(newBalance);
+        // Lock order: fee account, then payment.
+        FeeAccount fee = lockFeeAccount(unlocked.getFeeAccount().getId());
+        Payment payment = paymentRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
 
-        if (newBalance.compareTo(BigDecimal.ZERO) == 0) {
-            feeAccount.setStatus(FeeStatus.PAID);
-        } else if (newPaid.compareTo(BigDecimal.ZERO) == 0) {
-            feeAccount.setStatus(FeeStatus.PENDING);
-        } else {
-            feeAccount.setStatus(FeeStatus.PARTIALLY_PAID);
+        if (payment.getStatus() == PaymentStatus.CANCELLED) {
+            throw new ConflictException("Payment is already cancelled");
+        }
+        if (payment.getGatewayPaymentId() != null) {
+            throw new ConflictException(
+                    "Online payments must be refunded through Razorpay; record the refund there first");
         }
 
         payment.setStatus(PaymentStatus.CANCELLED);
+        payment.setCancelledAt(LocalDateTime.now());
+        payment.setCancellationReason(reason);
+        fee.reversePayment(payment.getAmount());
 
-        Payment savedPayment = paymentRepository.save(payment);
-        feeAccountRepository.save(feeAccount);
-
-        User actor = currentUser();
-        auditService.record(
-                actor.getId(),
-                actor.getEmail(),
-                AuditAction.STATUS_CHANGE,
-                "Payment",
-                savedPayment.getId(),
-                feeAccount.getOrganization().getId(),
-                "Payment cancelled"
-        );
-
-        return savedPayment;
+        auditService.log(AuditAction.STATUS_CHANGE, ENTITY, id, fee.getOrganization().getId(),
+                "Payment " + payment.getReceiptNumber() + " cancelled"
+                        + (reason != null ? ": " + reason : "") + "; balance now " + fee.getBalanceAmount());
+        return PaymentResponse.from(paymentRepository.findById(id).orElseThrow());
     }
 
-    private void validateFeeAccountForPayment(FeeAccount feeAccount) {
-        if (feeAccount.getStatus() == FeeStatus.CANCELLED) {
-            throw new IllegalArgumentException(
-                    "Cannot make payment for a cancelled fee account"
-            );
+    @Override
+    @Transactional(readOnly = true)
+    public Payment requireReadable(Long id) {
+        Payment payment = paymentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
+        currentUserService.assertInScope(payment.getOrganization(), "Payment not found with id: " + id);
+        if (currentUserService.hasRole(RoleConstants.STUDENT)
+                && !payment.getFeeAccount().getEnrollment().getStudent().getId()
+                .equals(currentUserService.getCurrentUserId())) {
+            throw new ResourceNotFoundException("Payment not found with id: " + id);
         }
-        if (!feeAccount.isActive()) {
-            throw new IllegalArgumentException("Fee account is inactive");
-        }
+        return payment;
     }
 
-    private void validateFeeLedger(FeeAccount feeAccount) {
-        if (feeAccount.getPayableAmount() == null
-                || feeAccount.getAmountPaid() == null
-                || feeAccount.getBalanceAmount() == null) {
-            throw new IllegalArgumentException(
-                    "Fee account contains incomplete balance information"
-            );
-        }
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
 
-        BigDecimal expectedBalance = feeAccount.getPayableAmount()
-                .subtract(feeAccount.getAmountPaid());
-
-        if (expectedBalance.compareTo(feeAccount.getBalanceAmount()) != 0
-                || feeAccount.getAmountPaid().compareTo(BigDecimal.ZERO) < 0
-                || feeAccount.getBalanceAmount().compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException(
-                    "Fee account balance is inconsistent. Please reconcile the fee ledger before continuing."
-            );
-        }
+    private Payment findScoped(Long id) {
+        Payment payment = paymentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
+        currentUserService.assertInScope(payment.getOrganization(), "Payment not found with id: " + id);
+        return payment;
     }
 
-    private User currentUser() {
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+    private FeeAccount lockFeeAccount(Long feeAccountId) {
+        feeAccountRepository.findByIdForUpdate(feeAccountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Fee account not found with id: " + feeAccountId));
+        // Re-read with associations (same persistence context, row stays locked).
+        return feeAccountRepository.findById(feeAccountId).orElseThrow();
+    }
 
-        if (authentication == null
-                || !authentication.isAuthenticated()
-                || authentication.getName() == null
-                || "anonymousUser".equals(authentication.getName())) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED,
-                    "Authentication required"
-            );
-        }
-
-        return userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.UNAUTHORIZED,
-                        "Authenticated user not found"
-                ));
+    private static String receiptNumber(Payment payment) {
+        return String.format("RCPT-%d-%06d", payment.getPaymentDate().getYear(), payment.getId());
     }
 }

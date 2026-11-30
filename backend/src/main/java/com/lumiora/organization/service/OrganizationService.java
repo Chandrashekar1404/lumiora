@@ -1,23 +1,22 @@
 package com.lumiora.organization.service;
 
-import com.lumiora.organization.entity.Organization;
+import com.lumiora.dto.organization.OrganizationCreateRequest;
+import com.lumiora.dto.organization.OrganizationResponse;
+import com.lumiora.dto.organization.OrganizationUpdateRequest;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface OrganizationService {
 
-    Organization save(Organization organization);
+    OrganizationResponse create(OrganizationCreateRequest request);
 
-    Optional<Organization> findById(Long id);
+    List<OrganizationResponse> list(Boolean active);
 
-    Optional<Organization> findByCode(String code);
+    OrganizationResponse get(Long id);
 
-    List<Organization> findAll();
+    OrganizationResponse current();
 
-    boolean existsByName(String name);
+    OrganizationResponse update(Long id, OrganizationUpdateRequest request);
 
-    boolean existsByCode(String code);
-
-    Organization update(Organization organization);
+    void setActive(Long id, boolean active);
 }

@@ -9,5 +9,9 @@ public enum NotificationType {
     FEE,
     PAYMENT,
     LEAD,
-    SYSTEM
+    SYSTEM,
+    ENROLLMENT,
+    EXAM,
+    ASSIGNMENT,
+    CERTIFICATE
 }
