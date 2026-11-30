@@ -1,9 +1,9 @@
 package com.lumiora.exception;
 
-public class UserNotFoundException extends RuntimeException {
+public class UserNotFoundException extends ResourceNotFoundException {
 
     public UserNotFoundException() {
-        super();
+        super("User not found");
     }
 
     public UserNotFoundException(String message) {

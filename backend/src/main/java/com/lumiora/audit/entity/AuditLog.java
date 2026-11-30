@@ -1,7 +1,6 @@
 
 package com.lumiora.audit.entity;
 
-import java.time.LocalDateTime;
 
 import com.lumiora.entity.base.BaseEntity;
 import jakarta.persistence.Column;
@@ -11,8 +10,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
-import jakarta.persistence.PrePersist;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "audit_logs", indexes = {
@@ -45,15 +42,7 @@ public class AuditLog extends BaseEntity {
     @Column(name = "details", length = 2000)
     private String details;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
 
-    @PrePersist
-    protected void onCreate() {
-        if (createdAt == null) {
-            createdAt = LocalDateTime.now();
-        }
-    }
 
     protected AuditLog() {
     }
@@ -104,7 +93,4 @@ public class AuditLog extends BaseEntity {
         return details;
     }
 
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
 }

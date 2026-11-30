@@ -1,5 +1,7 @@
 package com.lumiora.common.constants;
 
+import java.util.List;
+
 public final class RoleConstants {
 
     private RoleConstants() {
@@ -11,4 +13,7 @@ public final class RoleConstants {
     public static final String STUDENT = "STUDENT";
     public static final String COUNSELOR = "COUNSELOR";
     public static final String ACCOUNTANT = "ACCOUNTANT";
+
+    public static final List<String> ALL = List.of(
+            SUPER_ADMIN, ADMIN, TRAINER, STUDENT, COUNSELOR, ACCOUNTANT);
 }

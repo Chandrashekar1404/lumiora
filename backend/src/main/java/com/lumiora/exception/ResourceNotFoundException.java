@@ -1,9 +1,14 @@
 package com.lumiora.exception;
 
-public class ResourceNotFoundException extends RuntimeException {
-    
-    public ResourceNotFoundException(String message) {
-        super(message);
+import org.springframework.http.HttpStatus;
+
+public class ResourceNotFoundException extends ApiException {
+
+    public ResourceNotFoundException() {
+        super(HttpStatus.NOT_FOUND, "Requested resource was not found");
     }
-    
+
+    public ResourceNotFoundException(String message) {
+        super(HttpStatus.NOT_FOUND, message);
+    }
 }

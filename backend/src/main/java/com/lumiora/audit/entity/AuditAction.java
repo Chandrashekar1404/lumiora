@@ -12,5 +12,9 @@ public enum AuditAction {
     UPLOAD,
     PAYMENT,
     STATUS_CHANGE,
-    EXPORT
+    EXPORT,
+    LOGIN_FAILED,
+    PASSWORD_CHANGE,
+    PASSWORD_RESET,
+    CONVERT
 }
