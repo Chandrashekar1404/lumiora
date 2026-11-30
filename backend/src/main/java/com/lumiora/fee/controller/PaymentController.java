@@ -82,6 +82,17 @@ public class PaymentController {
         return ApiResponse.success("Payment fetched successfully", paymentService.get(id));
     }
 
+    @GetMapping("/payments/{id}/receipt")
+    @Operation(summary = "Download the payment receipt as PDF (students: own payments only)")
+    public org.springframework.http.ResponseEntity<byte[]> receipt(@PathVariable Long id) {
+        byte[] pdf = paymentService.receiptPdf(id);
+        return org.springframework.http.ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"receipt-" + id + ".pdf\"")
+                .body(pdf);
+    }
+
     @PutMapping("/payments/{id}")
     @Operation(summary = "Correct method, reference or notes of a payment")
     public ApiResponse<PaymentResponse> update(@PathVariable Long id, @Valid @RequestBody PaymentUpdateRequest request) {

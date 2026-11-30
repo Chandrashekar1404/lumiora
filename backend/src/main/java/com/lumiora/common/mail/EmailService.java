@@ -88,6 +88,11 @@ public class EmailService {
         }
     }
 
+    /** True when real SMTP delivery is configured. */
+    public boolean isEnabled() {
+        return enabled && mailSenderProvider.getIfAvailable() != null;
+    }
+
     private boolean canSend(String to, String subject) {
         if (to == null || to.isBlank()) {
             return false;

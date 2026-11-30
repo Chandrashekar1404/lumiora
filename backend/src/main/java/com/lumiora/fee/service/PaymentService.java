@@ -40,6 +40,9 @@ public interface PaymentService {
 
     PaymentResponse cancel(Long id, String reason);
 
+    /** PDF receipt for a payment the caller may read. */
+    byte[] receiptPdf(Long id);
+
     /** Loads a payment the caller may read (students: only their own). */
     Payment requireReadable(Long id);
 }

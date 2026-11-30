@@ -3,6 +3,8 @@ package com.lumiora.fee.service.impl;
 import com.lumiora.audit.entity.AuditAction;
 import com.lumiora.audit.service.AuditService;
 import com.lumiora.common.constants.RoleConstants;
+import com.lumiora.common.mail.EmailService;
+import com.lumiora.common.pdf.PdfService;
 import com.lumiora.common.security.CurrentUserService;
 import com.lumiora.dto.response.PageResponse;
 import com.lumiora.exception.BadRequestException;
@@ -53,6 +55,8 @@ public class PaymentServiceImpl implements PaymentService {
     private final CurrentUserService currentUserService;
     private final AuditService auditService;
     private final NotificationPublisher notificationPublisher;
+    private final PdfService pdfService;
+    private final EmailService emailService;
 
     @Override
     public PaymentResponse record(Long feeAccountId, PaymentCreateRequest request) {
@@ -130,7 +134,8 @@ public class PaymentServiceImpl implements PaymentService {
                 "We received your payment of " + saved.getAmount() + " on " + saved.getPaymentDate()
                         + " (receipt " + saved.getReceiptNumber() + "). Remaining balance: "
                         + fee.getBalanceAmount() + ".",
-                true);
+                false);
+        emailReceipt(saved);
         return saved;
     }
 
@@ -248,6 +253,28 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElseThrow(() -> new ResourceNotFoundException("Fee account not found with id: " + feeAccountId));
         // Re-read with associations (same persistence context, row stays locked).
         return feeAccountRepository.findById(feeAccountId).orElseThrow();
+    }
+
+    private void emailReceipt(Payment payment) {
+        if (!emailService.isEnabled()) {
+            return;
+        }
+        var student = payment.getFeeAccount().getEnrollment().getStudent();
+        emailService.sendWithAttachment(
+                student.getEmail(),
+                "Payment receipt " + payment.getReceiptNumber(),
+                "Hello " + student.getFirstName() + ",\n\nThank you for your payment of " + payment.getAmount()
+                        + ". Your receipt is attached.\n\nRemaining balance: "
+                        + payment.getFeeAccount().getBalanceAmount() + "\n\n- " + payment.getOrganization().getName(),
+                payment.getReceiptNumber() + ".pdf",
+                pdfService.paymentReceipt(payment),
+                "application/pdf");
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public byte[] receiptPdf(Long id) {
+        return pdfService.paymentReceipt(requireReadable(id));
     }
 
     private static String receiptNumber(Payment payment) {

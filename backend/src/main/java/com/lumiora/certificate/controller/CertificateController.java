@@ -171,6 +171,19 @@ public class CertificateController {
     // PUBLIC VERIFICATION
     // =========================================================
 
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> downloadCertificate(
+            @PathVariable Long id,
+            Authentication authentication) {
+
+        byte[] pdf = certificateService.getCertificatePdf(id, authentication);
+        return ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"certificate-" + id + ".pdf\"")
+                .body(pdf);
+    }
+
     @GetMapping("/verify/{certificateNumber}")
     public ResponseEntity<
             ApiResponse<com.lumiora.certificate.dto.CertificateVerificationResponse>>

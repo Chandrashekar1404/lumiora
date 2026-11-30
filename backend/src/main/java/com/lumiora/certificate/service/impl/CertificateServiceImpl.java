@@ -38,6 +38,10 @@ public class CertificateServiceImpl
         implements com.lumiora.certificate.service.CertificateService {
 
     private final CertificateRepository certificateRepository;
+    private final com.lumiora.common.pdf.PdfService pdfService;
+
+    @org.springframework.beans.factory.annotation.Value("${lumiora.app.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
 
     private final AuditService auditService;
 
@@ -405,6 +409,23 @@ public class CertificateServiceImpl
     // =========================================================
     // GET BY ID
     // =========================================================
+
+    @Override
+    @Transactional(readOnly = true)
+    public byte[] getCertificatePdf(
+            Long certificateId,
+            Authentication authentication) {
+
+        User currentUser = getCurrentUser(authentication);
+        Certificate certificate = findCertificate(certificateId);
+        validateCertificateViewAccess(certificate, currentUser);
+
+        if (!certificate.isActive() || certificate.getStatus() == CertificateStatus.REVOKED) {
+            throw new IllegalStateException("Revoked certificates cannot be downloaded");
+        }
+        return pdfService.certificate(certificate,
+                frontendUrl + "/verify/" + certificate.getCertificateNumber());
+    }
 
     @Override
     @Transactional(readOnly = true)

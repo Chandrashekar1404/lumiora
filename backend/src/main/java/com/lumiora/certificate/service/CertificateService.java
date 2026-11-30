@@ -52,4 +52,7 @@ public interface CertificateService {
             Long certificateId,
             Authentication authentication
     );
+
+    /** Certificate PDF, with the same view rules as {@code getCertificateById}. */
+    byte[] getCertificatePdf(Long certificateId, Authentication authentication);
 }
