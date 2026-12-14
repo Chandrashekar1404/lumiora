@@ -1,3 +1,6 @@
+import { Gallery } from './pages/Gallery'
+
+// Routing arrives in step 2; until then the app shows the component gallery.
 export default function App() {
-  return <main className="p-8"><h1 className="text-2xl">Lumiora</h1></main>
+  return <Gallery />
 }
