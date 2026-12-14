@@ -1,6 +1,20 @@
-import { Gallery } from './pages/Gallery'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter } from 'react-router'
+import { AuthProvider } from './auth/AuthProvider'
+import { AppRoutes } from './routes'
 
-// Routing arrives in step 2; until then the app shows the component gallery.
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+})
+
 export default function App() {
-  return <Gallery />
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
+  )
 }
