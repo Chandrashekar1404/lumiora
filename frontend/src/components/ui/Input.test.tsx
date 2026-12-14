@@ -23,3 +23,9 @@ it('has an accent focus ring', () => {
   render(<Input label="Name" />)
   expect(screen.getByLabelText('Name')).toHaveClass('focus-visible:ring-accent')
 })
+
+it('renders a trailing control inside the field', () => {
+  render(<Input label="Password" trailing={<button type="button">Show password</button>} />)
+  expect(screen.getByRole('button', { name: 'Show password' })).toBeInTheDocument()
+  expect(screen.getByLabelText('Password')).toHaveClass('pr-10')
+})
