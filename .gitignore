@@ -20,3 +20,10 @@ replay_pid*.log
 # Uploaded files (runtime data, never commit)
 uploads/
 backend/uploads/
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Agent scratch
+.superpowers/
