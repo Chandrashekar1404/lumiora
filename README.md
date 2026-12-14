@@ -4,7 +4,7 @@
 
 Lumiora brings admissions, users, academics, attendance, finance, communication and reporting for training institutes, colleges, schools and coaching centres into one multi-organization platform.
 
-> **Project status:** the Spring Boot backend is feature-complete for the MVP and covered by unit and integration tests. The web frontend and the AI intelligence layer are not in this repository yet.
+> **Project status:** the Spring Boot backend is feature-complete for the MVP and covered by unit and integration tests. The React web frontend is in progress in `frontend/`. The AI intelligence layer is not in this repository yet.
 
 ---
 
@@ -13,6 +13,7 @@ Lumiora brings admissions, users, academics, attendance, finance, communication 
 - [Features](#features)
 - [Technology](#technology)
 - [Quick start](#quick-start)
+- [Frontend](#frontend)
 - [Configuration](#configuration)
 - [Roles and access](#roles-and-access)
 - [API overview](#api-overview)
@@ -83,6 +84,20 @@ curl -s -X POST http://localhost:8080/api/auth/login \
 Use the returned `data.token` as `Authorization: Bearer <token>`. When it expires, call `POST /api/auth/refresh` with `data.refreshToken`.
 
 To run the whole stack in containers instead: `cp .env.example .env`, edit it, then `docker compose --profile app up -d --build`.
+
+## Frontend
+
+Prerequisites: Node 22 or later.
+
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+npm test         # unit tests (Vitest)
+npm run build    # type-check and production build into frontend/dist
+```
+
+The frontend is React + Vite + TypeScript with Tailwind CSS. Colours, fonts and motion come from the approved Figma style tile and are defined once in `frontend/src/styles/index.css`; pages use the named classes (`bg-canvas`, `text-ink`, `border-line`, `bg-accent`), never raw hex values. Shared components live in `frontend/src/components/ui/`.
 
 ## Configuration
 

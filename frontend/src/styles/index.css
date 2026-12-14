@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* Lumiora design tokens: the approved Figma style tile. Use these names, never raw hex. */
+@theme {
+  --color-canvas: #F5F5F5;
+  --color-surface: #FFFFFF;
+  --color-ink: #252525;
+  --color-ink-muted: #666666;
+  --color-line: #D1D1D1;
+  --color-accent: #C8431F;
+  --color-accent-bright: #FB542B; /* chart highlight only */
+  --color-success: #1E9E6A;
+  --color-warning: #B7790C;
+  --color-danger: #D9443A;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 500;
+  }
+}
