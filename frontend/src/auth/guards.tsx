@@ -31,7 +31,9 @@ export function RequireRole({ roles }: { roles: Role[] }) {
 /** For /login and friends: a signed-in user goes straight to their dashboard. */
 export function RedirectIfSignedIn() {
   const { status, user } = useAuth()
+  const from = (useLocation().state as { from?: { pathname: string; search?: string } } | null)?.from
   if (status === 'loading') return <FullPageLoader />
-  if (status === 'signedIn' && user) return <Navigate to="/" replace />
+  // Honour where the user was heading: this redirect can render before the login page navigates.
+  if (status === 'signedIn' && user) return <Navigate to={from ? `${from.pathname}${from.search ?? ''}` : '/'} replace />
   return <Outlet />
 }
