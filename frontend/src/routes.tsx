@@ -6,7 +6,9 @@ import { roleHome, roleLabel, ROLES } from './auth/roles'
 import { Gallery } from './pages/Gallery'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RoleHomePage } from './pages/RoleHomePage'
+import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
+import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 
 function HomeRedirect() {
   const { user } = useAuth()
@@ -20,7 +22,10 @@ export function AppRoutes() {
     <Routes>
       <Route element={<RedirectIfSignedIn />}>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       </Route>
+      {/* Open even when signed in: the emailed link must always work. */}
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
       <Route element={<RequireAuth />}>
         <Route path="/" element={<HomeRedirect />} />
