@@ -1,14 +1,16 @@
-import { useId, type InputHTMLAttributes, type Ref } from 'react'
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cn } from '../../lib/cn'
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
   hint?: string
   error?: string
+  /** A small control shown inside the right edge, e.g. a show-password button. */
+  trailing?: ReactNode
   ref?: Ref<HTMLInputElement>
 }
 
-export function Input({ label, hint, error, id, className, ...rest }: InputProps) {
+export function Input({ label, hint, error, trailing, id, className, ...rest }: InputProps) {
   const autoId = useId()
   const inputId = id ?? autoId
   const message = error ?? hint
@@ -19,6 +21,7 @@ export function Input({ label, hint, error, id, className, ...rest }: InputProps
       <label htmlFor={inputId} className="text-sm font-medium text-ink">
         {label}
       </label>
+      <div className="relative">
       <input
         id={inputId}
         aria-invalid={error ? true : undefined}
@@ -29,10 +32,13 @@ export function Input({ label, hint, error, id, className, ...rest }: InputProps
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent',
           'disabled:cursor-not-allowed disabled:bg-canvas',
           error ? 'border-danger' : 'border-line',
+          trailing && 'pr-10',
           className,
         )}
         {...rest}
       />
+      {trailing && <div className="absolute inset-y-0 right-0 flex items-center pr-1">{trailing}</div>}
+      </div>
       {message && (
         <p id={messageId} className={cn('text-xs', error ? 'text-danger' : 'text-ink-muted')}>
           {message}
