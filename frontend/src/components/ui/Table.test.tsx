@@ -43,3 +43,8 @@ it('shows skeleton rows while loading instead of the empty state', () => {
   expect(screen.queryByText('Nothing here yet')).not.toBeInTheDocument()
   expect(screen.getAllByRole('row')).toHaveLength(4)
 })
+
+it('keeps a minimum width so phones scroll sideways instead of crushing columns', () => {
+  render(<Table columns={cols} rows={[]} getRowKey={r => r.id} />)
+  expect(screen.getByRole('table')).toHaveClass('min-w-[640px]')
+})

@@ -26,7 +26,7 @@ export function Table<T>({ columns, rows, getRowKey, empty, loading = false }: T
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full table-fixed border-collapse text-sm">
+      <table className="w-full min-w-[640px] table-fixed border-collapse text-sm">
         <thead>
           <tr className="border-b border-line">
             {columns.map(col => (
