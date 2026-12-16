@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { useFinanceDashboard } from '../../api/dashboard'
 import { PageHeader } from '../../components/PageHeader'
 import { longDate } from '../../lib/format'
+import { EnrollmentsCard } from './EnrollmentsCard'
 import { KpiRow } from './KpiRow'
+import { LeadPipelineCard } from './LeadPipelineCard'
 
 function overdueText(n: number | undefined): string {
   if (!n) return ''
@@ -19,6 +21,10 @@ export function AdminDashboardPage() {
     <div className="flex flex-col gap-6">
       <PageHeader title="Dashboard" subtitle={`${longDate(now)}${overdueText(overdue)}`} />
       <KpiRow />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <EnrollmentsCard today={now} />
+        <LeadPipelineCard />
+      </div>
     </div>
   )
 }

@@ -79,3 +79,67 @@ describe('KPI row', () => {
     expect(calls.filter(c => c === '/api/dashboard/me').length).toBe(before + 1)
   })
 })
+
+describe('enrollments chart', () => {
+  const months: Record<string, number> = { '07': 52, '08': 61, '09': 58, '10': 73, '11': 80, '12': 88 }
+  const trend = Object.fromEntries(
+    Object.entries(months).map(([m, n]) => [`/api/reports/enrollments?fromDate=2026-${m}-01`, ok({ totalEnrollments: n })]),
+  )
+  const card = () => within(screen.getByRole('region', { name: 'Enrollments' }))
+
+  it('plots the last 6 months with the current month highlighted', async () => {
+    stubDashboard(trend)
+    renderAt('/admin', signedIn('ADMIN'))
+    const chart = await card().findByRole('img', { name: /^Enrollments per month/ })
+    expect(chart).toHaveAccessibleName('Enrollments per month: Jul 52, Aug 61, Sep 58, Oct 73, Nov 80, Dec 88')
+    expect(card().getByText('Last 6 months · 412 new students')).toBeInTheDocument()
+    const highlighted = chart.querySelectorAll('.bg-accent-bright')
+    expect(highlighted).toHaveLength(1)
+    expect(highlighted[0]).toHaveAttribute('data-month', 'Dec')
+  })
+
+  it('draws flat bars when there were no enrollments', async () => {
+    stubDashboard()
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByText('Last 6 months · 0 new students')).toBeInTheDocument()
+    expect(document.body.innerHTML).not.toContain('NaN')
+  })
+
+  it('fails on its own without hiding the rest of the page', async () => {
+    stubDashboard({ '/api/reports/enrollments': fail(500) })
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByText("Couldn't load this.")).toBeInTheDocument()
+    expect(tile('Students').getByText('412')).toBeInTheDocument()
+  })
+})
+
+describe('lead pipeline', () => {
+  const card = () => within(screen.getByRole('region', { name: 'Lead pipeline' }))
+
+  it('lists the open stages in order with their counts', async () => {
+    stubDashboard()
+    renderAt('/admin', signedIn('ADMIN'))
+    const rows = await card().findAllByRole('listitem')
+    expect(rows.map(r => r.textContent)).toEqual(['New48', 'Contacted31', 'Interested20', 'Follow-up due19', 'Converted12'])
+  })
+
+  it('shows the share of all leads that converted, lost leads included', async () => {
+    stubDashboard()
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByText('9% of leads converted')).toBeInTheDocument()
+  })
+
+  it('says so when there are no leads', async () => {
+    stubDashboard({ '/api/dashboard/me': withAdmin({ leadsByStatus: {} }) })
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByText('No leads yet')).toBeInTheDocument()
+    expect(card().queryByText(/of leads converted/)).not.toBeInTheDocument()
+    expect(document.body.innerHTML).not.toContain('NaN')
+  })
+
+  it('links to the leads page', async () => {
+    stubDashboard()
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByRole('link', { name: 'Open' })).toHaveAttribute('href', '/admin/leads')
+  })
+})
