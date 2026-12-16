@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import type { FinanceDashboard, Role, RoleDashboard } from './types'
+import type {
+  DayOfWeek, EnrollmentReport, FinanceDashboard, PageResponse, Payment, Role, RoleDashboard, TimetableEntry,
+} from './types'
 import { api } from './client'
 import type { NavCountKey } from '../shell/nav'
+import { localIsoDate, monthRanges } from '../lib/format'
 
 /** The signed-in user's own dashboard. The shell and the dashboard page share this one request. */
 export function useMyDashboard() {
@@ -26,4 +29,65 @@ export function useNavCounts(role: Role): Partial<Record<NavCountKey, number>> {
     newLeads: me.data?.admin?.leadsByStatus?.NEW,
     overdueFees: finance.data?.summary?.overdueFeeAccounts,
   }
+}
+
+export type MonthCount = { label: string; count: number; current: boolean }
+
+/** New enrollments in each of the last 6 calendar months, oldest first. One report call per month. */
+export function useEnrollmentTrend(today: Date) {
+  return useQuery({
+    queryKey: ['reports', 'enrollments-trend', localIsoDate(today)],
+    queryFn: () =>
+      Promise.all(
+        monthRanges(today, 6).map(async ({ label, from, to, current }): Promise<MonthCount> => {
+          const report = await api<EnrollmentReport>(`/api/reports/enrollments?fromDate=${from}&toDate=${to}`)
+          return { label, count: report.totalEnrollments, current }
+        }),
+      ),
+  })
+}
+
+// Date.getDay(): 0 is Sunday.
+const DAYS: DayOfWeek[] = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
+
+/** Today's active timetable entries, earliest first. The backend scopes the list to the admin's organization. */
+export function useTodaysClasses(now: Date) {
+  const today = DAYS[now.getDay()]
+  return useQuery({
+    queryKey: ['timetable', 'all'],
+    queryFn: () => api<TimetableEntry[]>('/api/timetable'),
+    select: entries =>
+      entries
+        .filter(e => e.active && e.dayOfWeek === today)
+        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+  })
+}
+
+export type ClassStatus = 'upcoming' | 'inProgress' | 'finished'
+
+/** Compares 'HH:mm' of the entry's times with the local time of `now`. */
+export function classStatus(entry: TimetableEntry, now: Date): ClassStatus {
+  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  if (time < entry.startTime.slice(0, 5)) return 'upcoming'
+  if (time < entry.endTime.slice(0, 5)) return 'inProgress'
+  return 'finished'
+}
+
+/** The 5 latest payments (the backend sorts by payment date, newest first). */
+export function useRecentPayments() {
+  return useQuery({
+    queryKey: ['payments', 'recent'],
+    queryFn: () => api<PageResponse<Payment>>('/api/payments?size=5'),
+    select: page => page.content,
+  })
+}
+
+/** How many successful payments were recorded today. */
+export function usePaymentsTodayCount(today: Date) {
+  const d = localIsoDate(today)
+  return useQuery({
+    queryKey: ['payments', 'today', d],
+    queryFn: () => api<PageResponse<Payment>>(`/api/payments?from=${d}&to=${d}&status=SUCCESS&size=1`),
+    select: page => page.totalElements,
+  })
 }

@@ -92,3 +92,45 @@ export type FinanceSummary = {
 }
 
 export type FinanceDashboard = { summary: FinanceSummary }
+
+export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
+
+/** GET /api/timetable item (fields the frontend uses). Times are 'HH:mm:ss'. */
+export type TimetableEntry = {
+  id: number
+  dayOfWeek: DayOfWeek
+  startTime: string
+  endTime: string
+  room: string | null
+  topic: string | null
+  active: boolean
+  batchName: string
+  courseName: string | null
+  trainerName: string | null
+}
+
+export type PaymentMethod = 'CASH' | 'UPI' | 'CARD' | 'BANK_TRANSFER' | 'CHEQUE' | 'ONLINE' | 'OTHER'
+export type PaymentStatus = 'SUCCESS' | 'CANCELLED'
+
+/** GET /api/payments item (fields the frontend uses). */
+export type Payment = {
+  id: number
+  receiptNumber: string
+  studentName: string
+  amount: number
+  paymentDate: string
+  paymentMethod: PaymentMethod
+  status: PaymentStatus
+}
+
+export type PageResponse<T> = {
+  content: T[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+  first: boolean
+  last: boolean
+}
+
+export type EnrollmentReport = { totalEnrollments: number }
