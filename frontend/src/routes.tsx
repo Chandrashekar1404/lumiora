@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { useAuth } from './auth/authContext'
 import { RedirectIfSignedIn, RequireAuth, RequireRole } from './auth/guards'
 import { roleHome, ROLES } from './auth/roles'
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { Gallery } from './pages/Gallery'
 import { ModulePlaceholder } from './pages/ModulePlaceholder'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -32,7 +33,7 @@ export function AppRoutes() {
         {ROLES.map(role => (
           <Route key={role} element={<RequireRole roles={[role]} />}>
             <Route path={roleHome(role)} element={<AppShell />}>
-              <Route index element={<RoleHomePage />} />
+              <Route index element={role === 'ADMIN' ? <AdminDashboardPage /> : <RoleHomePage />} />
               {allPaths(role).map(({ path, label }) => (
                 <Route key={path} path={path} element={<ModulePlaceholder title={label} />} />
               ))}
