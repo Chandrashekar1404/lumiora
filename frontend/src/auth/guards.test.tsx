@@ -1,29 +1,15 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
-import { AuthContext, type AuthContextValue } from './authContext'
+import { AuthContext } from './authContext'
 import { RequireAuth } from './guards'
 import { roleHome } from './roles'
-import { AppRoutes } from '../routes'
-import type { CurrentUser, Role } from '../api/types'
+import type { Role } from '../api/types'
+import { fakeAuth as auth, renderAt, signedIn } from '../test/renderApp'
 
-function user(role: Role): CurrentUser {
-  return { id: 1, email: 'x@lumiora.com', firstName: 'Ravi', lastName: 'Kumar', fullName: 'Ravi Kumar', phone: null, role, status: 'ACTIVE', organizationId: 1, organizationName: 'Demo Institute', lastLoginAt: null }
-}
-
-function auth(partial: Partial<AuthContextValue>): AuthContextValue {
-  return { status: 'signedOut', user: null, login: vi.fn(), logout: vi.fn(), ...partial }
-}
-const signedIn = (role: Role) => auth({ status: 'signedIn', user: user(role) })
-
-function renderAt(path: string, value: AuthContextValue) {
-  return render(
-    <AuthContext.Provider value={value}>
-      <MemoryRouter initialEntries={[path]}>
-        <AppRoutes />
-      </MemoryRouter>
-    </AuthContext.Provider>,
-  )
-}
+// The shell asks the backend for menu counts; these tests don't care about the answer.
+beforeEach(() => vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {}))))
+afterEach(() => vi.unstubAllGlobals())
 
 it.each([
   ['SUPER_ADMIN', '/super-admin'],
@@ -58,7 +44,7 @@ it('sends a signed-out user to /login and remembers where they were going', () =
 
 it('shows nothing protected while the session is loading', () => {
   renderAt('/admin', auth({ status: 'loading' }))
-  expect(screen.queryByRole('heading', { name: 'Admin dashboard' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Sign in to Lumiora' })).not.toBeInTheDocument()
   expect(screen.getByRole('status')).toHaveTextContent('Loading')
 })
@@ -71,21 +57,23 @@ it('a student opening /admin sees the no-access page', () => {
 
 it('/ redirects a trainer to the trainer dashboard', () => {
   renderAt('/', signedIn('TRAINER'))
-  expect(screen.getByRole('heading', { name: 'Trainer dashboard' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+  expect(screen.getByTestId('where')).toHaveTextContent('/trainer')
 })
 
-it('the role home shows who is signed in and a sign out button', () => {
-  const value = signedIn('ADMIN')
-  renderAt('/admin', value)
-  expect(screen.getByRole('heading', { name: 'Admin dashboard' })).toBeInTheDocument()
-  expect(screen.getByText('Ravi Kumar · Demo Institute')).toBeInTheDocument()
-  screen.getByRole('button', { name: 'Sign out' }).click()
+it('the role home shows who is signed in and lets them sign out', async () => {
+  const value = signedIn('TRAINER')
+  renderAt('/trainer', value)
+  expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: /Ravi Kumar/ }))
+  await userEvent.click(screen.getByRole('menuitem', { name: 'Sign out' }))
   expect(value.logout).toHaveBeenCalled()
 })
 
 it('a signed-in user visiting /login goes to their home', () => {
   renderAt('/login', signedIn('ACCOUNTANT'))
-  expect(screen.getByRole('heading', { name: 'Accountant dashboard' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument()
+  expect(screen.getByTestId('where')).toHaveTextContent('/accountant')
 })
 
 it('a signed-out user at / lands on the sign-in page', () => {

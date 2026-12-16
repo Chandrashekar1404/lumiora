@@ -37,3 +37,58 @@ export type ApiEnvelope<T> = {
   errors?: Record<string, string>
   timestamp: string
 }
+
+// ---- Dashboard (backend dashboard package) ----
+
+export type BatchStatus = 'UPCOMING' | 'ONGOING' | 'COMPLETED' | 'CANCELLED'
+export type EnrollmentStatus = 'ENROLLED' | 'COMPLETED' | 'DROPPED' | 'CANCELLED'
+export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'HALF_DAY'
+export type LeadStatus = 'NEW' | 'CONTACTED' | 'INTERESTED' | 'FOLLOW_UP' | 'CONVERTED' | 'LOST'
+
+/** Status maps leave out statuses with no records. */
+export type DashboardOverview = {
+  scopeType: string
+  organizationId: number | null
+  totalOrganizations: number
+  totalStudents: number
+  totalTrainers: number
+  totalCounselors: number
+  totalAccountants: number
+  totalCourses: number
+  activeCourses: number
+  batchesByStatus: Partial<Record<BatchStatus, number>>
+  enrollmentsByStatus: Partial<Record<EnrollmentStatus, number>>
+  attendanceLast30Days: Partial<Record<AttendanceStatus, number>>
+  attendancePercentageLast30Days: number | null
+  leadsByStatus: Partial<Record<LeadStatus, number>>
+  busiestBatches: { batchId: number; batchName: string; enrolled: number; capacity: number | null }[]
+}
+
+/** GET /api/dashboard/me. Only the section matching `role` is filled; other roles' sections are typed in step 4. */
+export type RoleDashboard = {
+  role: string
+  unreadNotifications: number
+  admin: DashboardOverview | null
+}
+
+export type FinanceSummary = {
+  organizationId: number | null
+  totalFeeAccounts: number
+  totalFees: number
+  totalDiscount: number
+  totalPayable: number
+  totalPaid: number
+  totalBalance: number
+  pendingFeeAccounts: number
+  partiallyPaidFeeAccounts: number
+  paidFeeAccounts: number
+  cancelledFeeAccounts: number
+  overdueFeeAccounts: number
+  overdueAmount: number
+  successfulPayments: number
+  successfulPaymentAmount: number
+  cancelledPayments: number
+  cancelledPaymentAmount: number
+}
+
+export type FinanceDashboard = { summary: FinanceSummary }

@@ -1,21 +1,21 @@
 import { Navigate, Route, Routes } from 'react-router'
-import type { Role } from './api/types'
 import { useAuth } from './auth/authContext'
 import { RedirectIfSignedIn, RequireAuth, RequireRole } from './auth/guards'
-import { roleHome, roleLabel, ROLES } from './auth/roles'
+import { roleHome, ROLES } from './auth/roles'
 import { Gallery } from './pages/Gallery'
+import { ModulePlaceholder } from './pages/ModulePlaceholder'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RoleHomePage } from './pages/RoleHomePage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
+import { allPaths } from './shell/nav'
+import { AppShell } from './shell/AppShell'
 
 function HomeRedirect() {
   const { user } = useAuth()
   return <Navigate to={user ? roleHome(user.role) : '/login'} replace />
 }
-
-const dashboardTitle = (role: Role) => `${roleLabel(role)} dashboard`
 
 export function AppRoutes() {
   return (
@@ -31,7 +31,14 @@ export function AppRoutes() {
         <Route path="/" element={<HomeRedirect />} />
         {ROLES.map(role => (
           <Route key={role} element={<RequireRole roles={[role]} />}>
-            <Route path={`${roleHome(role)}/*`} element={<RoleHomePage title={dashboardTitle(role)} />} />
+            <Route path={roleHome(role)} element={<AppShell />}>
+              <Route index element={<RoleHomePage />} />
+              {allPaths(role).map(({ path, label }) => (
+                <Route key={path} path={path} element={<ModulePlaceholder title={label} />} />
+              ))}
+              <Route path="notifications" element={<ModulePlaceholder title="Notifications" />} />
+              <Route path="*" element={<NotFoundPage inline />} />
+            </Route>
           </Route>
         ))}
       </Route>
