@@ -1,11 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ok, stubApi } from '../test/api'
+import { overview } from '../test/fixtures'
 import { renderAt, signedIn } from '../test/renderApp'
 
 function stubShellData() {
   return stubApi({
-    '/api/dashboard/me': ok({ role: 'ADMIN', unreadNotifications: 3, admin: { leadsByStatus: { NEW: 12 } } }),
+    '/api/dashboard/me': ok({ role: 'ADMIN', unreadNotifications: 3, admin: { ...overview, leadsByStatus: { NEW: 12 } } }),
     '/api/dashboard/finance': ok({ summary: { overdueFeeAccounts: 37, overdueAmount: 0 } }),
   })
 }
