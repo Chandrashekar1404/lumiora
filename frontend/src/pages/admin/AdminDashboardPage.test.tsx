@@ -143,3 +143,89 @@ describe('lead pipeline', () => {
     expect(await card().findByRole('link', { name: 'Open' })).toHaveAttribute('href', '/admin/leads')
   })
 })
+
+describe("today's classes", () => {
+  const cls = (id: number, startTime: string, endTime: string, extra: object = {}) => ({
+    id, dayOfWeek: 'WEDNESDAY', startTime, endTime, room: 'Lab 2', topic: null, active: true,
+    batchName: 'Batch 14', courseName: 'Java Full Stack', trainerName: 'Rahul Verma', ...extra,
+  })
+  const card = () => within(screen.getByRole('region', { name: "Today's classes" }))
+
+  it('lists today in time order with a status for each class', async () => {
+    stubDashboard({
+      '/api/timetable': ok([
+        cls(2, '14:00:00', '15:30:00', { courseName: 'UI/UX Foundations', batchName: 'Batch 3', trainerName: 'Arjun Nair', room: null }),
+        cls(1, '09:30:00', '11:00:00'),
+        cls(3, '09:30:00', '11:00:00', { dayOfWeek: 'MONDAY' }),
+      ]),
+    })
+    renderAt('/admin', signedIn('ADMIN'))
+    const rows = await card().findAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(card().getByText('2 sessions')).toBeInTheDocument()
+    const first = within(rows[0])
+    expect(first.getByText('09:30')).toBeInTheDocument()
+    expect(first.getByText('Java Full Stack · Batch 14')).toBeInTheDocument()
+    expect(first.getByText('Rahul Verma · Lab 2')).toBeInTheDocument()
+    expect(first.getByText('In progress')).toBeInTheDocument()
+    expect(within(rows[1]).getByText('Upcoming')).toBeInTheDocument()
+    expect(within(rows[1]).getByText('Arjun Nair · No room')).toBeInTheDocument()
+  })
+
+  it('says so when there are no classes today', async () => {
+    stubDashboard()
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByText('No classes today')).toBeInTheDocument()
+  })
+
+  it('links to the timetable', async () => {
+    stubDashboard()
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByRole('link', { name: 'Timetable' })).toHaveAttribute('href', '/admin/timetable')
+  })
+})
+
+describe('recent payments', () => {
+  const page = (content: object[], totalElements = content.length) =>
+    ok({ content, page: 0, size: 5, totalElements, totalPages: 1, first: true, last: true })
+  const payment = (id: number, extra: object = {}) => ({
+    id, receiptNumber: `RCP-2412-031${id}`, studentName: 'Ananya Reddy', amount: 24000, paymentDate: '2026-12-16',
+    paymentMethod: 'ONLINE', status: 'SUCCESS', ...extra,
+  })
+  const card = () => within(screen.getByRole('region', { name: 'Recent payments' }))
+
+  it('shows receipt, student, amount, method and status', async () => {
+    stubDashboard({
+      '/api/payments?size=5': page([payment(8), payment(7, { studentName: 'Vikram Rao', paymentMethod: 'CARD', status: 'CANCELLED' })]),
+      '/api/payments?from=': page([], 3),
+    })
+    renderAt('/admin', signedIn('ADMIN'))
+    const receipt = await card().findByText('RCP-2412-0318')
+    expect(receipt).toHaveClass('font-mono')
+    const row = within(receipt.closest('tr')!)
+    expect(row.getByText('Ananya Reddy')).toBeInTheDocument()
+    expect(row.getByText('₹24,000')).toBeInTheDocument()
+    expect(row.getByText('Online')).toBeInTheDocument()
+    expect(row.getByText('Paid')).toBeInTheDocument()
+    expect(within(card().getByText('Vikram Rao').closest('tr')!).getByText('Cancelled')).toBeInTheDocument()
+    expect(await card().findByText('3 payments today')).toBeInTheDocument()
+  })
+
+  it('uses the singular for one payment today', async () => {
+    stubDashboard({ '/api/payments?size=5': page([payment(8)]), '/api/payments?from=': page([], 1) })
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByText('1 payment today')).toBeInTheDocument()
+  })
+
+  it('says so when there are no payments yet', async () => {
+    stubDashboard()
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByText('No payments yet')).toBeInTheDocument()
+  })
+
+  it('links to fees and payments', async () => {
+    stubDashboard()
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await card().findByRole('link', { name: 'View all' })).toHaveAttribute('href', '/admin/fees')
+  })
+})

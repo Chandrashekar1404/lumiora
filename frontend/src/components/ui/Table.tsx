@@ -17,16 +17,18 @@ export type TableProps<T> = {
   getRowKey: (row: T) => string | number
   empty?: ReactNode
   loading?: boolean
+  /** Width (px) below which the table scrolls sideways instead of squeezing. */
+  minWidth?: number
 }
 
 const SKELETON_ROWS = 3
 
-export function Table<T>({ columns, rows, getRowKey, empty, loading = false }: TableProps<T>) {
+export function Table<T>({ columns, rows, getRowKey, empty, loading = false, minWidth = 640 }: TableProps<T>) {
   const showEmpty = !loading && rows.length === 0
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] table-fixed border-collapse text-sm">
+      <table style={{ minWidth }} className="w-full table-fixed border-collapse text-sm">
         <thead>
           <tr className="border-b border-line">
             {columns.map(col => (

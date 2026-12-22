@@ -5,6 +5,8 @@ import { longDate } from '../../lib/format'
 import { EnrollmentsCard } from './EnrollmentsCard'
 import { KpiRow } from './KpiRow'
 import { LeadPipelineCard } from './LeadPipelineCard'
+import { RecentPaymentsCard } from './RecentPaymentsCard'
+import { TodaysClassesCard } from './TodaysClassesCard'
 
 function overdueText(n: number | undefined): string {
   if (!n) return ''
@@ -24,6 +26,10 @@ export function AdminDashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <EnrollmentsCard today={now} />
         <LeadPipelineCard />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[460fr_636fr]">
+        <TodaysClassesCard now={now} />
+        <RecentPaymentsCard today={now} />
       </div>
     </div>
   )
