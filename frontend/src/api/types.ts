@@ -496,8 +496,12 @@ export type AuditAction =
 /** GET /api/audit-logs item (fields the frontend uses). */
 export type AuditEntry = {
   id: number
+  actorUserId: number | null
   actorEmail: string | null
   action: AuditAction
   entityType: string | null
+  entityId: number | null
+  organizationId: number | null
+  details: string | null
   createdAt: string
 }

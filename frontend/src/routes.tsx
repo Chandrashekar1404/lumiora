@@ -15,6 +15,7 @@ import { AccountantDashboardPage } from './pages/accountant/AccountantDashboardP
 import { AssignmentsPage } from './pages/assignments/AssignmentsPage'
 import { MyAssignmentsPage } from './pages/assignments/MyAssignmentsPage'
 import { SubmissionsPage } from './pages/assignments/SubmissionsPage'
+import { AuditLogPage } from './pages/auditLog/AuditLogPage'
 import { AttendancePage } from './pages/attendance/AttendancePage'
 import { MyAttendancePage } from './pages/attendance/MyAttendancePage'
 import { BatchesPage } from './pages/courses/BatchesPage'
@@ -54,11 +55,13 @@ const dashboards: Record<Role, ReactNode> = {
 /** Pages that are built, by path: menu entries from `nav.ts` and pages below them. Other menu entries show a placeholder. */
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
   SUPER_ADMIN: {
+    'audit-log': <AuditLogPage />,
     reports: <ReportsPage />,
     organizations: <OrganizationsPage />,
     users: <UsersPage />,
   },
   ADMIN: {
+    'audit-log': <AuditLogPage />,
     reports: <ReportsPage />,
     attendance: <AttendancePage />,
     certificates: <CertificatesPage />,
