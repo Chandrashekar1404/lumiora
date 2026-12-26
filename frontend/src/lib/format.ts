@@ -4,6 +4,13 @@ export function formatInr(amount: number): string {
   return inr.format(amount)
 }
 
+const paise = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
+
+/** What one person owes or paid, to the paisa. `formatInr` rounds, so it is for totals only. */
+export function formatMoney(amount: number): string {
+  return Number.isInteger(amount) ? inr.format(amount) : paise.format(amount)
+}
+
 /** For tight spots such as chart labels: '₹33K', '₹12.5L' (lakh), '₹1.2Cr' (crore). */
 export function formatInrShort(amount: number): string {
   const short = (n: number) => String(Math.round(n * 10) / 10)

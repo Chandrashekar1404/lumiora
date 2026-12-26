@@ -1,7 +1,7 @@
 import { leadStatusLabel } from '../../api/leads'
 import type { LeadStatus } from '../../api/types'
-import { cn } from '../../lib/cn'
 import { EmptyState } from '../ui'
+import { BarList } from './BarList'
 import { DashboardCard, type CardQuery } from './DashboardCard'
 
 const STAGES: LeadStatus[] = ['NEW', 'CONTACTED', 'INTERESTED', 'FOLLOW_UP', 'CONVERTED']
@@ -17,33 +17,13 @@ type LeadPipelineCardProps = {
 
 export function LeadPipelineCard({ leads, subtitle, to, showConverted = false, query }: LeadPipelineCardProps) {
   const total = leads ? Object.values(leads).reduce((sum, n) => sum + (n ?? 0), 0) : 0
-  const counts = STAGES.map(status => ({ status, label: leadStatusLabel[status], count: leads?.[status] ?? 0 }))
-  const max = Math.max(1, ...counts.map(c => c.count))
 
   return (
     <DashboardCard title="Lead pipeline" subtitle={subtitle} link={{ to, label: 'Open' }} query={query}>
       {leads && total === 0 && <EmptyState title="No leads yet" />}
       {leads && total > 0 && (
         <>
-          <ul className="flex flex-col gap-5">
-            {counts.map(({ status, label, count }) => (
-              <li key={status} className="flex flex-col gap-2">
-                <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="truncate text-ink">{label}</span>
-                  <span className="tabular-nums text-ink">{count}</span>
-                </div>
-                <div aria-hidden className="h-2 overflow-hidden rounded-full bg-canvas">
-                  <div
-                    style={{ width: `${(count / max) * 100}%` }}
-                    className={cn(
-                      'h-full rounded-full transition-[width] duration-500 ease-out-soft motion-reduce:transition-none',
-                      status === 'CONVERTED' ? 'bg-accent-bright' : 'bg-ink-muted',
-                    )}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <BarList items={STAGES.map(key => ({ key, label: leadStatusLabel[key], count: leads[key] ?? 0, highlight: key === 'CONVERTED' }))} />
           {showConverted && (
             <p className="mt-5 text-xs text-ink-muted">
               {Math.round(((leads.CONVERTED ?? 0) / total) * 100)}% of leads converted

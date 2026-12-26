@@ -135,7 +135,7 @@ public class ReportServiceImpl implements ReportService {
         switch (dataset.toLowerCase(Locale.ROOT)) {
             case "payments" -> {
                 csv.append("receipt_number,payment_date,student,email,batch,amount,method,reference,status\n");
-                for (Payment p : paymentRepository.search(scope, null, null, null, null, from, to,
+                for (Payment p : paymentRepository.search(scope, null, null, null, null, from, to, null,
                         PageRequest.of(0, MAX_EXPORT_ROWS, Sort.by("paymentDate"))).getContent()) {
                     row(csv, p.getReceiptNumber(), p.getPaymentDate(),
                             p.getFeeAccount().getEnrollment().getStudent().getFullName(),

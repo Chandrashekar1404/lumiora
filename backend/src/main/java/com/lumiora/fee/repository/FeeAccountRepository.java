@@ -56,6 +56,11 @@ public interface FeeAccountRepository extends JpaRepository<FeeAccount, Long> {
               AND (:batchId IS NULL OR f.enrollment.batch.id = :batchId)
               AND (:overdueBefore IS NULL
                    OR (f.active = true AND f.dueDate < :overdueBefore AND f.balanceAmount > 0))
+              AND (:search IS NULL
+                   OR LOWER(f.enrollment.student.firstName) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(f.enrollment.student.lastName) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(CONCAT(f.enrollment.student.firstName, ' ', COALESCE(f.enrollment.student.lastName, ''))) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(f.enrollment.student.email) LIKE LOWER(CONCAT('%', :search, '%')))
             """)
     Page<FeeAccount> search(
             @Param("organizationId") Long organizationId,
@@ -63,6 +68,7 @@ public interface FeeAccountRepository extends JpaRepository<FeeAccount, Long> {
             @Param("studentId") Long studentId,
             @Param("batchId") Long batchId,
             @Param("overdueBefore") LocalDate overdueBefore,
+            @Param("search") String search,
             Pageable pageable);
 
     /** Active accounts with an outstanding balance due on the given date. */

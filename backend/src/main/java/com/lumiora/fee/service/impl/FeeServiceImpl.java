@@ -60,8 +60,10 @@ public class FeeServiceImpl implements FeeService {
         if (enrollment.getStatus() == EnrollmentStatus.CANCELLED || enrollment.getStatus() == EnrollmentStatus.DROPPED) {
             throw new BadRequestException("Cannot create fees for a cancelled or dropped enrollment");
         }
-        if (feeAccountRepository.existsByEnrollment_IdAndOrganization_Id(
-                enrollment.getId(), enrollment.getOrganization().getId())) {
+        // A cancelled fee may be charged again: createForEnrollment reopens it.
+        if (feeAccountRepository.findByEnrollment_IdAndOrganization_Id(
+                        enrollment.getId(), enrollment.getOrganization().getId())
+                .filter(existing -> existing.getStatus() != FeeStatus.CANCELLED).isPresent()) {
             throw new ConflictException("A fee account already exists for this enrollment");
         }
 
@@ -117,12 +119,13 @@ public class FeeServiceImpl implements FeeService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<FeeResponse> search(
-            Long organizationId, FeeStatus status, Long studentId, Long batchId, boolean overdueOnly, Pageable pageable) {
+            Long organizationId, FeeStatus status, Long studentId, Long batchId, boolean overdueOnly,
+            String search, Pageable pageable) {
 
         Long scope = currentUserService.readScope(organizationId);
         LocalDate overdueBefore = overdueOnly ? LocalDate.now() : null;
         return PageResponse.of(
-                feeAccountRepository.search(scope, status, studentId, batchId, overdueBefore, pageable),
+                feeAccountRepository.search(scope, status, studentId, batchId, overdueBefore, searchText(search), pageable),
                 FeeResponse::from);
     }
 
@@ -246,6 +249,11 @@ public class FeeServiceImpl implements FeeService {
             throw new ResourceNotFoundException("Fee account not found with id: " + id);
         }
         return fee;
+    }
+
+    /** What to look for, or null when there is nothing to look for. */
+    static String searchText(String search) {
+        return search == null || search.isBlank() ? null : search.trim();
     }
 
     public static BigDecimal toDecimal(Object value) {

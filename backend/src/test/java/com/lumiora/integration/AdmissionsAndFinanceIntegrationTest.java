@@ -93,6 +93,31 @@ class AdmissionsAndFinanceIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
+    void aCancelledFeeCanBeChargedAgain() throws Exception {
+        var enrolled = postAs(adminToken, json("studentId", user("STUDENT", organization).getId(), "batchId", batch.getId()),
+                "/api/enrollments");
+        Integer enrollmentId = read(enrolled, "$.data.id");
+        Integer feeId = read(enrolled, "$.data.feeAccountId");
+        deleteAs(adminToken, "/api/fees/{id}", feeId).andExpect(status().isOk());
+
+        postAs(adminToken, json("enrollmentId", enrollmentId, "totalAmount", 8000, "discountAmount", 500), "/api/fees")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.id").value(feeId))
+                .andExpect(jsonPath("$.data.status").value("PENDING"))
+                .andExpect(jsonPath("$.data.active").value(true))
+                .andExpect(jsonPath("$.data.balanceAmount").value(7500.0));
+    }
+
+    @Test
+    void aSecondFeeForAnEnrollmentIsStillRefused() throws Exception {
+        var enrolled = postAs(adminToken, json("studentId", user("STUDENT", organization).getId(), "batchId", batch.getId()),
+                "/api/enrollments");
+
+        postAs(adminToken, json("enrollmentId", (Integer) read(enrolled, "$.data.id"), "totalAmount", 8000), "/api/fees")
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void paymentsUpdateBalanceAndCannotOverpay() throws Exception {
         User student = user("STUDENT", organization);
         var enrolled = postAs(adminToken, json("studentId", student.getId(), "batchId", batch.getId()), "/api/enrollments");

@@ -97,6 +97,21 @@ export type FinanceSummary = {
 }
 
 /** `monthlyCollections` covers 12 months, oldest first, and leaves out months without payments. */
+export type FinanceReport = {
+  /** Fee figures are as of today; payment figures belong to the period. */
+  summary: FinanceSummary
+  collectionsByMethod: { method: PaymentMethod; count: number; amount: number }[]
+}
+
+export type AttendanceReport = { summary: AttendanceSummary }
+
+export type LeadReport = {
+  totalLeads: number
+  byStatus: Partial<Record<LeadStatus, number>>
+  /** Share of converted among converted and lost leads; 0 when there are neither. */
+  conversionPercentage: number
+}
+
 export type FinanceDashboard = {
   summary: FinanceSummary
   monthlyCollections: { year: number; month: number; amount: number }[]
@@ -198,11 +213,23 @@ export type PaymentStatus = 'SUCCESS' | 'CANCELLED'
 export type Payment = {
   id: number
   receiptNumber: string
+  feeAccountId: number
   studentName: string
+  studentEmail: string
+  batchName: string
   amount: number
   paymentDate: string
   paymentMethod: PaymentMethod
+  referenceNumber: string | null
+  installmentNumber: number | null
+  notes: string | null
   status: PaymentStatus
+  recordedBy: string | null
+  /** Missing on older cancelled payments. */
+  cancelledAt: string | null
+  cancellationReason: string | null
+  /** Set when the payment came through the online gateway. */
+  gatewayPaymentId: string | null
 }
 
 export type PageResponse<T> = {
@@ -215,7 +242,7 @@ export type PageResponse<T> = {
   last: boolean
 }
 
-export type EnrollmentReport = { totalEnrollments: number }
+export type EnrollmentReport = { totalEnrollments: number; byStatus: Partial<Record<EnrollmentStatus, number>> }
 
 export type ExamStatus = 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED'
 
@@ -348,11 +375,26 @@ export type Lead = {
 /** GET /api/fees item (fields the frontend uses). */
 export type FeeAccount = {
   id: number
+  enrollmentId: number
   studentName: string
+  studentEmail: string
   batchName: string
-  dueDate: string
+  courseName: string | null
+  totalAmount: number
+  discountAmount: number
+  /** The total less the discount. */
+  payableAmount: number
+  amountPaid: number
   balanceAmount: number
+  dueDate: string | null
+  /** Works out from today's date, so it is not a status of its own. */
+  overdue: boolean
+  status: FeeStatus
+  /** False once cancelled. */
+  active: boolean
 }
+
+export type FeeStatus = 'PENDING' | 'PARTIALLY_PAID' | 'PAID' | 'CANCELLED'
 
 /** GET /api/courses item. Only admins see inactive ones. */
 export type Course = {
@@ -451,11 +493,27 @@ export type AuditAction =
   | 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'VIEW' | 'DOWNLOAD' | 'UPLOAD' | 'PAYMENT'
   | 'STATUS_CHANGE' | 'EXPORT' | 'LOGIN_FAILED' | 'PASSWORD_CHANGE' | 'PASSWORD_RESET' | 'CONVERT'
 
+/** GET /api/notifications item (fields the frontend uses). */
+export type Notification = {
+  id: number
+  title: string
+  message: string
+  type:
+    | 'GENERAL' | 'ANNOUNCEMENT' | 'BATCH' | 'ATTENDANCE' | 'FEE' | 'PAYMENT' | 'LEAD' | 'SYSTEM' | 'ENROLLMENT'
+    | 'EXAM' | 'ASSIGNMENT' | 'CERTIFICATE'
+  read: boolean
+  createdAt: string
+}
+
 /** GET /api/audit-logs item (fields the frontend uses). */
 export type AuditEntry = {
   id: number
+  actorUserId: number | null
   actorEmail: string | null
   action: AuditAction
   entityType: string | null
+  entityId: number | null
+  organizationId: number | null
+  details: string | null
   createdAt: string
 }

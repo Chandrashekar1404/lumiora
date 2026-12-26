@@ -56,13 +56,14 @@ public class FeeController {
             @RequestParam(required = false) Long studentId,
             @RequestParam(required = false) Long batchId,
             @RequestParam(defaultValue = "false") boolean overdue,
+            @RequestParam(required = false) String search,
             @RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
             @RequestParam(required = false) String sort) {
 
         return ApiResponse.success("Fee accounts fetched successfully", feeService.search(
-                organizationId, status, studentId, batchId, overdue,
+                organizationId, status, studentId, batchId, overdue, search,
                 PageRequests.of(page, size, sort, SORTABLE, Sort.by("dueDate"))));
     }
 

@@ -6,7 +6,6 @@ import { RedirectIfSignedIn, RequireAuth, RequireRole } from './auth/guards'
 import { roleHome, ROLES } from './auth/roles'
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { Gallery } from './pages/Gallery'
-import { ModulePlaceholder } from './pages/ModulePlaceholder'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
@@ -15,6 +14,7 @@ import { AccountantDashboardPage } from './pages/accountant/AccountantDashboardP
 import { AssignmentsPage } from './pages/assignments/AssignmentsPage'
 import { MyAssignmentsPage } from './pages/assignments/MyAssignmentsPage'
 import { SubmissionsPage } from './pages/assignments/SubmissionsPage'
+import { AuditLogPage } from './pages/auditLog/AuditLogPage'
 import { AttendancePage } from './pages/attendance/AttendancePage'
 import { MyAttendancePage } from './pages/attendance/MyAttendancePage'
 import { BatchesPage } from './pages/courses/BatchesPage'
@@ -28,13 +28,18 @@ import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
 import { OrganizationsPage } from './pages/organizations/OrganizationsPage'
 import { ExamsPage } from './pages/exams/ExamsPage'
 import { MyExamsPage } from './pages/exams/MyExamsPage'
+import { NotificationsPage } from './pages/notifications/NotificationsPage'
+import { ReportsPage } from './pages/reports/ReportsPage'
 import { ResultsPage } from './pages/exams/ResultsPage'
 import { EnrollmentsPage } from './pages/enrollments/EnrollmentsPage'
 import { MaterialsPage } from './pages/materials/MaterialsPage'
+import { FeePage } from './pages/fees/FeePage'
+import { FeesPage } from './pages/fees/FeesPage'
+import { MyFeesPage } from './pages/fees/MyFeesPage'
+import { PaymentsPage } from './pages/fees/PaymentsPage'
 import { LeadsPage } from './pages/leads/LeadsPage'
 import { TimetablePage } from './pages/timetable/TimetablePage'
 import { UsersPage } from './pages/users/UsersPage'
-import { allPaths } from './shell/nav'
 import { AppShell } from './shell/AppShell'
 
 const dashboards: Record<Role, ReactNode> = {
@@ -49,10 +54,14 @@ const dashboards: Record<Role, ReactNode> = {
 /** Pages that are built, by path: menu entries from `nav.ts` and pages below them. Other menu entries show a placeholder. */
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
   SUPER_ADMIN: {
+    'audit-log': <AuditLogPage />,
+    reports: <ReportsPage />,
     organizations: <OrganizationsPage />,
     users: <UsersPage />,
   },
   ADMIN: {
+    'audit-log': <AuditLogPage />,
+    reports: <ReportsPage />,
     attendance: <AttendancePage />,
     certificates: <CertificatesPage />,
     courses: <CoursesPage />,
@@ -60,6 +69,9 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     enrollments: <EnrollmentsPage />,
     exams: <ExamsPage />,
     'exams/:examId/results': <ResultsPage />,
+    fees: <FeesPage />,
+    'fees/:feeId': <FeePage />,
+    'fees/payments': <PaymentsPage />,
     leads: <LeadsPage />,
     timetable: <TimetablePage />,
     users: <UsersPage />,
@@ -78,6 +90,7 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     attendance: <MyAttendancePage />,
     certificates: <CertificatesPage />,
     exams: <MyExamsPage />,
+    fees: <MyFeesPage />,
     materials: <MaterialsPage />,
     timetable: <TimetablePage />,
   },
@@ -85,6 +98,12 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     courses: <CoursesPage />,
     'courses/batches': <BatchesPage />,
     leads: <LeadsPage />,
+  },
+  ACCOUNTANT: {
+    reports: <ReportsPage />,
+    fees: <FeesPage />,
+    'fees/:feeId': <FeePage />,
+    'fees/payments': <PaymentsPage />,
   },
 }
 
@@ -112,10 +131,7 @@ export function AppRoutes() {
             <Route path={roleHome(role)} element={<AppShell />}>
               <Route index element={dashboards[role]} />
               {Object.entries(modulePages[role] ?? {}).map(([path, page]) => <Route key={path} path={path} element={page} />)}
-              {allPaths(role).filter(({ path }) => !modulePages[role]?.[path]).map(({ path, label }) => (
-                <Route key={path} path={path} element={<ModulePlaceholder title={label} />} />
-              ))}
-              <Route path="notifications" element={<ModulePlaceholder title="Notifications" />} />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="*" element={<NotFoundPage inline />} />
             </Route>
           </Route>

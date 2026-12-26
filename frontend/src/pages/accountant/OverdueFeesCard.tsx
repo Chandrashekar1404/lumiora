@@ -2,7 +2,7 @@ import { useOverdueFees } from '../../api/accountant'
 import { DashboardCard } from '../../components/dashboard/DashboardCard'
 import { ListRow, RowList } from '../../components/dashboard/ListRow'
 import { EmptyState } from '../../components/ui'
-import { countLabel, formatInr, shortDate } from '../../lib/format'
+import { countLabel, formatMoney, shortDate } from '../../lib/format'
 
 export function OverdueFeesCard({ to }: { to: string }) {
   const fees = useOverdueFees()
@@ -19,8 +19,8 @@ export function OverdueFeesCard({ to }: { to: string }) {
       {page && page.content.length > 0 && (
         <RowList>
           {page.content.map(f => (
-            <ListRow key={f.id} title={f.studentName} detail={`${f.batchName} · due ${shortDate(f.dueDate)}`}>
-              {formatInr(f.balanceAmount)}
+            <ListRow key={f.id} title={f.studentName} detail={f.dueDate ? `${f.batchName} · due ${shortDate(f.dueDate)}` : f.batchName}>
+              {formatMoney(f.balanceAmount)}
             </ListRow>
           ))}
         </RowList>

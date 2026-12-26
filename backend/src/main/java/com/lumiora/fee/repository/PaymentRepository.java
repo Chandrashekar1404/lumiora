@@ -67,6 +67,12 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
               AND (:status IS NULL OR p.status = :status)
               AND (:fromDate IS NULL OR p.paymentDate >= :fromDate)
               AND (:toDate IS NULL OR p.paymentDate <= :toDate)
+              AND (:search IS NULL
+                   OR LOWER(p.feeAccount.enrollment.student.firstName) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(p.feeAccount.enrollment.student.lastName) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(CONCAT(p.feeAccount.enrollment.student.firstName, ' ', COALESCE(p.feeAccount.enrollment.student.lastName, ''))) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(p.feeAccount.enrollment.student.email) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(p.receiptNumber) LIKE LOWER(CONCAT('%', :search, '%')))
             """)
     Page<Payment> search(
             @Param("organizationId") Long organizationId,
@@ -76,6 +82,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
             @Param("status") PaymentStatus status,
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate,
+            @Param("search") String search,
             Pageable pageable);
 
     /** Rows of [status, count, sum(amount)] in the date range. */

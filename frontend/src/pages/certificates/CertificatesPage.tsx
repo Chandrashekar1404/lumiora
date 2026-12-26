@@ -1,7 +1,6 @@
 import { Ban, Download, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { downloadCertificate, revokeCertificate, useCertificates } from '../../api/certificates'
-import { ApiError } from '../../api/client'
 import type { Certificate } from '../../api/types'
 import { useInvalidateAll } from '../../api/useInvalidateAll'
 import { useAuth } from '../../auth/authContext'
@@ -13,6 +12,7 @@ import { StackedCell } from '../../components/StackedCell'
 import { Button, Card, ConfirmDialog, useToast, type Column } from '../../components/ui'
 import { countLabel, shortDate } from '../../lib/format'
 import { matches } from '../../lib/matches'
+import { useDownload } from '../../lib/useDownload'
 import { useListParams } from '../../lib/useListParams'
 import { IssueCertificateDialog } from './IssueCertificateDialog'
 
@@ -23,7 +23,7 @@ export function CertificatesPage() {
   const canManage = useAuth().user!.role === 'ADMIN'
   const { values, set, clear } = useListParams(FILTERS)
   const [open, setOpen] = useState<{ dialog: 'issue' } | { dialog: 'revoke'; certificate: Certificate } | null>(null)
-  const [downloadError, setDownloadError] = useState<string | null>(null)
+  const pdf = useDownload()
   const close = () => setOpen(null)
   const toast = useToast()
   const invalidateAll = useInvalidateAll()
@@ -31,15 +31,6 @@ export function CertificatesPage() {
   const query = useCertificates()
   const all = query.data ?? []
   const rows = all.filter(c => matches(values.search, c.studentName, c.studentEmail, c.courseName, c.batchName, c.certificateNumber))
-
-  async function download(certificate: Certificate) {
-    setDownloadError(null)
-    try {
-      await downloadCertificate(certificate)
-    } catch (err) {
-      setDownloadError(err instanceof ApiError ? err.message : "Couldn't download the certificate. Try again.")
-    }
-  }
 
   const columns: Column<Certificate>[] = [
     { key: 'course', header: 'Course', render: c => <StackedCell main={c.courseName} sub={c.batchName} /> },
@@ -52,7 +43,7 @@ export function CertificatesPage() {
       align: 'right',
       render: c => (
         <>
-          <IconButton label={canManage ? `Download the certificate of ${c.studentName}` : `Download the certificate for ${c.courseName}`} icon={Download} onClick={() => void download(c)} />
+          <IconButton label={canManage ? `Download the certificate of ${c.studentName}` : `Download the certificate for ${c.courseName}`} icon={Download} onClick={() => void pdf.run(() => downloadCertificate(c))} />
           {canManage && <IconButton label={`Revoke the certificate of ${c.studentName}`} icon={Ban} onClick={() => setOpen({ dialog: 'revoke', certificate: c })} />}
         </>
       ),
@@ -78,7 +69,7 @@ export function CertificatesPage() {
             <SearchBox label="Search certificates" placeholder="Student, course or number" value={values.search} onChange={v => set('search', v)} />
           </div>
         )}
-        {downloadError && <p role="alert" className="mb-4 text-sm text-danger">{downloadError}</p>}
+        {pdf.error && <p role="alert" className="mb-4 text-sm text-danger">{pdf.error}</p>}
         <LoadedList query={query} rows={rows} columns={columns} getRowKey={c => c.id} minWidth={800} plural="certificates" filtered={values.search !== ''} onClearFilters={clear} />
       </Card>
 

@@ -27,7 +27,8 @@ public interface FeeService {
     FeeAccount createForEnrollment(Enrollment enrollment, BigDecimal totalAmount, BigDecimal discount, LocalDate dueDate);
 
     PageResponse<FeeResponse> search(
-            Long organizationId, FeeStatus status, Long studentId, Long batchId, boolean overdueOnly, Pageable pageable);
+            Long organizationId, FeeStatus status, Long studentId, Long batchId, boolean overdueOnly,
+            String search, Pageable pageable);
 
     FeeResponse get(Long id);
 
