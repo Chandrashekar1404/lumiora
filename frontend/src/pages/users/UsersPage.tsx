@@ -8,6 +8,7 @@ import { roleLabel, ROLES } from '../../auth/roles'
 import { CardError } from '../../components/dashboard/CardError'
 import { PageHeader } from '../../components/PageHeader'
 import { SearchBox } from '../../components/SearchBox'
+import { StackedCell } from '../../components/StackedCell'
 import { Button, Card, EmptyState, Pager, Select, Table, type Column } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { countLabel, shortDate } from '../../lib/format'
@@ -46,20 +47,15 @@ export function UsersPage() {
   })
 
   const columns: Column<User>[] = [
-    {
-      key: 'name',
-      header: 'Name',
-      render: u => (
-        <>
-          <div className="truncate" title={u.fullName}>{u.fullName}</div>
-          <div className="truncate text-xs text-ink-muted" title={u.email}>{u.email}</div>
-        </>
-      ),
-    },
-    { key: 'role', header: 'Role', width: 112, render: u => roleLabel(u.role) },
-    ...(isSuperAdmin
-      ? [{ key: 'organization', header: 'Organization', width: 170, render: (u: User) => u.organizationName ?? '—' }]
-      : []),
+    { key: 'name', header: 'Name', render: u => <StackedCell main={u.fullName} sub={u.email} /> },
+    isSuperAdmin
+      ? {
+          key: 'role',
+          header: 'Role and organization',
+          width: 190,
+          render: u => <StackedCell main={roleLabel(u.role)} sub={u.organizationName ?? '—'} />,
+        }
+      : { key: 'role', header: 'Role', width: 112, render: u => roleLabel(u.role) },
     { key: 'phone', header: 'Phone', width: 132, render: u => u.phone ?? '—' },
     { key: 'status', header: 'Status', width: 104, render: u => <UserStatusBadge user={u} /> },
     { key: 'lastLogin', header: 'Last sign-in', width: 118, render: u => (u.lastLoginAt ? shortDate(u.lastLoginAt) : 'Never') },
@@ -99,7 +95,7 @@ export function UsersPage() {
               rows={data?.content ?? []}
               getRowKey={u => u.id}
               loading={users.isPending || lastPage !== null}
-              minWidth={isSuperAdmin ? 900 : 760}
+              minWidth={isSuperAdmin ? 880 : 800}
               empty={
                 filtered ? (
                   <EmptyState title="No users match these filters" action={<Button size="sm" variant="secondary" onClick={clear}>Clear filters</Button>} />

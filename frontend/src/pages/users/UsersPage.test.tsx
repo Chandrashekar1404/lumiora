@@ -50,7 +50,8 @@ it('ignores filter values it does not know, instead of failing the list', async 
 it('an admin sees no organization column, filter or Super admin role', async () => {
   const { all } = open('/admin/users', { '/api/users': ok(pageOf([makeUser()])) })
   await row('Asha Reddy')
-  expect(screen.queryByText('Organization', { selector: 'th' })).not.toBeInTheDocument()
+  expect(screen.getByRole('columnheader', { name: 'Role' })).toBeInTheDocument()
+  expect(screen.queryByText('Demo Institute', { selector: 'td *' })).not.toBeInTheDocument()
   expect(screen.queryByRole('combobox', { name: 'Organization' })).not.toBeInTheDocument()
   expect(screen.queryByRole('option', { name: 'Super admin' })).not.toBeInTheDocument()
   expect(all.some(c => c.startsWith('/api/organizations'))).toBe(false)

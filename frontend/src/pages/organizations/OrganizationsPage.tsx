@@ -8,6 +8,7 @@ import { CardError } from '../../components/dashboard/CardError'
 import { IconButton, IconLink } from '../../components/IconButton'
 import { PageHeader } from '../../components/PageHeader'
 import { SearchBox } from '../../components/SearchBox'
+import { StackedCell } from '../../components/StackedCell'
 import { Badge, Button, Card, ConfirmDialog, EmptyState, Select, Table, useToast, type Column } from '../../components/ui'
 import { countLabel } from '../../lib/format'
 import { useListParams } from '../../lib/useListParams'
@@ -36,9 +37,8 @@ export function OrganizationsPage() {
   const rows = (all ?? []).filter(o => matches(o, values.search, status))
 
   const columns: Column<Organization>[] = [
-    { key: 'name', header: 'Name', render: o => o.name },
-    { key: 'code', header: 'Code', width: 130, mono: true, render: o => o.code },
-    { key: 'email', header: 'Email', render: o => o.email || '—' },
+    { key: 'name', header: 'Name', render: o => <StackedCell main={o.name} sub={o.email || 'No email'} /> },
+    { key: 'code', header: 'Code', width: 150, mono: true, render: o => o.code },
     { key: 'phone', header: 'Phone', width: 132, render: o => o.phone || '—' },
     { key: 'status', header: 'Status', width: 104, render: o => (o.active ? <Badge status="success">Active</Badge> : <Badge>Inactive</Badge>) },
     {
@@ -80,7 +80,7 @@ export function OrganizationsPage() {
             rows={rows}
             getRowKey={o => o.id}
             loading={organizations.isPending}
-            minWidth={820}
+            minWidth={780}
             empty={
               all?.length ? (
                 <EmptyState title="No organizations match these filters" action={<Button size="sm" variant="secondary" onClick={clear}>Clear filters</Button>} />

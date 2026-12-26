@@ -17,7 +17,7 @@ const start = async (routes: Record<string, Route> = {}, search = '', list: Orga
   await screen.findByRole('table')
   if (!search) await screen.findByText('Demo Institute', { selector: 'td *' })
 }
-const names = () => screen.getAllByRole('row').slice(1).map(r => within(r).getAllByRole('cell')[0].textContent)
+const names = () => screen.getAllByRole('row').slice(1).map(r => within(r).getAllByRole('cell')[0].querySelector('[title]')!.textContent)
 const dialog = () => within(screen.getByRole('dialog'))
 const type = async (label: string, text: string) => {
   await userEvent.clear(dialog().getByLabelText(label))
