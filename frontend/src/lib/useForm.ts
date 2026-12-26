@@ -4,6 +4,14 @@ import { useSubmit } from './useSubmit'
 type Values = Record<string, string>
 export type FormErrors<V> = Partial<Record<keyof V, string>>
 
+/** What `field()` returns: spread it onto an Input, Select or Textarea. */
+export type FieldProps = {
+  name: string
+  value: string
+  error: string | undefined
+  onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => void
+}
+
 type FormOptions<V extends Values> = {
   initial: V
   /** Problems by field, checked before anything is sent. */
@@ -28,8 +36,11 @@ export function useForm<V extends Values>({ initial, validate, send, onDone, unt
     ref.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
   }, [problems, fieldErrors])
 
+  const set = (name: keyof V & string, value: string) => setValues(prev => ({ ...prev, [name]: value }))
+
   return {
     values,
+    set,
     busy,
     formError,
     formProps: {
@@ -42,14 +53,11 @@ export function useForm<V extends Values>({ initial, validate, send, onDone, unt
         if (!Object.values(found).some(Boolean)) void submit()
       },
     },
-    field: (name: keyof V & string) => ({
+    field: (name: keyof V & string): FieldProps => ({
       name,
       value: values[name],
       error: problems[name] ?? fieldErrors[name],
-      onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-        const { value } = e.target
-        setValues(prev => ({ ...prev, [name]: value }))
-      },
+      onChange: e => set(name, e.target.value),
     }),
   }
 }

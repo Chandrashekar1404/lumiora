@@ -19,7 +19,11 @@ public interface FeeService {
 
     FeeResponse create(FeeCreateRequest request);
 
-    /** Creates a fee account for a new enrollment (used by enrollment and lead conversion). */
+    /**
+     * Creates a fee account for an enrollment (used by enrollment and lead
+     * conversion). An enrollment has one account at most, so a cancelled one
+     * is reopened with the new terms.
+     */
     FeeAccount createForEnrollment(Enrollment enrollment, BigDecimal totalAmount, BigDecimal discount, LocalDate dueDate);
 
     PageResponse<FeeResponse> search(

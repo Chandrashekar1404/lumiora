@@ -116,8 +116,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         enrollment.setStudent(student);
         Enrollment saved = enrollmentRepository.save(enrollment);
 
-        if (createFeeAccount && !feeAccountRepository.existsByEnrollment_IdAndOrganization_Id(
-                saved.getId(), batch.getOrganization().getId())) {
+        // Leaving cancels an unpaid fee account, so a re-enrolled student is charged
+        // again. An account with payments was kept and still applies.
+        boolean hasOpenFee = feeAccountRepository
+                .findByEnrollment_IdAndOrganization_Id(saved.getId(), batch.getOrganization().getId())
+                .filter(FeeAccount::isActive)
+                .isPresent();
+        if (createFeeAccount && !hasOpenFee) {
             BigDecimal courseFee = batch.getCourse() != null ? batch.getCourse().getFee() : null;
             if (courseFee != null && courseFee.signum() > 0) {
                 feeService.createForEnrollment(saved, courseFee, feeDiscount,

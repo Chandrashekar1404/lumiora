@@ -1,5 +1,6 @@
 import { Download, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { Lookup, type LookupOption } from '../components/Lookup'
 import {
   Badge, Button, Card, ConfirmDialog, Dialog, DialogFooter, EmptyState, Input, Pager, Select, StatTile, Table, useToast, type Column,
 } from '../components/ui'
@@ -25,7 +26,14 @@ const columns: Column<Payment>[] = [
 /** Every shared component in every state, for checking against the Figma style tile. */
 const courseOptions = [{ value: 'java', label: 'Full Stack Java' }, { value: 'data', label: 'Data Analytics' }]
 
+const students = ['Asha Reddy', 'Bala Krishna', 'Chitra Devi'].map(label => ({ value: label, label }))
+async function findStudent(search: string) {
+  const options = students.filter(s => s.label.toLowerCase().includes(search.toLowerCase()))
+  return { options, total: options.length }
+}
+
 export function Gallery() {
+  const [student, setStudent] = useState<LookupOption | null>(null)
   const toast = useToast()
   const [open, setOpen] = useState<'form' | 'confirm' | null>(null)
   const [page, setPage] = useState(1)
@@ -69,6 +77,7 @@ export function Gallery() {
           <Input label="Email" defaultValue="asha@" error="Invalid email format" />
           <Select label="Course" options={courseOptions} placeholder="Choose a course" />
           <Select label="Batch" options={[]} placeholder="Choose a batch" error="Batch is required" />
+          <Lookup label="Student" placeholder="Type a name" queryKey={['gallery']} load={findStudent} selected={student} onSelect={setStudent} />
         </div>
       </Card>
 

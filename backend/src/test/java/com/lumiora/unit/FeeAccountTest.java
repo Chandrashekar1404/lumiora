@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class FeeAccountTest {
 
@@ -78,5 +79,29 @@ class FeeAccountTest {
         FeeAccount future = account("100.00", "0.00");
         future.setDueDate(LocalDate.now().plusDays(3));
         assertThat(future.isOverdue()).isFalse();
+    }
+
+    @Test
+    void reopenRestoresACancelledAccountWithNewTerms() {
+        FeeAccount fee = account("10000.00", "0.00");
+        fee.setLastReminderOn(LocalDate.of(2026, 12, 1));
+        fee.cancel();
+
+        fee.reopen(new BigDecimal("12000.00"), new BigDecimal("2000.00"), LocalDate.of(2027, 1, 5));
+
+        assertThat(fee.isActive()).isTrue();
+        assertThat(fee.getStatus()).isEqualTo(FeeStatus.PENDING);
+        assertThat(fee.getPayableAmount()).isEqualByComparingTo("10000.00");
+        assertThat(fee.getBalanceAmount()).isEqualByComparingTo("10000.00");
+        assertThat(fee.getDueDate()).isEqualTo(LocalDate.of(2027, 1, 5));
+        assertThat(fee.getLastReminderOn()).isNull();
+    }
+
+    @Test
+    void reopenRefusesAnAccountThatIsNotCancelled() {
+        FeeAccount fee = account("10000.00", "0.00");
+        assertThatThrownBy(() -> fee.reopen(BigDecimal.TEN, BigDecimal.ZERO, LocalDate.now()))
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(fee.getTotalAmount()).isEqualByComparingTo("10000.00");
     }
 }

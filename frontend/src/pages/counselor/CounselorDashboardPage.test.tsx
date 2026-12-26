@@ -90,6 +90,6 @@ it('a failing follow-ups call breaks only its own card', async () => {
 
 it('links to the leads page', async () => {
   open()
-  expect(await card('Follow-ups due').findByRole('link')).toHaveAttribute('href', '/counselor/leads')
+  expect(await card('Follow-ups due').findByRole('link')).toHaveAttribute('href', '/counselor/leads?view=due')
   expect(card('Lead pipeline').getByRole('link')).toHaveAttribute('href', '/counselor/leads')
 })

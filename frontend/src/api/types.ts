@@ -215,15 +215,23 @@ export type Assignment = {
 /** GET /api/assignment-submissions/me item; the reply holds only active submissions. */
 export type AssignmentSubmission = { id: number; assignmentId: number }
 
-/** GET /api/leads item (fields the frontend uses). */
+/** GET /api/leads item. */
 export type Lead = {
   id: number
   firstName: string
   lastName: string | null
-  phone: string | null
-  courseName: string | null
+  email: string | null
+  phone: string
+  notes: string | null
   followUpDate: string | null
   status: LeadStatus
+  source: LeadSource
+  courseId: number | null
+  courseName: string | null
+  counselorId: number | null
+  counselorName: string | null
+  convertedAt: string | null
+  lostReason: string | null
 }
 
 /** GET /api/fees item (fields the frontend uses). */
@@ -233,6 +241,70 @@ export type FeeAccount = {
   batchName: string
   dueDate: string
   balanceAmount: number
+}
+
+/** GET /api/courses item. Only admins see inactive ones. */
+export type Course = {
+  id: number
+  name: string
+  code: string
+  description: string | null
+  duration: string | null
+  fee: number | null
+  active: boolean
+}
+
+/** GET /api/batches item. Dates are 'YYYY-MM-DD', times 'HH:mm:ss'. */
+export type Batch = {
+  id: number
+  name: string
+  code: string
+  description: string | null
+  startDate: string
+  endDate: string
+  schedule: string | null
+  startTime: string
+  endTime: string
+  capacity: number
+  enrolledCount: number
+  availableSeats: number
+  /** Set by hand: it does not follow the dates. */
+  status: BatchStatus
+  active: boolean
+  courseId: number
+  courseName: string
+  trainerId: number | null
+  trainerName: string | null
+}
+
+/** GET /api/enrollments item. */
+export type Enrollment = {
+  id: number
+  enrollmentDate: string
+  status: EnrollmentStatus
+  notes: string | null
+  batchId: number
+  batchName: string
+  batchCode: string
+  courseId: number
+  courseName: string
+  studentId: number
+  studentName: string
+  studentEmail: string
+  feeAccountId: number | null
+}
+
+/** GET /api/students item, as far as the pages use it. */
+export type Student = { id: number; fullName: string; email: string; phone: string | null }
+
+/** POST /api/leads/{id}/convert. */
+export type LeadConversion = {
+  leadId: number
+  studentId: number
+  studentName: string
+  batchName: string
+  feeAccountId: number | null
+  feePayable: number | null
 }
 
 /** GET /api/organizations item. */
