@@ -233,3 +233,19 @@ export type FeeAccount = {
   dueDate: string
   balanceAmount: number
 }
+
+/** GET /api/organizations item (fields the frontend uses). */
+export type Organization = { id: number; name: string; code: string; active: boolean }
+
+export type AuditAction =
+  | 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'VIEW' | 'DOWNLOAD' | 'UPLOAD' | 'PAYMENT'
+  | 'STATUS_CHANGE' | 'EXPORT' | 'LOGIN_FAILED' | 'PASSWORD_CHANGE' | 'PASSWORD_RESET' | 'CONVERT'
+
+/** GET /api/audit-logs item (fields the frontend uses). */
+export type AuditEntry = {
+  id: number
+  actorEmail: string | null
+  action: AuditAction
+  entityType: string | null
+  createdAt: string
+}

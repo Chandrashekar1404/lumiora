@@ -8,18 +8,19 @@ import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { Gallery } from './pages/Gallery'
 import { ModulePlaceholder } from './pages/ModulePlaceholder'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { RoleHomePage } from './pages/RoleHomePage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { AccountantDashboardPage } from './pages/accountant/AccountantDashboardPage'
 import { CounselorDashboardPage } from './pages/counselor/CounselorDashboardPage'
 import { StudentDashboardPage } from './pages/student/StudentDashboardPage'
+import { SuperAdminDashboardPage } from './pages/superAdmin/SuperAdminDashboardPage'
 import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
 import { allPaths } from './shell/nav'
 import { AppShell } from './shell/AppShell'
 
-const dashboards: Partial<Record<Role, ReactNode>> = {
+const dashboards: Record<Role, ReactNode> = {
+  SUPER_ADMIN: <SuperAdminDashboardPage />,
   ADMIN: <AdminDashboardPage />,
   TRAINER: <TrainerDashboardPage />,
   STUDENT: <StudentDashboardPage />,
@@ -47,7 +48,7 @@ export function AppRoutes() {
         {ROLES.map(role => (
           <Route key={role} element={<RequireRole roles={[role]} />}>
             <Route path={roleHome(role)} element={<AppShell />}>
-              <Route index element={dashboards[role] ?? <RoleHomePage />} />
+              <Route index element={dashboards[role]} />
               {allPaths(role).map(({ path, label }) => (
                 <Route key={path} path={path} element={<ModulePlaceholder title={label} />} />
               ))}
