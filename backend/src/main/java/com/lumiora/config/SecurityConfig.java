@@ -168,7 +168,6 @@ public class SecurityConfig {
 
                         // ---------------- Admissions ----------------
                         .requestMatchers("/api/leads/assignment").hasAnyRole(SUPER_ADMIN, ADMIN, TEAM_LEADER)
-                        .requestMatchers("/api/activity/ping").hasRole(COUNSELOR)
                         .requestMatchers(HttpMethod.POST, "/api/leads/*/convert")
                         .hasAnyRole(SUPER_ADMIN, ADMIN, COUNSELOR)
                         .requestMatchers(HttpMethod.DELETE, "/api/leads/**").hasAnyRole(SUPER_ADMIN, ADMIN, COUNSELOR)
@@ -193,6 +192,14 @@ public class SecurityConfig {
                         .requestMatchers("/api/dashboard/finance").hasAnyRole(SUPER_ADMIN, ADMIN, ACCOUNTANT)
                         .requestMatchers("/api/dashboard", "/api/dashboard/**").hasAnyRole(SUPER_ADMIN, ADMIN)
                         .requestMatchers("/api/reports/**").hasAnyRole(SUPER_ADMIN, ADMIN, ACCOUNTANT)
+
+                        // ---------------- Performance ----------------
+                        .requestMatchers("/api/activity/ping").hasRole(COUNSELOR)
+                        .requestMatchers("/api/performance/counselors/*/activity")
+                        .hasAnyRole(SUPER_ADMIN, ADMIN, TEAM_LEADER, COUNSELOR)
+                        .requestMatchers("/api/performance/counselors").hasAnyRole(SUPER_ADMIN, ADMIN, TEAM_LEADER)
+                        .requestMatchers("/api/performance/trainers")
+                        .hasAnyRole(SUPER_ADMIN, ADMIN, TRAINER_QUALITY_MANAGER)
 
                         .anyRequest().authenticated());
 

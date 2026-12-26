@@ -52,6 +52,7 @@ public class DashboardServiceImpl implements DashboardService {
                 analytics.usersWithRole(scope, RoleConstants.ACCOUNTANT),
                 analytics.courses(scope, false),
                 analytics.courses(scope, true),
+                analytics.runningBatches(scope),
                 analytics.batchesByStatus(scope),
                 analytics.enrollmentsByStatus(scope, null, null),
                 attendance,

@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * Organization overview (SUPER_ADMIN without filter: whole platform).
- * Attendance figures cover the last 30 days.
+ * Attendance figures cover the last 30 days. Active batches are the ones running today.
  */
 public record DashboardResponse(
         String scopeType,
@@ -22,6 +22,7 @@ public record DashboardResponse(
         long totalAccountants,
         long totalCourses,
         long activeCourses,
+        long activeBatches,
         Map<BatchStatus, Long> batchesByStatus,
         Map<EnrollmentStatus, Long> enrollmentsByStatus,
         Map<AttendanceStatus, Long> attendanceLast30Days,

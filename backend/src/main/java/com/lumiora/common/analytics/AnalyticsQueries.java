@@ -67,6 +67,18 @@ public class AnalyticsQueries {
                 """, params(organizationId));
     }
 
+    /** Batches whose dates include today; their status only changes by hand, so it just rules batches out. */
+    public long runningBatches(Long organizationId) {
+        return count("""
+                SELECT COUNT(b) FROM Batch b
+                WHERE b.active = true
+                  AND b.startDate <= :today AND b.endDate >= :today
+                  AND b.status <> com.lumiora.batch.entity.BatchStatus.COMPLETED
+                  AND b.status <> com.lumiora.batch.entity.BatchStatus.CANCELLED
+                  AND (:org IS NULL OR b.organization.id = :org)
+                """, params(organizationId).with("today", LocalDate.now()));
+    }
+
     public Map<EnrollmentStatus, Long> enrollmentsByStatus(Long organizationId, LocalDate from, LocalDate to) {
         return groupCount(EnrollmentStatus.class, """
                 SELECT e.status, COUNT(e) FROM Enrollment e
