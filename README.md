@@ -4,7 +4,7 @@
 
 Lumiora brings admissions, users, academics, attendance, finance, communication and reporting for training institutes, colleges, schools and coaching centres into one multi-organization platform.
 
-> **Project status:** the Spring Boot backend is feature-complete for the MVP and covered by unit and integration tests. The React web frontend is in progress in `frontend/`. The AI intelligence layer is not in this repository yet.
+> **Project status:** the Spring Boot backend is feature-complete for the MVP and covered by unit and integration tests. The React web app in `frontend/` covers all six roles and is covered by component tests. Not built yet: production hosting, paying fees online from the web app (the API supports it), file uploads for assignments and materials (they use links), and the AI layer.
 
 ---
 
@@ -13,7 +13,7 @@ Lumiora brings admissions, users, academics, attendance, finance, communication 
 - [Features](#features)
 - [Technology](#technology)
 - [Quick start](#quick-start)
-- [Frontend](#frontend)
+- [Web app](#web-app)
 - [Configuration](#configuration)
 - [Roles and access](#roles-and-access)
 - [API overview](#api-overview)
@@ -46,6 +46,7 @@ Lumiora brings admissions, users, academics, attendance, finance, communication 
 | Framework | Spring Boot 4.1 (Spring MVC, Spring Security, Spring Data JPA, Validation, Mail, Actuator) |
 | Database | MySQL 8 with Flyway migrations |
 | Auth | JJWT 0.13 access tokens + database-backed refresh tokens |
+| Web app | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, TanStack Query, Vitest |
 | Documents | OpenPDF (receipts, certificates) |
 | Payments | Razorpay Orders API + webhooks |
 | API docs | springdoc-openapi (Swagger UI) |
@@ -53,7 +54,7 @@ Lumiora brings admissions, users, academics, attendance, finance, communication 
 
 ## Quick start
 
-Prerequisites: JDK 21 and Docker (or a local MySQL 8).
+Prerequisites: JDK 21, Docker (or a local MySQL 8), and Node 22.22.2+ or 24.15+ for the web app.
 
 ```bash
 git clone https://github.com/Chandrashekar1404/lumiora.git
@@ -67,6 +68,16 @@ cd backend
 export LUMIORA_BOOTSTRAP_ADMIN_PASSWORD='ChangeMe123'   # PowerShell: $env:LUMIORA_BOOTSTRAP_ADMIN_PASSWORD='ChangeMe123'
 ./mvnw spring-boot:run                                   # Windows: .\mvnw.cmd spring-boot:run
 ```
+
+Then start the web app in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+```
+
+Sign in as `admin@lumiora.com`. As super admin, add an organization, then add its users under **Users**.
 
 The API runs on `http://localhost:8080`:
 
@@ -83,21 +94,35 @@ curl -s -X POST http://localhost:8080/api/auth/login \
 
 Use the returned `data.token` as `Authorization: Bearer <token>`. When it expires, call `POST /api/auth/refresh` with `data.refreshToken`.
 
-To run the whole stack in containers instead: `cp .env.example .env`, edit it, then `docker compose --profile app up -d --build`.
+To run MySQL and the backend in containers instead: `cp .env.example .env`, edit it, then `docker compose --profile app up -d --build`.
 
-## Frontend
+## Web app
 
-Prerequisites: Node 22 or later.
+Each role signs in at the same address and gets its own dashboard and menu. Everyone also has notifications and a profile page.
+
+| Role | Pages |
+|---|---|
+| Super admin | Organizations, users, audit log, reports |
+| Admin | Leads, courses and batches, enrollments, timetable, attendance, exams and results, certificates, fees and payments, reports, users, audit log |
+| Trainer | Timetable, attendance, assignments, exams and results, materials |
+| Student | Timetable, attendance, assignments, exams and results, materials, certificates, fees |
+| Counselor | Leads, courses and batches (view only) |
+| Accountant | Fees and payments, finance report |
+
+Anyone can check a certificate at `/verify/<certificate number>` without signing in. Certificate PDFs print this address.
 
 ```bash
 cd frontend
-npm install
-npm run dev      # http://localhost:5173
-npm test         # unit tests (Vitest)
-npm run build    # type-check and production build into frontend/dist
+npm run dev         # http://localhost:5173
+npm test            # component and unit tests (Vitest)
+npm run lint        # oxlint
+npm run build       # type-check and production build into frontend/dist
+npm run api:types   # regenerate the API types; the backend must be running
 ```
 
-The frontend is React + Vite + TypeScript with Tailwind CSS. Colours, fonts and motion come from the approved Figma style tile and are defined once in `frontend/src/styles/index.css`; pages use the named classes (`bg-canvas`, `text-ink`, `border-line`, `bg-accent`), never raw hex values. Shared components live in `frontend/src/components/ui/`.
+The web app calls the API at `http://localhost:8080`. Set `VITE_API_URL` when building to use another address, and add the web app's own address to the backend's `CORS_ALLOWED_ORIGINS`.
+
+Colours, fonts and motion are defined once in `frontend/src/styles/index.css`; pages use the named classes (`bg-canvas`, `text-ink`, `border-line`, `bg-accent`), never raw hex values. Shared components live in `frontend/src/components/ui/`, and the dev server shows them at `/dev/components`.
 
 ## Configuration
 
@@ -194,9 +219,13 @@ cd backend
 - Integration tests boot the full app against MySQL (Flyway + schema validation) and exercise authentication, lockout and token rotation, organization isolation, enrollment capacity and fee creation, payments and receipts, attendance ownership, lead conversion, and a smoke run over every list, dashboard, report and export endpoint.
 - Point tests at another database with `TEST_DB_URL`, `TEST_DB_USERNAME`, `TEST_DB_PASSWORD`.
 
-CI (`.github/workflows/backend-ci.yml`) runs the full suite on a fresh database, verifies that a database created by the old pre-Flyway code upgrades cleanly, and builds the Docker image.
+The web app's tests need neither the backend nor a database: `cd frontend && npm test`. They are not part of CI yet, so run them before pushing.
+
+Backend CI (`.github/workflows/backend-ci.yml`) runs the full suite on a fresh database, verifies that a database created by the old pre-Flyway code upgrades cleanly, and builds the Docker image.
 
 ## Deployment
+
+Lumiora has not been deployed yet. The backend image can be built and run like this:
 
 ```bash
 docker build -t lumiora-backend backend
@@ -209,6 +238,8 @@ docker run -p 8080:8080 \
   -v lumiora-uploads:/app/uploads \
   lumiora-backend
 ```
+
+The web app is static: build it with `VITE_API_URL=https://<your-api-host> npm run build` and serve `frontend/dist`, sending unknown paths to `index.html`.
 
 Production checklist: strong unique `JWT_SECRET` and database credentials from a secret store, HTTPS at the proxy, least-privilege DB user, backups, persistent volume (or object storage) for uploads, SMTP for password resets, Swagger disabled (default in `prod`), and monitoring on `/actuator/health`.
 
@@ -232,6 +263,15 @@ lumiora/
 │       │   └── exception/ security/ startup/
 │       ├── main/resources/      application*.properties, db/migration
 │       └── test/                unit and integration tests
+├── frontend/
+│   └── src/
+│       ├── api/                 requests and types per module
+│       ├── auth/                session, roles, route guards
+│       ├── components/          shared UI and dashboard pieces
+│       ├── lib/                 formatting, dates, money, validation
+│       ├── pages/               one folder per module, plus role dashboards
+│       ├── shell/               menu and page layout
+│       └── styles/              colours, fonts, motion
 ├── docs/                        product, architecture, database, API, development
 ├── docker-compose.yml
 └── .github/workflows/backend-ci.yml

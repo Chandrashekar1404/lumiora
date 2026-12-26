@@ -2,7 +2,7 @@
 
 ## Overview
 
-Lumiora's backend is a single Spring Boot application (modular monolith) backed by MySQL. Each business area is a package with its own controller, service, repository, DTOs and entities. A future web frontend and AI layer consume the REST API.
+Lumiora's backend is a single Spring Boot application (modular monolith) backed by MySQL. Each business area is a package with its own controller, service, repository, DTOs and entities. The React web app in `frontend/` uses its REST API; a future AI layer will too.
 
 ```text
 Client (web / mobile / integrations)
