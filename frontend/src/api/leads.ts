@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import type { Schemas } from './contract'
 import { listQuery, PAGE_SIZE } from './query'
-import type { Lead, LeadConversion, LeadSource, LeadStatus, PageResponse } from './types'
+import type { Lead, LeadConversion, LeadSource, LeadStats, LeadStatus, PageResponse } from './types'
 
 export const leadStatusLabel: Record<LeadStatus, string> = {
   NEW: 'New',
@@ -46,6 +46,11 @@ export function useFollowUpsDue(page = 0, size = PAGE_SIZE, enabled = true) {
     placeholderData: keepPreviousData,
     enabled,
   })
+}
+
+/** Counts of every lead the user may see. */
+export function useLeadStats() {
+  return useQuery({ queryKey: ['leads', 'stats'], queryFn: () => api<LeadStats>('/api/leads/stats') })
 }
 
 export function createLead(body: Schemas['LeadCreateRequest']): Promise<Lead> {

@@ -4,12 +4,12 @@ import { ActiveDayList } from '../../components/ActiveDayList'
 import { DashboardCard } from '../../components/dashboard/DashboardCard'
 import { MAX_ROWS } from '../../components/dashboard/limits'
 import { EmptyState } from '../../components/ui'
-import { formatMinutes, localIsoDate } from '../../lib/format'
+import { formatMinutes } from '../../lib/format'
+import { monthToDate } from '../../lib/periods'
 
 /** The counselor's own figure, the same one their team leader sees. */
 export function ActiveTimeCard({ today }: { today: Date }) {
-  const range = { from: localIsoDate(new Date(today.getFullYear(), today.getMonth(), 1)), to: localIsoDate(today) }
-  const days = useActiveDays(useAuth().user!.id, range)
+  const days = useActiveDays(useAuth().user!.id, monthToDate(today))
   const total = days.data?.reduce((sum, d) => sum + d.minutes, 0)
 
   return (

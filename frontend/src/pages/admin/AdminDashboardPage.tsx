@@ -4,10 +4,10 @@ import { roleHome } from '../../auth/roles'
 import { EnrollmentsCard } from '../../components/dashboard/EnrollmentsCard'
 import { LeadPipelineCard } from '../../components/dashboard/LeadPipelineCard'
 import { RecentPaymentsCard } from '../../components/dashboard/RecentPaymentsCard'
+import { TodaysClassesCard } from '../../components/dashboard/TodaysClassesCard'
 import { PageHeader } from '../../components/PageHeader'
 import { dashboardSubtitle, overdueAccountsText } from '../../lib/format'
 import { KpiRow } from './KpiRow'
-import { TodaysClassesCard } from './TodaysClassesCard'
 
 const home = roleHome('ADMIN')
 

@@ -1,7 +1,7 @@
 import { useTodaysClasses } from '../../api/timetable'
-import { ClassList } from '../../components/dashboard/ClassList'
-import { classItem } from '../../components/dashboard/classItem'
-import { DashboardCard } from '../../components/dashboard/DashboardCard'
+import { ClassList } from './ClassList'
+import { classItem } from './classItem'
+import { DashboardCard } from './DashboardCard'
 import { countLabel } from '../../lib/format'
 
 export function TodaysClassesCard({ now, to }: { now: Date; to: string }) {
