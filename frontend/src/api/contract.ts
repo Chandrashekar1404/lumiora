@@ -49,6 +49,8 @@ export type Contract = [
   Check<Mismatch<T.Exam, Schemas['ExamResponse']>>,
   Check<Mismatch<T.Assignment, Schemas['AssignmentResponse']>>,
   Check<Mismatch<T.AssignmentSubmission, Schemas['AssignmentSubmissionResponse']>>,
+  // The backend does not describe this reply; what can be created is the nearest check.
+  Check<Mismatch<Omit<T.Material, 'id' | 'batchName' | 'courseName'>, Schemas['MaterialCreateRequest']>>,
   Check<Mismatch<T.Enrollment, Schemas['EnrollmentResponse']>>,
   Check<Mismatch<T.Student, Schemas['StudentResponse']>>,
   Check<Mismatch<T.LeadConversion, Schemas['LeadConversionResponse']>>,

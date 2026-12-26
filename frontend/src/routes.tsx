@@ -28,6 +28,7 @@ import { ExamsPage } from './pages/exams/ExamsPage'
 import { MyExamsPage } from './pages/exams/MyExamsPage'
 import { ResultsPage } from './pages/exams/ResultsPage'
 import { EnrollmentsPage } from './pages/enrollments/EnrollmentsPage'
+import { MaterialsPage } from './pages/materials/MaterialsPage'
 import { LeadsPage } from './pages/leads/LeadsPage'
 import { TimetablePage } from './pages/timetable/TimetablePage'
 import { UsersPage } from './pages/users/UsersPage'
@@ -47,8 +48,8 @@ const dashboards: Record<Role, ReactNode> = {
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
   SUPER_ADMIN: { organizations: <OrganizationsPage />, users: <UsersPage /> },
   ADMIN: { attendance: <AttendancePage />, courses: <CoursesPage />, 'courses/batches': <BatchesPage />, enrollments: <EnrollmentsPage />, exams: <ExamsPage />, 'exams/:examId/results': <ResultsPage />, leads: <LeadsPage />, timetable: <TimetablePage />, users: <UsersPage /> },
-  TRAINER: { assignments: <AssignmentsPage />, 'assignments/:assignmentId': <SubmissionsPage />, attendance: <AttendancePage />, exams: <ExamsPage />, 'exams/:examId/results': <ResultsPage />, timetable: <TimetablePage /> },
-  STUDENT: { assignments: <MyAssignmentsPage />, attendance: <MyAttendancePage />, exams: <MyExamsPage />, timetable: <TimetablePage /> },
+  TRAINER: { assignments: <AssignmentsPage />, 'assignments/:assignmentId': <SubmissionsPage />, attendance: <AttendancePage />, exams: <ExamsPage />, 'exams/:examId/results': <ResultsPage />, materials: <MaterialsPage />, timetable: <TimetablePage /> },
+  STUDENT: { assignments: <MyAssignmentsPage />, attendance: <MyAttendancePage />, exams: <MyExamsPage />, materials: <MaterialsPage />, timetable: <TimetablePage /> },
   COUNSELOR: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, leads: <LeadsPage /> },
 }
 

@@ -1,4 +1,4 @@
-import type { Assignment, AssignmentSubmission, AttendanceRecord, Batch, Course, DashboardOverview, Enrollment, Exam, ExamResult, Lead, LeadStats, Organization, PageResponse, TimetableEntry, User } from '../api/types'
+import type { Assignment, AssignmentSubmission, AttendanceRecord, Batch, Course, DashboardOverview, Enrollment, Exam, ExamResult, Lead, LeadStats, Material, Organization, PageResponse, TimetableEntry, User } from '../api/types'
 
 /** A complete admin overview, as GET /api/dashboard/me returns it. */
 export const overview: DashboardOverview = {
@@ -82,6 +82,11 @@ export const makeAssignment = (extra: Partial<Assignment> = {}): Assignment => (
 export const makeSubmission = (extra: Partial<AssignmentSubmission> = {}): AssignmentSubmission => ({
   id: 5, assignmentId: 1, assignmentTitle: 'Build a form', studentId: 30, studentName: 'Anil Rao', studentEmail: 's30@demo.in',
   submissionText: 'My answer', fileUrl: null, submittedAt: '2026-12-15T10:00:00', status: 'SUBMITTED', marksAwarded: null, feedback: null, ...extra,
+})
+
+export const makeMaterial = (extra: Partial<Material> = {}): Material => ({
+  id: 1, title: 'React notes', description: null, type: 'PDF', resourceUrl: 'https://example.com/react', batchId: 1, batchName: 'Morning Batch',
+  courseName: 'Full Stack Java', ...extra,
 })
 
 /** `content` as one page of a longer list. */

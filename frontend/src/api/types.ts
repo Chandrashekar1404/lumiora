@@ -284,6 +284,20 @@ export type AssignmentSubmission = {
   feedback: string | null
 }
 
+export type MaterialType = 'PDF' | 'VIDEO' | 'DOCUMENT' | 'PRESENTATION' | 'LINK' | 'OTHER'
+
+/** Without a batch it is for everyone in the course. */
+export type Material = {
+  id: number
+  title: string
+  description: string | null
+  type: MaterialType
+  resourceUrl: string
+  batchId: number | null
+  batchName: string | null
+  courseName: string | null
+}
+
 /** GET /api/leads item. */
 export type Lead = {
   id: number
