@@ -208,4 +208,13 @@ class AdmissionsAndFinanceIntegrationTest extends IntegrationTestBase {
         // Another counselor cannot see this lead.
         getAs(login(user("COUNSELOR", organization)), "/api/leads/{id}", leadId).andExpect(status().isNotFound());
     }
+
+    @Test
+    void timetableEntriesCarryTheBatchDates() throws Exception {
+        postAs(adminToken, json("organizationId", organization.getId(), "batchId", batch.getId(),
+                "dayOfWeek", "MONDAY", "startTime", "09:00", "endTime", "10:00"), "/api/timetable")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.batchStartDate").value(batch.getStartDate().toString()))
+                .andExpect(jsonPath("$.data.batchEndDate").value(batch.getEndDate().toString()));
+    }
 }

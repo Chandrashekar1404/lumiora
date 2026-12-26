@@ -1,4 +1,4 @@
-import { dueState, useAssignmentsToSubmit } from '../../api/student'
+import { dueState, useAssignmentsToSubmit } from '../../api/assignments'
 import { DashboardCard } from '../../components/dashboard/DashboardCard'
 import { MAX_ROWS } from '../../components/dashboard/limits'
 import { ListRow, RowList } from '../../components/dashboard/ListRow'

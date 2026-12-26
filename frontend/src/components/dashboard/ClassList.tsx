@@ -1,4 +1,4 @@
-import { classStatus, type ClassStatus } from '../../api/dashboard'
+import { classStatus, type ClassStatus } from '../../api/timetable'
 import { Badge, EmptyState, type BadgeStatus } from '../ui'
 import { RowList } from './ListRow'
 

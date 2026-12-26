@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { dueState } from '../../api/student'
+import { dueState } from '../../api/assignments'
 import type { StudentDashboard } from '../../api/types'
 import { fail, ok, stubApi, type Reply } from '../../test/api'
 import { renderAt, signedIn } from '../../test/renderApp'
@@ -19,7 +19,7 @@ const assignment = (id: number, title: string, dueDate: string, extra: object = 
 
 const cls = (id: number, extra: object = {}) => ({
   id, dayOfWeek: 'WEDNESDAY', startTime: '09:30:00', endTime: '11:00:00', room: 'Lab 2', topic: null, active: true,
-  batchName: 'Batch 14', batchStatus: 'ONGOING', courseName: 'Java Full Stack', trainerName: 'Rahul Verma', ...extra,
+  batchName: 'Batch 14', batchStatus: 'ONGOING', batchStartDate: '2026-01-01', batchEndDate: '2027-12-31', courseName: 'Java Full Stack', trainerName: 'Rahul Verma', ...extra,
 })
 
 function open(overrides: Record<string, Reply> = {}) {

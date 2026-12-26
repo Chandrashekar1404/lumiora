@@ -1,4 +1,4 @@
-import { useUpcomingExams } from '../../api/dashboard'
+import { useUpcomingExams } from '../../api/exams'
 import { countLabel, shortDate } from '../../lib/format'
 import { EmptyState } from '../ui'
 import { DashboardCard } from './DashboardCard'

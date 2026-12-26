@@ -1,4 +1,4 @@
-import type { Batch, Course, DashboardOverview, Enrollment, Lead, LeadStats, Organization, PageResponse, User } from '../api/types'
+import type { Assignment, AssignmentSubmission, AttendanceRecord, Batch, Certificate, Course, DashboardOverview, Enrollment, Exam, ExamResult, Lead, LeadStats, Material, Organization, PageResponse, TimetableEntry, User } from '../api/types'
 
 /** A complete admin overview, as GET /api/dashboard/me returns it. */
 export const overview: DashboardOverview = {
@@ -52,6 +52,46 @@ export const makeLead = (extra: Partial<Lead> = {}): Lead => ({
 export const makeEnrollment = (extra: Partial<Enrollment> = {}): Enrollment => ({
   id: 1, enrollmentDate: '2026-12-10', status: 'ENROLLED', notes: null, batchId: 1, batchName: 'Morning Batch', batchCode: 'JAVA-M1',
   courseId: 1, courseName: 'Full Stack Java', studentId: 30, studentName: 'Meena Rao', studentEmail: 'meena@demo.in', feeAccountId: 5, ...extra,
+})
+
+export const makeClass = (extra: Partial<TimetableEntry> = {}): TimetableEntry => ({
+  id: 1, dayOfWeek: 'MONDAY', startTime: '10:00:00', endTime: '12:00:00', room: 'Lab 2', topic: 'Streams', notes: null, active: true,
+  batchId: 1, batchName: 'Morning Batch', batchStatus: 'ONGOING', batchStartDate: '2026-12-01', batchEndDate: '2027-04-30',
+  courseName: 'Full Stack Java', trainerName: 'Asha Reddy', ...extra,
+})
+
+export const makeAttendance = (extra: Partial<AttendanceRecord> = {}): AttendanceRecord => ({
+  id: 1, attendanceDate: '2026-12-15', status: 'PRESENT', remarks: null, batchId: 1, batchName: 'Morning Batch', studentId: 30, ...extra,
+})
+
+export const makeExam = (extra: Partial<Exam> = {}): Exam => ({
+  id: 1, name: 'Midterm', description: null, examDate: '2026-12-20', maxMarks: 100, status: 'SCHEDULED', active: true,
+  batchId: 1, batchName: 'Morning Batch', courseName: 'Full Stack Java', ...extra,
+})
+
+export const makeResult = (extra: Partial<ExamResult> = {}): ExamResult => ({
+  id: 1, examId: 1, examName: 'Midterm', examDate: '2026-12-10', maxMarks: 100, studentId: 30, studentName: 'Anil Rao',
+  studentEmail: 's30@demo.in', marks: 72.5, percentage: 72.5, grade: 'B', remarks: null, active: true, batchName: 'Morning Batch', ...extra,
+})
+
+export const makeAssignment = (extra: Partial<Assignment> = {}): Assignment => ({
+  id: 1, title: 'Build a form', description: null, dueDate: '2026-12-20T18:00:00', maxMarks: 50, resourceUrl: null, status: 'OPEN',
+  batchId: 1, batchName: 'Morning Batch', ...extra,
+})
+
+export const makeSubmission = (extra: Partial<AssignmentSubmission> = {}): AssignmentSubmission => ({
+  id: 5, assignmentId: 1, assignmentTitle: 'Build a form', studentId: 30, studentName: 'Anil Rao', studentEmail: 's30@demo.in',
+  submissionText: 'My answer', fileUrl: null, submittedAt: '2026-12-15T10:00:00', status: 'SUBMITTED', marksAwarded: null, feedback: null, ...extra,
+})
+
+export const makeMaterial = (extra: Partial<Material> = {}): Material => ({
+  id: 1, title: 'React notes', description: null, type: 'PDF', resourceUrl: 'https://example.com/react', batchId: 1, batchName: 'Morning Batch',
+  courseName: 'Full Stack Java', ...extra,
+})
+
+export const makeCertificate = (extra: Partial<Certificate> = {}): Certificate => ({
+  id: 1, certificateNumber: 'LUM-2026-ABC123DEF456', issueDate: '2026-12-20', achievement: 'With distinction', enrollmentId: 1, studentId: 30,
+  studentName: 'Meena Rao', studentEmail: 'meena@demo.in', courseName: 'Full Stack Java', batchName: 'Morning Batch', ...extra,
 })
 
 /** `content` as one page of a longer list. */

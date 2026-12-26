@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import type { Schemas } from './contract'
-import { listQuery } from './query'
+import { listQuery, MAX_OPTIONS } from './query'
 import type { Enrollment, EnrollmentStatus, PageResponse } from './types'
 
 export const enrollmentStatusLabel: Record<EnrollmentStatus, string> = {
@@ -18,6 +18,15 @@ export function useEnrollments(filters: { batchId: string; status: string; page:
     queryKey: ['enrollments', query],
     queryFn: ({ signal }) => api<PageResponse<Enrollment>>(`/api/enrollments?${query}`, { signal }),
     placeholderData: keepPreviousData,
+  })
+}
+
+/** Who finished a batch, for a select: the first 100. */
+export function useCompletedEnrollments(batchId: string) {
+  return useQuery({
+    queryKey: ['enrollments', 'completed', batchId],
+    queryFn: ({ signal }) => api<PageResponse<Enrollment>>(`/api/enrollments?batchId=${batchId}&status=COMPLETED&size=${MAX_OPTIONS}`, { signal }),
+    enabled: batchId !== '',
   })
 }
 

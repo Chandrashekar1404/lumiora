@@ -12,15 +12,27 @@ import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { AccountantDashboardPage } from './pages/accountant/AccountantDashboardPage'
+import { AssignmentsPage } from './pages/assignments/AssignmentsPage'
+import { MyAssignmentsPage } from './pages/assignments/MyAssignmentsPage'
+import { SubmissionsPage } from './pages/assignments/SubmissionsPage'
+import { AttendancePage } from './pages/attendance/AttendancePage'
+import { MyAttendancePage } from './pages/attendance/MyAttendancePage'
 import { BatchesPage } from './pages/courses/BatchesPage'
+import { CertificatesPage } from './pages/certificates/CertificatesPage'
+import { VerifyPage } from './pages/certificates/VerifyPage'
 import { CoursesPage } from './pages/courses/CoursesPage'
 import { CounselorDashboardPage } from './pages/counselor/CounselorDashboardPage'
 import { StudentDashboardPage } from './pages/student/StudentDashboardPage'
 import { SuperAdminDashboardPage } from './pages/superAdmin/SuperAdminDashboardPage'
 import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
 import { OrganizationsPage } from './pages/organizations/OrganizationsPage'
+import { ExamsPage } from './pages/exams/ExamsPage'
+import { MyExamsPage } from './pages/exams/MyExamsPage'
+import { ResultsPage } from './pages/exams/ResultsPage'
 import { EnrollmentsPage } from './pages/enrollments/EnrollmentsPage'
+import { MaterialsPage } from './pages/materials/MaterialsPage'
 import { LeadsPage } from './pages/leads/LeadsPage'
+import { TimetablePage } from './pages/timetable/TimetablePage'
 import { UsersPage } from './pages/users/UsersPage'
 import { allPaths } from './shell/nav'
 import { AppShell } from './shell/AppShell'
@@ -36,9 +48,44 @@ const dashboards: Record<Role, ReactNode> = {
 
 /** Pages that are built, by path: menu entries from `nav.ts` and pages below them. Other menu entries show a placeholder. */
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
-  SUPER_ADMIN: { organizations: <OrganizationsPage />, users: <UsersPage /> },
-  ADMIN: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, enrollments: <EnrollmentsPage />, leads: <LeadsPage />, users: <UsersPage /> },
-  COUNSELOR: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, leads: <LeadsPage /> },
+  SUPER_ADMIN: {
+    organizations: <OrganizationsPage />,
+    users: <UsersPage />,
+  },
+  ADMIN: {
+    attendance: <AttendancePage />,
+    certificates: <CertificatesPage />,
+    courses: <CoursesPage />,
+    'courses/batches': <BatchesPage />,
+    enrollments: <EnrollmentsPage />,
+    exams: <ExamsPage />,
+    'exams/:examId/results': <ResultsPage />,
+    leads: <LeadsPage />,
+    timetable: <TimetablePage />,
+    users: <UsersPage />,
+  },
+  TRAINER: {
+    assignments: <AssignmentsPage />,
+    'assignments/:assignmentId': <SubmissionsPage />,
+    attendance: <AttendancePage />,
+    exams: <ExamsPage />,
+    'exams/:examId/results': <ResultsPage />,
+    materials: <MaterialsPage />,
+    timetable: <TimetablePage />,
+  },
+  STUDENT: {
+    assignments: <MyAssignmentsPage />,
+    attendance: <MyAttendancePage />,
+    certificates: <CertificatesPage />,
+    exams: <MyExamsPage />,
+    materials: <MaterialsPage />,
+    timetable: <TimetablePage />,
+  },
+  COUNSELOR: {
+    courses: <CoursesPage />,
+    'courses/batches': <BatchesPage />,
+    leads: <LeadsPage />,
+  },
 }
 
 function HomeRedirect() {
@@ -55,6 +102,8 @@ export function AppRoutes() {
       </Route>
       {/* Open even when signed in: the emailed link must always work. */}
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      {/* Printed on every certificate, for anyone who wants to check it. */}
+      <Route path="/verify/:number" element={<VerifyPage />} />
 
       <Route element={<RequireAuth />}>
         <Route path="/" element={<HomeRedirect />} />

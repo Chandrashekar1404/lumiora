@@ -15,11 +15,13 @@ export function listQuery({ page, ...filters }: { page: number } & Record<string
   return query.toString()
 }
 
+export const LIST_FAILED = "Couldn't load the list. Close this and try again."
+
 export type Options = { options: { value: string; label: string }[]; hint?: string }
 
 /** Choices for a select from the first page of a list, and a hint when something is missing from them. */
 export function toOptions<T>(page: PageResponse<T> | undefined, isError: boolean, option: (item: T) => Options['options'][number]): Options {
-  if (isError) return { options: [], hint: "Couldn't load the list. Close this and try again." }
+  if (isError) return { options: [], hint: LIST_FAILED }
   const missing = page && page.totalElements > MAX_OPTIONS
   return {
     options: (page?.content ?? []).map(option),

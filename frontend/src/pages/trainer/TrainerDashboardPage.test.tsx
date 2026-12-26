@@ -59,6 +59,7 @@ it("lists today's classes with topic, room and status", async () => {
 it('lists the batches whose attendance is missing', async () => {
   open()
   expect(await card('Attendance to mark').findByText('Batch 14')).toBeInTheDocument()
+  expect(card('Attendance to mark').getByRole('link', { name: 'Mark attendance of Batch 14' })).toHaveAttribute('href', '/trainer/attendance?batchId=1')
 })
 
 it('says attendance is up to date when nothing is missing', async () => {
@@ -112,6 +113,6 @@ it('a new trainer sees empty cards', async () => {
 it('links to the matching pages', async () => {
   open()
   expect(await card("Today's classes").findByRole('link')).toHaveAttribute('href', '/trainer/timetable')
-  expect(card('Attendance to mark').getByRole('link')).toHaveAttribute('href', '/trainer/attendance')
+  expect(card('Attendance to mark').getByRole('link', { name: 'Attendance' })).toHaveAttribute('href', '/trainer/attendance')
   expect(card('Upcoming exams').getByRole('link')).toHaveAttribute('href', '/trainer/exams')
 })

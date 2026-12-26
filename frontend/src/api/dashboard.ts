@@ -1,7 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import type {
-  DayOfWeek, EnrollmentReport, Exam, FinanceDashboard, PageResponse, Payment, Role, RoleDashboard, TimetableEntry,
-} from './types'
+import type { EnrollmentReport, FinanceDashboard, PageResponse, Payment, Role, RoleDashboard } from './types'
 import { api } from './client'
 import type { NavCountKey } from '../shell/nav'
 import { localIsoDate, monthRanges } from '../lib/format'
@@ -47,36 +45,6 @@ export function useEnrollmentTrend(today: Date) {
   })
 }
 
-// Date.getDay(): 0 is Sunday.
-const DAYS: DayOfWeek[] = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
-
-/** The active entries on today's weekday, earliest first. */
-export function entriesToday(entries: TimetableEntry[], now: Date): TimetableEntry[] {
-  const today = DAYS[now.getDay()]
-  return entries
-    .filter(e => e.active && e.dayOfWeek === today)
-    .sort((a, b) => a.startTime.localeCompare(b.startTime))
-}
-
-/** Today's active timetable entries, earliest first. The backend scopes the list to the admin's organization. */
-export function useTodaysClasses(now: Date) {
-  return useQuery({
-    queryKey: ['timetable', 'all'],
-    queryFn: () => api<TimetableEntry[]>('/api/timetable'),
-    select: entries => entriesToday(entries, now),
-  })
-}
-
-export type ClassStatus = 'upcoming' | 'inProgress' | 'finished'
-
-/** Compares 'HH:mm' of the entry's times with the local time of `now`. */
-export function classStatus(entry: Pick<TimetableEntry, 'startTime' | 'endTime'>, now: Date): ClassStatus {
-  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-  if (time < entry.startTime.slice(0, 5)) return 'upcoming'
-  if (time < entry.endTime.slice(0, 5)) return 'inProgress'
-  return 'finished'
-}
-
 /** The 5 latest payments (the backend sorts by payment date, newest first). */
 export function useRecentPayments() {
   return useQuery({
@@ -93,18 +61,5 @@ export function usePaymentsTodayCount(today: Date) {
     queryKey: ['payments', 'today', d],
     queryFn: () => api<PageResponse<Payment>>(`/api/payments?from=${d}&to=${d}&status=SUCCESS&size=1`),
     select: page => page.totalElements,
-  })
-}
-
-/** The signed-in trainer's or student's exams still to come, soonest first: the same rule as the backend's counter. */
-export function useUpcomingExams(today: Date) {
-  const from = localIsoDate(today)
-  return useQuery({
-    queryKey: ['exams', 'me'],
-    queryFn: () => api<Exam[]>('/api/exams/me'),
-    select: exams =>
-      exams
-        .filter(e => e.active && e.status === 'SCHEDULED' && e.examDate >= from)
-        .sort((a, b) => a.examDate.localeCompare(b.examDate)),
   })
 }

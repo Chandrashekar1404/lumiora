@@ -140,6 +140,26 @@ export type AttendanceSummary = {
   attendancePercentage: number
 }
 
+/** One student on GET /api/attendance/batch/{id}/sheet. `status` is null while nothing is recorded for the day. */
+export type SheetRow = {
+  studentId: number
+  studentName: string
+  studentEmail: string
+  attendanceId: number | null
+  status: AttendanceStatus | null
+  remarks: string | null
+}
+
+export type AttendanceRecord = {
+  id: number
+  attendanceDate: string
+  status: AttendanceStatus
+  remarks: string | null
+  batchId: number
+  batchName: string
+  studentId: number
+}
+
 export type StudentDashboard = {
   activeEnrollments: number
   attendance: AttendanceSummary
@@ -160,9 +180,13 @@ export type TimetableEntry = {
   endTime: string
   room: string | null
   topic: string | null
+  notes: string | null
   active: boolean
+  batchId: number
   batchName: string
   batchStatus: BatchStatus
+  batchStartDate: string
+  batchEndDate: string
   courseName: string | null
   trainerName: string | null
 }
@@ -193,27 +217,114 @@ export type PageResponse<T> = {
 
 export type EnrollmentReport = { totalEnrollments: number }
 
-/** GET /api/exams/me item (fields the frontend uses). `examDate` is 'YYYY-MM-DD'. */
+export type ExamStatus = 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED'
+
+/** GET /api/exams and /api/exams/me item (fields the frontend uses). `examDate` is 'YYYY-MM-DD'. */
 export type Exam = {
   id: number
   name: string
+  description: string | null
   examDate: string
-  status: 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED'
+  maxMarks: number
+  status: ExamStatus
   active: boolean
+  batchId: number
   batchName: string
+  courseName: string | null
 }
 
-/** GET /api/assignments/me item (fields the frontend uses). `dueDate` is a local date-time without a zone. */
+/** `percentage` and `grade` are worked out by the backend when marks are saved. */
+export type ExamResult = {
+  id: number
+  examId: number
+  examName: string
+  examDate: string
+  maxMarks: number
+  studentId: number
+  studentName: string
+  studentEmail: string
+  marks: number
+  percentage: number
+  grade: string
+  remarks: string | null
+  active: boolean
+  batchName: string | null
+}
+
+export type AssignmentStatus = 'OPEN' | 'CLOSED'
+
+/** `dueDate` is a local date-time without a zone. */
 export type Assignment = {
   id: number
   title: string
+  description: string | null
   dueDate: string
-  status: 'OPEN' | 'CLOSED'
+  maxMarks: number
+  resourceUrl: string | null
+  status: AssignmentStatus
+  batchId: number
   batchName: string
 }
 
-/** GET /api/assignment-submissions/me item; the reply holds only active submissions. */
-export type AssignmentSubmission = { id: number; assignmentId: number }
+export type SubmissionStatus = 'SUBMITTED' | 'LATE' | 'GRADED'
+
+/** The replies hold only active submissions. */
+export type AssignmentSubmission = {
+  id: number
+  assignmentId: number
+  assignmentTitle: string
+  studentId: number
+  studentName: string
+  studentEmail: string
+  submissionText: string | null
+  fileUrl: string | null
+  submittedAt: string
+  status: SubmissionStatus
+  marksAwarded: number | null
+  feedback: string | null
+}
+
+export type MaterialType = 'PDF' | 'VIDEO' | 'DOCUMENT' | 'PRESENTATION' | 'LINK' | 'OTHER'
+
+/** Without a batch it is for everyone in the course. */
+export type Material = {
+  id: number
+  title: string
+  description: string | null
+  type: MaterialType
+  resourceUrl: string
+  batchId: number | null
+  batchName: string | null
+  courseName: string | null
+}
+
+export type CertificateStatus = 'ISSUED' | 'REVOKED'
+
+/** The lists leave out revoked certificates. */
+export type Certificate = {
+  id: number
+  certificateNumber: string
+  issueDate: string
+  achievement: string | null
+  enrollmentId: number
+  studentId: number
+  studentName: string
+  studentEmail: string
+  courseName: string
+  batchName: string
+}
+
+/** What anyone with the number may see. */
+export type CertificateVerification = {
+  certificateNumber: string
+  valid: boolean
+  status: CertificateStatus
+  studentName: string
+  courseName: string | null
+  organizationName: string | null
+  issueDate: string
+  achievement: string | null
+}
 
 /** GET /api/leads item. */
 export type Lead = {

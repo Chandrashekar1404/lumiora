@@ -1180,6 +1180,14 @@ public class TimetableServiceImpl
                         ? batch.getStatus()
                         : null,
 
+                batch != null
+                        ? batch.getStartDate()
+                        : null,
+
+                batch != null
+                        ? batch.getEndDate()
+                        : null,
+
                 courseId,
 
                 courseName,

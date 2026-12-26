@@ -26,6 +26,7 @@ public interface StudentRepository extends Repository<User, Long> {
               AND (:search IS NULL
                    OR LOWER(u.firstName) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(u.lastName) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(CONCAT(u.firstName, ' ', COALESCE(u.lastName, ''))) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR u.phone LIKE CONCAT('%', :search, '%'))
             """)

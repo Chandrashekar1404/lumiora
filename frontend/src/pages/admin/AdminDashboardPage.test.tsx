@@ -161,7 +161,7 @@ describe('lead pipeline', () => {
 
 describe("today's classes", () => {
   const cls = (id: number, startTime: string, endTime: string, extra: object = {}) => ({
-    id, dayOfWeek: 'WEDNESDAY', startTime, endTime, room: 'Lab 2', topic: null, active: true,
+    id, dayOfWeek: 'WEDNESDAY', startTime, endTime, room: 'Lab 2', topic: null, active: true, batchStartDate: '2026-01-01', batchEndDate: '2027-12-31',
     batchName: 'Batch 14', courseName: 'Java Full Stack', trainerName: 'Rahul Verma', ...extra,
   })
   const card = () => within(screen.getByRole('region', { name: "Today's classes" }))
