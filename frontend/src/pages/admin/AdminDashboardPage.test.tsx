@@ -61,7 +61,7 @@ describe('KPI row', () => {
   })
 
   it('shows a dash when no attendance has been recorded', async () => {
-    stubDashboard({ '/api/dashboard/me': withAdmin({ attendancePercentageLast30Days: null, batchesByStatus: {} }) })
+    stubDashboard({ '/api/dashboard/me': withAdmin({ attendancePercentageLast30Days: null, activeBatches: 0 }) })
     renderAt('/admin', signedIn('ADMIN'))
     expect(await tile('Students').findByText('412')).toBeInTheDocument()
     expect(tile('Attendance, last 30 days').getByText('—')).toBeInTheDocument()

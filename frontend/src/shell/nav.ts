@@ -44,6 +44,8 @@ const menus: Record<Role, NavGroup[]> = {
     { label: 'Platform', items: [item.organizations, item.users, item.auditLog] },
     { label: 'Insights', items: [item.reports] },
   ],
+  TEAM_LEADER: [{ label: 'Admissions', items: [item.leads, item.courses] }],
+  TRAINER_QUALITY_MANAGER: [{ label: 'Academics', items: [item.courses, item.timetable] }],
   TRAINER: [
     { label: 'Teaching', items: [item.timetable, item.attendance, item.assignments, item.exams, item.materials] },
   ],

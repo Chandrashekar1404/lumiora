@@ -4,6 +4,7 @@ import { dayLabel, isBatchOver, removeClass, updateClass, useTimetable, weekdayO
 import type { DayOfWeek, TimetableEntry } from '../../api/types'
 import { useInvalidateAll } from '../../api/useInvalidateAll'
 import { useAuth } from '../../auth/authContext'
+import { leadsTrainers } from '../../auth/roles'
 import { IconButton } from '../../components/IconButton'
 import { LoadedList } from '../../components/LoadedList'
 import { PageHeader } from '../../components/PageHeader'
@@ -23,10 +24,11 @@ const nameOf = (c: TimetableEntry) => `${c.batchName}, ${dayLabel[c.dayOfWeek]} 
 
 type Open = { dialog: 'add' } | { dialog: 'edit' | 'remove' | 'restore'; entry: TimetableEntry }
 
-/** The weekly timetable: all classes for an admin, their own for a trainer or student. */
+/** The weekly timetable: all classes for an admin or trainer quality manager, their own for a trainer or student. */
 export function TimetablePage() {
   const role = useAuth().user!.role
   const canManage = role === 'ADMIN'
+  const seesAll = leadsTrainers(role)
   const [now] = useState(() => new Date())
   const today = localIsoDate(now)
   const { values, set, clear } = useListParams(FILTERS)
@@ -38,7 +40,7 @@ export function TimetablePage() {
   const query = useTimetable()
   const all = (query.data ?? []).filter(c => !isBatchOver(c))
   const batchOptions = batchesIn(all)
-  const batchId = canManage ? knownValue(values.batchId, batchOptions) : ''
+  const batchId = seesAll ? knownValue(values.batchId, batchOptions) : ''
   const removed = canManage && values.show === 'REMOVED'
   const classes = all
     .filter(c => c.active !== removed && (!batchId || String(c.batchId) === batchId))
@@ -85,7 +87,7 @@ export function TimetablePage() {
         ),
     })
   }
-  const minWidth = canManage ? 880 : role === 'STUDENT' ? 800 : 660
+  const minWidth = canManage ? 880 : role === 'TRAINER' ? 660 : 800
 
   function restore({ id, batchId, dayOfWeek, startTime, endTime, room, topic, notes }: TimetableEntry) {
     return updateClass(id, {
@@ -101,10 +103,12 @@ export function TimetablePage() {
         subtitle={removed ? 'Removed classes' : 'Classes repeat every week while their batch is running'}
         actions={canManage && <Button leftIcon={<Plus aria-hidden className="size-4" />} onClick={() => setOpen({ dialog: 'add' })}>Add class</Button>}
       />
-      {canManage && (
+      {seesAll && (
         <div className="grid gap-3 sm:grid-cols-[240px_200px]">
           <Select label="Batch" hideLabel placeholder="All batches" options={batchOptions} value={batchId} onChange={e => set('batchId', e.target.value)} />
-          <Select label="Show" hideLabel placeholder="Current classes" options={showOptions} value={removed ? 'REMOVED' : ''} onChange={e => set('show', e.target.value)} />
+          {canManage && (
+            <Select label="Show" hideLabel placeholder="Current classes" options={showOptions} value={removed ? 'REMOVED' : ''} onChange={e => set('show', e.target.value)} />
+          )}
         </div>
       )}
       {classes.length === 0 ? (

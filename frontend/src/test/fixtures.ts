@@ -4,7 +4,7 @@ import type { Assignment, AssignmentSubmission, AttendanceRecord, Batch, Certifi
 export const overview: DashboardOverview = {
   scopeType: 'ORGANIZATION', organizationId: 1, totalOrganizations: 1,
   totalStudents: 412, totalTrainers: 12, totalCounselors: 3, totalAccountants: 2, totalCourses: 8, activeCourses: 6,
-  batchesByStatus: { ONGOING: 9, UPCOMING: 3 },
+  activeBatches: 9, batchesByStatus: { ONGOING: 7, UPCOMING: 3 },
   enrollmentsByStatus: { ENROLLED: 380 },
   attendanceLast30Days: { PRESENT: 900 },
   attendancePercentageLast30Days: 86.43,

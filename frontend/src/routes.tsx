@@ -24,6 +24,8 @@ import { CoursesPage } from './pages/courses/CoursesPage'
 import { CounselorDashboardPage } from './pages/counselor/CounselorDashboardPage'
 import { StudentDashboardPage } from './pages/student/StudentDashboardPage'
 import { SuperAdminDashboardPage } from './pages/superAdmin/SuperAdminDashboardPage'
+import { TeamLeaderDashboardPage } from './pages/teamLeader/TeamLeaderDashboardPage'
+import { TqmDashboardPage } from './pages/tqm/TqmDashboardPage'
 import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
 import { OrganizationsPage } from './pages/organizations/OrganizationsPage'
 import { ExamsPage } from './pages/exams/ExamsPage'
@@ -46,6 +48,8 @@ import { AppShell } from './shell/AppShell'
 const dashboards: Record<Role, ReactNode> = {
   SUPER_ADMIN: <SuperAdminDashboardPage />,
   ADMIN: <AdminDashboardPage />,
+  TEAM_LEADER: <TeamLeaderDashboardPage />,
+  TRAINER_QUALITY_MANAGER: <TqmDashboardPage />,
   TRAINER: <TrainerDashboardPage />,
   STUDENT: <StudentDashboardPage />,
   COUNSELOR: <CounselorDashboardPage />,
@@ -76,6 +80,16 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     leads: <LeadsPage />,
     timetable: <TimetablePage />,
     users: <UsersPage />,
+  },
+  TEAM_LEADER: {
+    courses: <CoursesPage />,
+    'courses/batches': <BatchesPage />,
+    leads: <LeadsPage />,
+  },
+  TRAINER_QUALITY_MANAGER: {
+    courses: <CoursesPage />,
+    'courses/batches': <BatchesPage />,
+    timetable: <TimetablePage />,
   },
   TRAINER: {
     assignments: <AssignmentsPage />,

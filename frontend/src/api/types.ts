@@ -2,7 +2,9 @@
 // optional and drops null. contract.ts checks them against it at compile time.
 // Request bodies use the generated types (`Schemas` in contract.ts).
 
-export type Role = 'SUPER_ADMIN' | 'ADMIN' | 'TRAINER' | 'STUDENT' | 'COUNSELOR' | 'ACCOUNTANT'
+export type Role =
+  | 'SUPER_ADMIN' | 'ADMIN' | 'TEAM_LEADER' | 'TRAINER_QUALITY_MANAGER'
+  | 'TRAINER' | 'STUDENT' | 'COUNSELOR' | 'ACCOUNTANT'
 
 export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'LOCKED'
 
@@ -57,6 +59,8 @@ export type DashboardOverview = {
   totalAccountants: number
   totalCourses: number
   activeCourses: number
+  /** Running today, by their dates. */
+  activeBatches: number
   batchesByStatus: Partial<Record<BatchStatus, number>>
   enrollmentsByStatus: Partial<Record<EnrollmentStatus, number>>
   attendanceLast30Days: Partial<Record<AttendanceStatus, number>>

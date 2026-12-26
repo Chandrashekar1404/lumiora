@@ -169,3 +169,14 @@ it('offers another try when loading fails, and says when there is nothing', asyn
   await click('Try again')
   expect(await screen.findByText('No classes yet')).toBeInTheDocument()
 })
+
+it('a trainer quality manager sees every class and can pick a batch, but changes nothing', async () => {
+  stubApi({ '/api/timetable': ok([makeClass(), makeClass({ id: 2, batchId: 2, batchName: 'Evening Batch' })]) })
+  renderAt('/tqm/timetable', signedIn('TRAINER_QUALITY_MANAGER'))
+  await screen.findByText('Evening Batch', { selector: 'td *' })
+  for (const name of [/add class/i, /^edit/i, /^remove/i]) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  expect(screen.queryByLabelText('Show')).not.toBeInTheDocument()
+  fireEvent.change(screen.getByLabelText('Batch'), { target: { value: '2' } })
+  await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(2)) // its header and one class
+  expect(screen.getByText('Evening Batch', { selector: 'td *' })).toBeInTheDocument()
+})

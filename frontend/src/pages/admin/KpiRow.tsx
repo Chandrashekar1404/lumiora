@@ -15,7 +15,7 @@ export function KpiRow() {
     <KpiGrid
       tiles={[
         { label: 'Students', pending: me.isPending, value: admin?.totalStudents },
-        { label: 'Active batches', pending: me.isPending, value: admin && (admin.batchesByStatus.ONGOING ?? 0) },
+        { label: 'Active batches', pending: me.isPending, value: admin?.activeBatches },
         {
           label: 'Attendance, last 30 days',
           pending: me.isPending,

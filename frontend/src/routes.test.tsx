@@ -13,3 +13,15 @@ it.each(entries)('%s: the menu entry %s has a page', (role, path) => {
   renderAt(path ? `${roleHome(role)}/${path}` : roleHome(role), signedIn(role))
   expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent('Page not found')
 })
+
+it.each([
+  ['TEAM_LEADER', '/team-leader'],
+  ['TRAINER_QUALITY_MANAGER', '/tqm'],
+] as const)('%s lands on %s and may not open the pages of another role', (role, home) => {
+  stubApi({})
+  const { unmount } = renderAt('/', signedIn(role))
+  expect(screen.getByTestId('where')).toHaveTextContent(home)
+  unmount()
+  renderAt('/admin/users', signedIn(role))
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("You don't have access to this page")
+})

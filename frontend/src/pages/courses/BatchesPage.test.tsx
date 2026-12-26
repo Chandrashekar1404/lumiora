@@ -13,7 +13,7 @@ const start = async (routes: Record<string, Route> = {}, path = '/admin/courses/
   const calls = stubApi({
     '/api/batches': ok(pageOf([morning])),
     '/api/courses': ok(pageOf([makeCourse(), makeCourse({ id: 2, name: 'Data Analytics' })])),
-    '/api/users': ok(pageOf([makeUser()])),
+    '/api/trainers': ok(pageOf([makeUser()])),
     ...routes,
   })
   renderAt(path, signedIn(role))
@@ -104,7 +104,7 @@ it('edit sends only what changed, and choosing Not assigned clears the trainer',
 })
 
 it('keeps a trainer who is no longer active as the current choice', async () => {
-  await start({ '/api/users': ok(pageOf([makeUser({ id: 99, fullName: 'Someone Else' })])) })
+  await start({ '/api/trainers': ok(pageOf([makeUser({ id: 99, fullName: 'Someone Else' })])) })
   await click('Edit Morning Batch')
   await dialog().findByRole('option', { name: 'Someone Else' })
   expect(field('Trainer')).toHaveDisplayValue('Asha Reddy')

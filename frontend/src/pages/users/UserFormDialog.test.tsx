@@ -44,6 +44,7 @@ it('an admin creates a trainer in their own organization', async () => {
   await openAdd()
   expect(dialog().queryByLabelText('Organization')).not.toBeInTheDocument()
   expect(options('Role')).not.toContain('Super admin')
+  expect(options('Role')).toEqual(expect.arrayContaining(['Team leader', 'Trainer quality manager']))
   await fillPerson()
   await choose('Role', 'Trainer')
   await press('Add user')

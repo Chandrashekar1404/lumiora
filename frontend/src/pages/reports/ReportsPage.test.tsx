@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { Role } from '../../api/types'
+import { roleHome } from '../../auth/roles'
 import { saveBlob } from '../../lib/saveBlob'
 import { fail, ok, refuse, stubApi, type Route } from '../../test/api'
 import { makeOrganization } from '../../test/fixtures'
@@ -21,7 +22,6 @@ const finance = {
   summary: { totalPayable: 90000, totalPaid: 43000, totalBalance: 47000, overdueAmount: 35000, overdueFeeAccounts: 2, successfulPayments: 3, successfulPaymentAmount: 12000.5, cancelledPayments: 1, cancelledPaymentAmount: 500 },
   collectionsByMethod: [{ method: 'UPI', count: 2, amount: 7000.5 }, { method: 'CASH', count: 1, amount: 5000 }],
 }
-const paths: Record<Role, string> = { SUPER_ADMIN: '/super-admin', ADMIN: '/admin', TRAINER: '/trainer', STUDENT: '/student', COUNSELOR: '/counselor', ACCOUNTANT: '/accountant' }
 
 const start = (role: Role = 'ADMIN', query = '', routes: Record<string, Route> = {}) => {
   const calls = stubApi({
@@ -33,7 +33,7 @@ const start = (role: Role = 'ADMIN', query = '', routes: Record<string, Route> =
     '/api/organizations': ok([makeOrganization({ id: 3, name: 'North Campus' })]),
     ...routes,
   })
-  renderAt(`${paths[role]}/reports${query}`, signedIn(role))
+  renderAt(`${roleHome(role)}/reports${query}`, signedIn(role))
   return calls
 }
 const card = (name: string) => within(screen.getByRole('region', { name }))

@@ -14,6 +14,8 @@ const audiences = [
   { value: 'TRAINER', label: 'Trainers' },
   { value: 'COUNSELOR', label: 'Counselors' },
   { value: 'ACCOUNTANT', label: 'Accountants' },
+  { value: 'TEAM_LEADER', label: 'Team leaders' },
+  { value: 'TRAINER_QUALITY_MANAGER', label: 'Trainer quality managers' },
   { value: 'ADMIN', label: 'Admins' },
 ]
 

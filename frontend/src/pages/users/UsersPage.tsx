@@ -44,7 +44,7 @@ export function UsersPage() {
           width: 190,
           render: u => <StackedCell main={roleLabel(u.role)} sub={u.organizationName ?? '—'} />,
         }
-      : { key: 'role', header: 'Role', width: 112, render: u => roleLabel(u.role) },
+      : { key: 'role', header: 'Role', width: 180, render: u => roleLabel(u.role) },
     { key: 'phone', header: 'Phone', width: 132, render: u => u.phone ?? '—' },
     { key: 'status', header: 'Status', width: 104, render: u => <UserStatusBadge user={u} /> },
     { key: 'lastLogin', header: 'Last sign-in', width: 118, render: u => (u.lastLoginAt ? shortDate(u.lastLoginAt) : 'Never') },
@@ -79,7 +79,7 @@ export function UsersPage() {
           query={users}
           columns={columns}
           getRowKey={u => u.id}
-          minWidth={isSuperAdmin ? 880 : 800}
+          minWidth={880}
           page={page}
           setPage={setPage}
           plural="users"

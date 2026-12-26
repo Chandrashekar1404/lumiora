@@ -2,20 +2,20 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import type { LookupOption, LookupResult } from '../components/Lookup'
 import { MAX_OPTIONS, PAGE_SIZE, toOptions, type Options } from './query'
-import type { PageResponse, Role, Student, User } from './types'
+import type { PageResponse, Student, User } from './types'
 
-/** Active users of one role for a select. Admins only: the backend refuses everyone else. */
-function useUserOptions(role: Role, enabled: boolean): Options {
+/** Active trainers or counselors for a select. Admins and whoever leads them may read these lists. */
+function useStaffOptions(staff: 'trainers' | 'counselors', enabled: boolean): Options {
   const { data, isError } = useQuery({
-    queryKey: ['users', 'options', role],
-    queryFn: () => api<PageResponse<User>>(`/api/users?role=${role}&status=ACTIVE&size=${MAX_OPTIONS}`),
+    queryKey: [staff, 'options'],
+    queryFn: () => api<PageResponse<Pick<User, 'id' | 'fullName'>>>(`/api/${staff}?status=ACTIVE&size=${MAX_OPTIONS}`),
     enabled,
   })
   return toOptions(data, isError, u => ({ value: String(u.id), label: u.fullName }))
 }
 
-export const useTrainerOptions = (enabled = true) => useUserOptions('TRAINER', enabled)
-export const useCounselorOptions = (enabled = true) => useUserOptions('COUNSELOR', enabled)
+export const useTrainerOptions = (enabled = true) => useStaffOptions('trainers', enabled)
+export const useCounselorOptions = (enabled = true) => useStaffOptions('counselors', enabled)
 
 /** Active students by name, email or phone. Admins only. */
 export async function findStudents(search: string, signal: AbortSignal): Promise<LookupResult<LookupOption>> {

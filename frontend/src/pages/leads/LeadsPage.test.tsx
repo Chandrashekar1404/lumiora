@@ -18,7 +18,7 @@ const start = async (leads: Lead[], routes: Record<string, Route> = {}, path = '
   const calls = stubApi({
     '/api/leads': ok(pageOf(leads)),
     '/api/courses': ok(pageOf([makeCourse(), makeCourse({ id: 2, name: 'Data Analytics' })])),
-    '/api/users': ok(pageOf([makeUser({ id: 21, fullName: 'Anita Counselor', role: 'COUNSELOR' })])),
+    '/api/counselors': ok(pageOf([makeUser({ id: 21, fullName: 'Anita Counselor', role: 'COUNSELOR' })])),
     ...routes,
   })
   renderAt(path, signedIn(role))
@@ -44,7 +44,7 @@ it('lists leads and sends every filter', async () => {
 it('a counselor sees no counselor column, filter or field, and only leads they own', async () => {
   const calls = await start([makeLead()], { 'POST /api/leads': ok(makeLead()) }, '/counselor/leads?counselorId=99', 'COUNSELOR')
   expect(calls).toContain('/api/leads?page=0&size=20')
-  expect(calls.some(c => c.startsWith('/api/users'))).toBe(false)
+  expect(calls.some(c => c.startsWith('/api/counselors'))).toBe(false)
   expect(screen.queryByRole('columnheader', { name: 'Counselor' })).not.toBeInTheDocument()
   expect(screen.queryByRole('combobox', { name: 'Counselor' })).not.toBeInTheDocument()
   await click('Add lead')

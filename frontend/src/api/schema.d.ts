@@ -234,6 +234,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/leads/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign leads to a counselor, or to nobody; all of them or none */
+        put: operations["assign"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/fees/{id}": {
         parameters: {
             query?: never;
@@ -376,6 +393,23 @@ export interface paths {
         put: operations["update_12"];
         post?: never;
         delete: operations["deactivate_7"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/batches/{id}/trainer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign a trainer, or nobody */
+        put: operations["assignTrainer"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1024,6 +1058,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/activity/ping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reports that the counselor used the app within the last minute */
+        post: operations["ping"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trainers": {
         parameters: {
             query?: never;
@@ -1369,6 +1420,57 @@ export interface paths {
             cookie?: never;
         };
         get: operations["attendance_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/performance/trainers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Batches, classes, attendance and results per trainer */
+        get: operations["trainers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/performance/counselors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Leads and active time per counselor */
+        get: operations["counselors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/performance/counselors/{id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active minutes per day; counselors may only ask for their own */
+        get: operations["activity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2429,6 +2531,20 @@ export interface components {
             /** Format: date-time */
             createdAt?: string;
         };
+        LeadAssignRequest: {
+            leadIds: number[];
+            /** Format: int64 */
+            counselorId?: number;
+        };
+        ApiResponseInteger: {
+            success?: boolean;
+            message?: string;
+            /** Format: int32 */
+            data?: number;
+            errors?: unknown;
+            /** Format: date-time */
+            timestamp?: string;
+        };
         FeeUpdateRequest: {
             totalAmount?: number;
             discountAmount?: number;
@@ -2722,6 +2838,10 @@ export interface components {
             /** Format: int64 */
             trainerId?: number;
             trainerName?: string;
+        };
+        BatchTrainerRequest: {
+            /** Format: int64 */
+            trainerId?: number;
         };
         ApiResponseCurrentUserResponse: {
             success?: boolean;
@@ -3496,6 +3616,75 @@ export interface components {
             period?: components["schemas"]["ReportPeriod"];
             summary?: components["schemas"]["AttendanceSummaryResponse"];
         };
+        ApiResponseListTrainerPerformance: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["TrainerPerformance"][];
+            errors?: unknown;
+            /** Format: date-time */
+            timestamp?: string;
+        };
+        TrainerPerformance: {
+            /** Format: int64 */
+            trainerId?: number;
+            name?: string;
+            active?: boolean;
+            /** Format: int64 */
+            activeBatches?: number;
+            /** Format: int64 */
+            students?: number;
+            /** Format: int64 */
+            submissionsToGrade?: number;
+            /** Format: int64 */
+            classesRecorded?: number;
+            attendancePercentage?: number;
+            averageResult?: number;
+        };
+        ApiResponseListCounselorPerformance: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["CounselorPerformance"][];
+            errors?: unknown;
+            /** Format: date-time */
+            timestamp?: string;
+        };
+        CounselorPerformance: {
+            /** Format: int64 */
+            counselorId?: number;
+            name?: string;
+            active?: boolean;
+            /** Format: int64 */
+            openLeads?: number;
+            /** Format: int64 */
+            overdueFollowUps?: number;
+            /** Format: int64 */
+            received?: number;
+            /** Format: int64 */
+            converted?: number;
+            /** Format: int64 */
+            lost?: number;
+            conversionRate?: number;
+            /** Format: int64 */
+            activeMinutes?: number;
+        };
+        ActiveDay: {
+            /** Format: date */
+            date?: string;
+            /** Format: int32 */
+            minutes?: number;
+            /** Format: date-time */
+            firstAt?: string;
+            /** Format: date-time */
+            lastAt?: string;
+        };
+        ApiResponseListActiveDay: {
+            success?: boolean;
+            message?: string;
+            data?: components["schemas"]["ActiveDay"][];
+            errors?: unknown;
+            /** Format: date-time */
+            timestamp?: string;
+        };
         ApiResponsePageResponsePaymentResponse: {
             success?: boolean;
             message?: string;
@@ -3676,6 +3865,8 @@ export interface components {
             totalCourses?: number;
             /** Format: int64 */
             activeCourses?: number;
+            /** Format: int64 */
+            activeBatches?: number;
             batchesByStatus?: {
                 [key: string]: number;
             };
@@ -4593,6 +4784,30 @@ export interface operations {
             };
         };
     };
+    assign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadAssignRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseInteger"];
+                };
+            };
+        };
+    };
     get_6: {
         parameters: {
             query?: never;
@@ -5149,6 +5364,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+        };
+    };
+    assignTrainer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchTrainerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseBatchResponse"];
                 };
             };
         };
@@ -5886,6 +6127,7 @@ export interface operations {
                 source?: "WEBSITE" | "WALK_IN" | "REFERRAL" | "SOCIAL_MEDIA" | "PHONE" | "ADVERTISEMENT" | "OTHER";
                 courseId?: number;
                 counselorId?: number;
+                unassigned?: boolean;
                 search?: string;
                 organizationId?: number;
                 page?: number;
@@ -6310,6 +6552,7 @@ export interface operations {
             query?: {
                 courseId?: number;
                 trainerId?: number;
+                unassigned?: boolean;
                 status?: "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
                 active?: boolean;
                 search?: string;
@@ -6676,6 +6919,24 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["ApiResponseAssignmentSubmissionResponse"];
                 };
+            };
+        };
+    };
+    ping: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7190,6 +7451,79 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ApiResponseAttendanceReportResponse"];
+                };
+            };
+        };
+    };
+    trainers: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                organizationId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListTrainerPerformance"];
+                };
+            };
+        };
+    };
+    counselors: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                organizationId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListCounselorPerformance"];
+                };
+            };
+        };
+    };
+    activity: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiResponseListActiveDay"];
                 };
             };
         };

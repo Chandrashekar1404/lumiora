@@ -22,6 +22,13 @@ it('the admin menu counts new leads and overdue fees', () => {
   expect(items.find(i => i.label === 'Fees & payments')?.count).toBe('overdueFees')
 })
 
+it.each([
+  ['TEAM_LEADER', ['Dashboard', 'Leads', 'Courses & batches']],
+  ['TRAINER_QUALITY_MANAGER', ['Dashboard', 'Courses & batches', 'Timetable']],
+] as const)('the %s menu has only their work', (role, labels) => {
+  expect(navFor(role).flatMap(g => g.items.map(i => i.label))).toEqual(labels)
+})
+
 it.each(ROLES)('%s menu starts with the dashboard and has no duplicate paths', role => {
   const items = navFor(role).flatMap(g => g.items)
   expect(items[0]).toMatchObject({ label: 'Dashboard', path: '' })

@@ -1,10 +1,14 @@
 import type { Role } from '../api/types'
 
-export const ROLES: Role[] = ['SUPER_ADMIN', 'ADMIN', 'TRAINER', 'STUDENT', 'COUNSELOR', 'ACCOUNTANT']
+export const ROLES: Role[] = [
+  'SUPER_ADMIN', 'ADMIN', 'TEAM_LEADER', 'TRAINER_QUALITY_MANAGER', 'TRAINER', 'STUDENT', 'COUNSELOR', 'ACCOUNTANT',
+]
 
 const homes: Record<Role, string> = {
   SUPER_ADMIN: '/super-admin',
   ADMIN: '/admin',
+  TEAM_LEADER: '/team-leader',
+  TRAINER_QUALITY_MANAGER: '/tqm',
   TRAINER: '/trainer',
   STUDENT: '/student',
   COUNSELOR: '/counselor',
@@ -14,6 +18,8 @@ const homes: Record<Role, string> = {
 const labels: Record<Role, string> = {
   SUPER_ADMIN: 'Super admin',
   ADMIN: 'Admin',
+  TEAM_LEADER: 'Team leader',
+  TRAINER_QUALITY_MANAGER: 'Trainer quality manager',
   TRAINER: 'Trainer',
   STUDENT: 'Student',
   COUNSELOR: 'Counselor',
@@ -35,6 +41,12 @@ export function landingPath(role: Role, from?: ReturnTo): string {
   if (owner && owner !== role) return homes[role]
   return `${from.pathname}${from.search ?? ''}`
 }
+
+/** Assigns leads and follows the counselors' work. */
+export const leadsCounselors = (role: Role) => role === 'ADMIN' || role === 'TEAM_LEADER'
+
+/** Assigns batches and follows the trainers' work. */
+export const leadsTrainers = (role: Role) => role === 'ADMIN' || role === 'TRAINER_QUALITY_MANAGER'
 
 export function roleLabel(role: Role): string {
   return labels[role]
