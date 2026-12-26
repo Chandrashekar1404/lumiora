@@ -28,7 +28,7 @@ public interface PaymentService {
 
     PageResponse<PaymentResponse> search(
             Long organizationId, Long feeAccountId, Long studentId, PaymentMethod method,
-            PaymentStatus status, LocalDate from, LocalDate to, Pageable pageable);
+            PaymentStatus status, LocalDate from, LocalDate to, String search, Pageable pageable);
 
     List<PaymentResponse> listForFee(Long feeAccountId);
 

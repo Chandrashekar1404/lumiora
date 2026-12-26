@@ -143,11 +143,12 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional(readOnly = true)
     public PageResponse<PaymentResponse> search(
             Long organizationId, Long feeAccountId, Long studentId, PaymentMethod method,
-            PaymentStatus status, LocalDate from, LocalDate to, Pageable pageable) {
+            PaymentStatus status, LocalDate from, LocalDate to, String search, Pageable pageable) {
 
         Long scope = currentUserService.readScope(organizationId);
         return PageResponse.of(
-                paymentRepository.search(scope, feeAccountId, studentId, method, status, from, to, pageable),
+                paymentRepository.search(scope, feeAccountId, studentId, method, status, from, to,
+                        FeeServiceImpl.searchText(search), pageable),
                 PaymentResponse::from);
     }
 

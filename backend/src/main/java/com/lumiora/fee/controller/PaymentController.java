@@ -67,13 +67,14 @@ public class PaymentController {
             @RequestParam(required = false) PaymentStatus status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(required = false) String search,
             @RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
             @RequestParam(required = false) String sort) {
 
         return ApiResponse.success("Payments fetched successfully", paymentService.search(
-                organizationId, feeAccountId, studentId, method, status, from, to,
+                organizationId, feeAccountId, studentId, method, status, from, to, search,
                 PageRequests.of(page, size, sort, SORTABLE, Sort.by(Sort.Direction.DESC, "paymentDate"))));
     }
 

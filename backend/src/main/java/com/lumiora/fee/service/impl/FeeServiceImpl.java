@@ -117,12 +117,13 @@ public class FeeServiceImpl implements FeeService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<FeeResponse> search(
-            Long organizationId, FeeStatus status, Long studentId, Long batchId, boolean overdueOnly, Pageable pageable) {
+            Long organizationId, FeeStatus status, Long studentId, Long batchId, boolean overdueOnly,
+            String search, Pageable pageable) {
 
         Long scope = currentUserService.readScope(organizationId);
         LocalDate overdueBefore = overdueOnly ? LocalDate.now() : null;
         return PageResponse.of(
-                feeAccountRepository.search(scope, status, studentId, batchId, overdueBefore, pageable),
+                feeAccountRepository.search(scope, status, studentId, batchId, overdueBefore, searchText(search), pageable),
                 FeeResponse::from);
     }
 
@@ -246,6 +247,11 @@ public class FeeServiceImpl implements FeeService {
             throw new ResourceNotFoundException("Fee account not found with id: " + id);
         }
         return fee;
+    }
+
+    /** What to look for, or null when there is nothing to look for. */
+    static String searchText(String search) {
+        return search == null || search.isBlank() ? null : search.trim();
     }
 
     public static BigDecimal toDecimal(Object value) {
