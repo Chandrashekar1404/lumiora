@@ -21,8 +21,8 @@ export function ClassList({ items, now }: { items: ClassItem[]; now: Date }) {
           <li key={c.id} className="flex items-center gap-4 py-3">
             <span className="w-12 shrink-0 font-mono text-[13px] text-ink">{c.startTime.slice(0, 5)}</span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm text-ink">{c.title}</p>
-              <p className="truncate text-xs text-ink-muted">{c.detail}</p>
+              <p className="text-sm break-words text-ink">{c.title}</p>
+              <p className="text-xs break-words text-ink-muted">{c.detail}</p>
             </div>
             <Badge status={badge.status} className="shrink-0">{badge.label}</Badge>
           </li>

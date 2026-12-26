@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased] - web app
+
+### Added
+- Web app for all six roles: sign-in and password reset, a dashboard per role, and pages for every module in the roadmap's "Done" list except online payment.
+- Public page to check a certificate.
+- Search by full name for leads, users and students; search fees and payments by student name, and payments by receipt number.
+- Batch dates in timetable replies, so "Today's classes" lists only running batches.
+
+### Changed
+- Certificates and receipts use the web app's colours.
+
+### Fixed
+- Re-enrolling a student after a cancelled enrollment left their fee cancelled, so they were never charged.
+- A fee cancelled by mistake could not be charged again.
+
 ## [Unreleased] - backend hardening
 
 ### Added

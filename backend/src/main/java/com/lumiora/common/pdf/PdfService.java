@@ -37,8 +37,11 @@ import java.util.Locale;
 @Service
 public class PdfService {
 
-    private static final Color BRAND = new Color(0x3B, 0x2F, 0x8F);
-    private static final Color MUTED = new Color(0x6B, 0x72, 0x80);
+    // The web app's colours: accent, ink, ink-muted and line in frontend/src/styles/index.css.
+    private static final Color BRAND = new Color(0xC8, 0x43, 0x1F);
+    private static final Color INK = new Color(0x25, 0x25, 0x25);
+    private static final Color MUTED = new Color(0x66, 0x66, 0x66);
+    private static final Color LINE = new Color(0xD1, 0xD1, 0xD1);
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
 
     // ------------------------------------------------------------------
@@ -63,7 +66,7 @@ public class PdfService {
                 document.add(paragraph(contact, font(9, Font.NORMAL, MUTED), Element.ALIGN_LEFT, 16));
             }
 
-            document.add(paragraph("PAYMENT RECEIPT", font(14, Font.BOLD, Color.BLACK), Element.ALIGN_LEFT, 10));
+            document.add(paragraph("PAYMENT RECEIPT", font(14, Font.BOLD, INK), Element.ALIGN_LEFT, 10));
 
             PdfPTable details = table(new float[]{1.2f, 2f});
             row(details, "Receipt number", payment.getReceiptNumber());
@@ -83,7 +86,7 @@ public class PdfService {
             }
             document.add(details);
 
-            document.add(paragraph(" ", font(6, Font.NORMAL, Color.BLACK), Element.ALIGN_LEFT, 6));
+            document.add(paragraph(" ", font(6, Font.NORMAL, INK), Element.ALIGN_LEFT, 6));
 
             PdfPTable amounts = table(new float[]{2f, 1f});
             amountRow(amounts, "Amount received", payment.getAmount(), true);
@@ -131,34 +134,34 @@ public class PdfService {
 
             String organization = certificate.getOrganization() != null ? certificate.getOrganization().getName() : "";
             document.add(paragraph(organization, font(18, Font.BOLD, BRAND), Element.ALIGN_CENTER, 18));
-            document.add(paragraph("CERTIFICATE OF COMPLETION", font(30, Font.BOLD, Color.BLACK), Element.ALIGN_CENTER, 24));
+            document.add(paragraph("CERTIFICATE OF COMPLETION", font(30, Font.BOLD, INK), Element.ALIGN_CENTER, 24));
             document.add(paragraph("This is to certify that", font(14, Font.ITALIC, MUTED), Element.ALIGN_CENTER, 10));
             document.add(paragraph(certificate.getStudent().getFullName(), font(28, Font.BOLD, BRAND), Element.ALIGN_CENTER, 10));
 
             String course = certificate.getCourse() != null ? certificate.getCourse().getName() : "the course";
             Paragraph body = new Paragraph();
             body.setAlignment(Element.ALIGN_CENTER);
-            body.add(new Chunk("has successfully completed ", font(14, Font.NORMAL, Color.BLACK)));
-            body.add(new Chunk(course, font(14, Font.BOLD, Color.BLACK)));
+            body.add(new Chunk("has successfully completed ", font(14, Font.NORMAL, INK)));
+            body.add(new Chunk(course, font(14, Font.BOLD, INK)));
             if (certificate.getBatch() != null) {
-                body.add(new Chunk(" (batch " + certificate.getBatch().getName() + ")", font(14, Font.NORMAL, Color.BLACK)));
+                body.add(new Chunk(" (batch " + certificate.getBatch().getName() + ")", font(14, Font.NORMAL, INK)));
             }
             body.setSpacingAfter(10);
             document.add(body);
 
             if (certificate.getAchievement() != null && !certificate.getAchievement().isBlank()) {
-                document.add(paragraph(certificate.getAchievement(), font(13, Font.ITALIC, Color.BLACK), Element.ALIGN_CENTER, 10));
+                document.add(paragraph(certificate.getAchievement(), font(13, Font.ITALIC, INK), Element.ALIGN_CENTER, 10));
             }
 
             document.add(paragraph("Issued on " + certificate.getIssueDate().format(DATE),
-                    font(12, Font.NORMAL, Color.BLACK), Element.ALIGN_CENTER, 30));
+                    font(12, Font.NORMAL, INK), Element.ALIGN_CENTER, 30));
 
             PdfPTable footer = table(new float[]{1f, 1f});
             PdfPCell left = new PdfPCell(new Phrase("Certificate No: " + certificate.getCertificateNumber()
                     + "\nVerify at: " + verificationUrl, font(9, Font.NORMAL, MUTED)));
             left.setBorder(Rectangle.NO_BORDER);
             PdfPCell right = new PdfPCell(new Phrase("______________________\nAuthorised Signatory",
-                    font(10, Font.NORMAL, Color.BLACK)));
+                    font(10, Font.NORMAL, INK)));
             right.setBorder(Rectangle.NO_BORDER);
             right.setHorizontalAlignment(Element.ALIGN_RIGHT);
             footer.addCell(left);
@@ -196,23 +199,23 @@ public class PdfService {
 
     private static void row(PdfPTable table, String label, String value) {
         PdfPCell labelCell = new PdfPCell(new Phrase(label, font(10, Font.BOLD, MUTED)));
-        PdfPCell valueCell = new PdfPCell(new Phrase(value == null ? "-" : value, font(10, Font.NORMAL, Color.BLACK)));
+        PdfPCell valueCell = new PdfPCell(new Phrase(value == null ? "-" : value, font(10, Font.NORMAL, INK)));
         for (PdfPCell cell : new PdfPCell[]{labelCell, valueCell}) {
             cell.setBorder(Rectangle.BOTTOM);
-            cell.setBorderColor(new Color(0xE5, 0xE7, 0xEB));
+            cell.setBorderColor(LINE);
             cell.setPadding(6);
             table.addCell(cell);
         }
     }
 
     private static void amountRow(PdfPTable table, String label, BigDecimal amount, boolean highlight) {
-        Font font = highlight ? font(12, Font.BOLD, BRAND) : font(10, Font.NORMAL, Color.BLACK);
+        Font font = highlight ? font(12, Font.BOLD, BRAND) : font(10, Font.NORMAL, INK);
         PdfPCell labelCell = new PdfPCell(new Phrase(label, font));
         PdfPCell valueCell = new PdfPCell(new Phrase(money(amount), font));
         valueCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
         for (PdfPCell cell : new PdfPCell[]{labelCell, valueCell}) {
             cell.setBorder(Rectangle.BOTTOM);
-            cell.setBorderColor(new Color(0xE5, 0xE7, 0xEB));
+            cell.setBorderColor(LINE);
             cell.setPadding(6);
             table.addCell(cell);
         }

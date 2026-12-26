@@ -43,7 +43,7 @@ export function FeesPage() {
           <Link to={`${home}/${f.id}`} title={f.studentName} className="font-medium text-accent hover:underline focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none focus-visible:ring-inset">
             {f.studentName}
           </Link>
-          <div className="truncate text-xs text-ink-muted" title={f.studentEmail}>{f.studentEmail}</div>
+          <div className="text-xs break-words text-ink-muted">{f.studentEmail}</div>
         </>
       ),
     },

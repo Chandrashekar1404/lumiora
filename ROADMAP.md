@@ -12,13 +12,16 @@
 - [x] Dashboards, reports and exports
 - [x] Notifications, email and audit log
 - [x] Migrations, automated tests, Docker and CI
+- [x] Web app (React, Vite, Tailwind) for all six roles
 
 ## Next
 
-- [ ] Web frontend (React + Vite + Tailwind) for all six roles
-- [ ] AI intelligence layer: student risk, attendance prediction, fee collection forecast, summaries
-- [ ] Object storage (S3-compatible) for uploads and generated PDFs
 - [ ] Production deployment, monitoring and backups
+- [ ] Email sending switched on (SMTP account)
+- [ ] Web app tests in CI
+- [ ] Paying fees online in the web app (needs a Razorpay account)
+- [ ] Object storage (S3-compatible) and file uploads for assignments and materials
+- [ ] AI intelligence layer: student risk, attendance prediction, fee collection forecast, summaries
 
 ## Later
 
