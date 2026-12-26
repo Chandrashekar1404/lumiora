@@ -24,7 +24,8 @@ export const leadSourceLabel: Record<LeadSource, string> = {
   OTHER: 'Other',
 }
 
-export type LeadFilters = { search: string; status: string; source: string; courseId: string; counselorId: string; page: number }
+/** `unassigned: 'true'` keeps open leads nobody has. */
+export type LeadFilters = { search: string; status: string; source: string; courseId: string; counselorId: string; unassigned: string; page: number }
 
 /** One page of leads, newest first. Counselors only ever get their own. */
 export function useLeads(filters: LeadFilters, enabled = true) {
@@ -54,6 +55,11 @@ export function createLead(body: Schemas['LeadCreateRequest']): Promise<Lead> {
 /** Fields left out stay as they are. A converted lead accepts only `notes`. */
 export function updateLead(id: number, body: Schemas['LeadUpdateRequest']): Promise<Lead> {
   return api(`/api/leads/${id}`, { method: 'PUT', json: body })
+}
+
+/** All of them or, if one can't be assigned, none. `null` takes them back. Returns how many changed counselor. */
+export function assignLeads(leadIds: number[], counselorId: number | null): Promise<number> {
+  return api('/api/leads/assignment', { method: 'PUT', json: { leadIds, counselorId } })
 }
 
 /** For good: the backend has no way back, and keeps the phone number and email taken. */

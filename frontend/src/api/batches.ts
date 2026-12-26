@@ -13,8 +13,11 @@ export const batchStatusLabel: Record<BatchStatus, string> = {
   CANCELLED: 'Cancelled',
 }
 
+/** `unassigned: 'true'` keeps batches that still need a trainer. */
+type BatchFilters = { search: string; courseId: string; trainerId: string; unassigned: string; status: string; page: number }
+
 /** One page of batches, latest start first. */
-export function useBatches(filters: { search: string; courseId: string; status: string; page: number }) {
+export function useBatches(filters: BatchFilters) {
   const query = listQuery(filters)
   return useQuery({
     queryKey: ['batches', query],
@@ -30,6 +33,11 @@ export function createBatch(body: Schemas['BatchCreateRequest']): Promise<Batch>
 /** Fields left out stay as they are; `clearTrainer` removes the trainer. */
 export function updateBatch(id: number, body: Schemas['BatchUpdateRequest']): Promise<Batch> {
   return api(`/api/batches/${id}`, { method: 'PUT', json: body })
+}
+
+/** Refused with the clashing class when the trainer teaches at that time. `null` takes the batch from its trainer. */
+export function assignTrainer(id: number, trainerId: number | null): Promise<Batch> {
+  return api(`/api/batches/${id}/trainer`, { method: 'PUT', json: { trainerId } })
 }
 
 export function setBatchActive(id: number, active: boolean): Promise<void> {

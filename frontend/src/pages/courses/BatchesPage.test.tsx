@@ -1,7 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { Role } from '../../api/types'
 import { ok, refuse, sentBodies, stubApi, type Route } from '../../test/api'
-import { makeBatch, makeCourse, makeUser, pageOf } from '../../test/fixtures'
+import { makeBatch, makeCourse, makeTrainerPerformance, makeUser, pageOf } from '../../test/fixtures'
 import { renderAt, signedIn } from '../../test/renderApp'
 import { localIsoDate } from '../../lib/format'
 
@@ -9,7 +10,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 const morning = makeBatch()
 
-const start = async (routes: Record<string, Route> = {}, path = '/admin/courses/batches', role: 'ADMIN' | 'COUNSELOR' = 'ADMIN') => {
+const start = async (routes: Record<string, Route> = {}, path = '/admin/courses/batches', role: Role = 'ADMIN') => {
   const calls = stubApi({
     '/api/batches': ok(pageOf([morning])),
     '/api/courses': ok(pageOf([makeCourse(), makeCourse({ id: 2, name: 'Data Analytics' })])),
@@ -148,4 +149,62 @@ it('the tabs lead between both pages and keep the menu entry highlighted', async
   await userEvent.click(tabs.getByRole('link', { name: 'Courses' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Courses' })).toBeInTheDocument()
   expect(menuEntry()).toHaveAttribute('aria-current', 'page')
+})
+
+describe('assigning a trainer', () => {
+  const free = makeBatch({ trainerId: null, trainerName: null })
+  const routes = {
+    '/api/performance/trainers': ok([makeTrainerPerformance(), makeTrainerPerformance({ trainerId: 8, name: 'Dev Rao', activeBatches: 1 })]),
+    'PUT /api/batches/1/trainer': ok(morning),
+  }
+  const loaded = () => dialog().findByRole('option', { name: 'Dev Rao · 1 active batch' })
+  const choices = () => [...field('Trainer').querySelectorAll('option')].map(o => o.textContent)
+
+  it('a trainer quality manager gives a batch to a trainer, and can do nothing else to it', async () => {
+    await start({ '/api/batches': ok(pageOf([free, makeBatch({ id: 2, name: 'Done', status: 'COMPLETED' })])), ...routes }, '/tqm/courses/batches', 'TRAINER_QUALITY_MANAGER')
+    for (const name of [/^edit/i, /^deactivate/i, /^add/i]) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Assign trainer to Done' })).not.toBeInTheDocument()
+    await click('Assign trainer to Morning Batch')
+    await loaded()
+    expect(choices()).toEqual(['Choose a trainer', 'Asha Reddy · 2 active batches', 'Dev Rao · 1 active batch'])
+    put('Trainer', '8')
+    await press('Assign')
+    expect(await screen.findByText('Assigned Morning Batch to Dev Rao')).toBeInTheDocument()
+    expect(sentBodies('PUT', '/api/batches/1/trainer')).toEqual([{ trainerId: 8 }])
+  })
+
+  it('takes a batch from its trainer, who is not offered again', async () => {
+    await start(routes)
+    await click('Assign trainer to Morning Batch')
+    await loaded()
+    expect(choices()).toEqual(['Choose a trainer', 'Dev Rao · 1 active batch', 'Nobody'])
+    put('Trainer', 'none')
+    await press('Assign')
+    expect(await screen.findByText('Morning Batch has no trainer now')).toBeInTheDocument()
+    expect(sentBodies('PUT', '/api/batches/1/trainer')).toEqual([{ trainerId: null }])
+  })
+
+  it('shows which class clashes', async () => {
+    const clash = 'Dev Rao already teaches Evening Batch on Monday from 10:00 to 13:00'
+    await start({ ...routes, 'PUT /api/batches/1/trainer': refuse(409, clash) })
+    await click('Assign trainer to Morning Batch')
+    await loaded()
+    put('Trainer', '8')
+    await press('Assign')
+    expect(await dialog().findByText(clash)).toBeInTheDocument()
+  })
+
+  it('lists batches that still need a trainer, or those of one trainer', async () => {
+    const calls = await start({ ...routes, '/api/trainers': ok(pageOf([makeUser()])) }, '/tqm/courses/batches?trainerId=none', 'TRAINER_QUALITY_MANAGER')
+    expect(calls).toContain('/api/batches?unassigned=true&page=0&size=20')
+    await screen.findByRole('option', { name: 'Asha Reddy' })
+    fireEvent.change(screen.getByLabelText('Trainer'), { target: { value: '7' } })
+    await waitFor(() => expect(calls).toContain('/api/batches?trainerId=7&page=0&size=20'))
+  })
+
+  it('a counselor only looks', async () => {
+    await start(routes, '/counselor/courses/batches', 'COUNSELOR')
+    expect(screen.queryByRole('button', { name: /assign trainer/i })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Trainer')).not.toBeInTheDocument()
+  })
 })

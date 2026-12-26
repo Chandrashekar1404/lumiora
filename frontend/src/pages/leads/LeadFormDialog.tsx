@@ -7,6 +7,7 @@ import { withCurrent } from '../../api/query'
 import type { Lead, LeadSource, LeadStatus } from '../../api/types'
 import { useInvalidateAll } from '../../api/useInvalidateAll'
 import { useAuth } from '../../auth/authContext'
+import { leadsCounselors } from '../../auth/roles'
 import { Dialog, DialogFooter, Input, Select, Textarea, useToast } from '../../components/ui'
 import { changedFields } from '../../lib/changedFields'
 import { emailProblem, phoneProblem } from '../../lib/contactRules'
@@ -21,7 +22,7 @@ const statusOptions = Object.entries(leadStatusLabel).filter(([value]) => value 
 /** Adds a lead, or edits `lead`. */
 export function LeadFormDialog({ lead, onClose }: { lead?: Lead; onClose: () => void }) {
   // Counselors' new leads are their own, and they may not hand them on.
-  const canAssign = useAuth().user!.role === 'ADMIN'
+  const canAssign = leadsCounselors(useAuth().user!.role)
   const courses = useCourseOptions()
   const counselors = useCounselorOptions(canAssign)
   const toast = useToast()

@@ -1,11 +1,12 @@
-import { Pencil, Plus, Power, PowerOff } from 'lucide-react'
+import { Pencil, Plus, Power, PowerOff, UserCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { batchStatusLabel, setBatchActive, useBatches } from '../../api/batches'
 import { useCourseOptions } from '../../api/courses'
+import { useTrainerOptions } from '../../api/people'
 import type { Batch, BatchStatus } from '../../api/types'
 import { useAuth } from '../../auth/authContext'
-import { roleHome } from '../../auth/roles'
+import { leadsTrainers, roleHome } from '../../auth/roles'
 import { ActiveDialog } from '../../components/ActiveDialog'
 import { IconButton } from '../../components/IconButton'
 import { PagedList } from '../../components/PagedList'
@@ -14,14 +15,22 @@ import { SearchBox } from '../../components/SearchBox'
 import { StackedCell } from '../../components/StackedCell'
 import { Badge, Button, Card, Select, type BadgeStatus, type Column } from '../../components/ui'
 import { knownId, knownValue } from '../../lib/activeFilter'
+import { cn } from '../../lib/cn'
 import { countLabel, shortDate } from '../../lib/format'
 import { useListParams } from '../../lib/useListParams'
+import { AssignTrainerDialog } from './AssignTrainerDialog'
 import { BatchFormDialog } from './BatchFormDialog'
 import { CourseTabs } from './CourseTabs'
 
-const FILTERS = ['search', 'courseId', 'status'] as const
+const FILTERS = ['search', 'courseId', 'trainerId', 'status'] as const
 const statusOptions = Object.entries(batchStatusLabel).map(([value, label]) => ({ value, label }))
 const badge: Record<BatchStatus, BadgeStatus> = { UPCOMING: 'neutral', ONGOING: 'success', COMPLETED: 'neutral', CANCELLED: 'danger' }
+
+/** The trainer filter's choice for batches that need one, as the URL holds it. */
+const NOBODY = 'none'
+const nobodyOption = { value: NOBODY, label: 'No trainer' }
+
+const canGetTrainer = (batch: Batch) => batch.active && (batch.status === 'UPCOMING' || batch.status === 'ONGOING')
 
 function Seats({ batch, to }: { batch: Batch; to?: string }) {
   const text = `${batch.enrolledCount} of ${batch.capacity}`
@@ -44,14 +53,18 @@ function Seats({ batch, to }: { batch: Batch; to?: string }) {
 export function BatchesPage() {
   const role = useAuth().user!.role
   const canManage = role === 'ADMIN'
+  const canAssign = leadsTrainers(role)
   const { values, page, set, setPage, clear } = useListParams(FILTERS)
-  const [open, setOpen] = useState<{ dialog: 'add' } | { dialog: 'edit' | 'active'; batch: Batch } | null>(null)
+  const [open, setOpen] = useState<{ dialog: 'add' } | { dialog: 'edit' | 'assign' | 'active'; batch: Batch } | null>(null)
   const close = () => setOpen(null)
 
   const courseOptions = useCourseOptions().options
   const status = knownValue(values.status, statusOptions)
   const courseId = knownId(values.courseId)
-  const batches = useBatches({ search: values.search, courseId, status, page })
+  const trainerOptions = useTrainerOptions(canAssign).options
+  const unassigned = canAssign && values.trainerId === NOBODY
+  const trainerId = canAssign && !unassigned ? knownId(values.trainerId) : ''
+  const batches = useBatches({ search: values.search, courseId, trainerId, unassigned: unassigned ? 'true' : '', status, page })
 
   const columns: Column<Batch>[] = [
     { key: 'name', header: 'Batch', render: b => <StackedCell main={b.name} sub={`${b.code} · ${b.courseName}`} /> },
@@ -65,16 +78,21 @@ export function BatchesPage() {
     { key: 'seats', header: 'Seats', width: 92, render: b => <Seats batch={b} to={canManage ? `${roleHome(role)}/enrollments?batchId=${b.id}` : undefined} /> },
     { key: 'status', header: 'Status', width: 112, render: b => (b.active ? <Badge status={badge[b.status]}>{batchStatusLabel[b.status]}</Badge> : <Badge>Inactive</Badge>) },
   ]
-  if (canManage) {
+  if (canAssign) {
     columns.push({
       key: 'actions',
       header: 'Actions',
-      width: 88,
+      width: canManage ? 124 : 84,
       align: 'right',
       render: b => (
         <>
-          <IconButton label={`Edit ${b.name}`} icon={Pencil} onClick={() => setOpen({ dialog: 'edit', batch: b })} />
-          <IconButton label={`${b.active ? 'Deactivate' : 'Activate'} ${b.name}`} icon={b.active ? PowerOff : Power} onClick={() => setOpen({ dialog: 'active', batch: b })} />
+          {canGetTrainer(b) && <IconButton label={`Assign trainer to ${b.name}`} icon={UserCheck} onClick={() => setOpen({ dialog: 'assign', batch: b })} />}
+          {canManage && (
+            <>
+              <IconButton label={`Edit ${b.name}`} icon={Pencil} onClick={() => setOpen({ dialog: 'edit', batch: b })} />
+              <IconButton label={`${b.active ? 'Deactivate' : 'Activate'} ${b.name}`} icon={b.active ? PowerOff : Power} onClick={() => setOpen({ dialog: 'active', batch: b })} />
+            </>
+          )}
         </>
       ),
     })
@@ -89,26 +107,30 @@ export function BatchesPage() {
       />
       <CourseTabs />
       <Card>
-        <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_200px_160px]">
+        <div className={cn('mb-4 grid gap-3 sm:grid-cols-2', canAssign ? 'lg:grid-cols-[1fr_180px_170px_150px]' : 'lg:grid-cols-[1fr_200px_160px]')}>
           <SearchBox label="Search batches" placeholder="Name or code" value={values.search} onChange={v => set('search', v)} />
           <Select label="Course" hideLabel placeholder="All courses" options={courseOptions} value={courseId} onChange={e => set('courseId', e.target.value)} />
+          {canAssign && (
+            <Select label="Trainer" hideLabel placeholder="All trainers" options={[nobodyOption, ...trainerOptions]} value={unassigned ? NOBODY : trainerId} onChange={e => set('trainerId', e.target.value)} />
+          )}
           <Select label="Status" hideLabel placeholder="Any status" options={statusOptions} value={status} onChange={e => set('status', e.target.value)} />
         </div>
         <PagedList
           query={batches}
           columns={columns}
           getRowKey={b => b.id}
-          minWidth={canManage ? 880 : 780}
+          minWidth={canManage ? 916 : canAssign ? 864 : 780}
           page={page}
           setPage={setPage}
           plural="batches"
-          filtered={Boolean(values.search || courseId || status)}
+          filtered={Boolean(values.search || courseId || trainerId || unassigned || status)}
           onClearFilters={clear}
         />
       </Card>
 
       {open?.dialog === 'add' && <BatchFormDialog onClose={close} />}
       {open?.dialog === 'edit' && <BatchFormDialog batch={open.batch} onClose={close} />}
+      {open?.dialog === 'assign' && <AssignTrainerDialog batch={open.batch} onClose={close} />}
       {open?.dialog === 'active' && (
         <ActiveDialog
           name={open.batch.name}

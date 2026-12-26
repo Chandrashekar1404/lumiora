@@ -1,4 +1,4 @@
-import type { Assignment, AssignmentSubmission, AttendanceRecord, Batch, Certificate, Course, DashboardOverview, Enrollment, Exam, ExamResult, Lead, FeeAccount, LeadStats, Material, Organization, Payment, PageResponse, TimetableEntry, User } from '../api/types'
+import type { Assignment, AssignmentSubmission, AttendanceRecord, Batch, Certificate, CounselorPerformance, Course, DashboardOverview, Enrollment, Exam, ExamResult, Lead, FeeAccount, LeadStats, Material, Organization, Payment, PageResponse, TimetableEntry, TrainerPerformance, User } from '../api/types'
 
 /** A complete admin overview, as GET /api/dashboard/me returns it. */
 export const overview: DashboardOverview = {
@@ -109,4 +109,14 @@ export const makePayment = (extra: Partial<Payment> = {}): Payment => ({
 /** `content` as one page of a longer list. */
 export const pageOf = <T>(content: T[], extra: Partial<PageResponse<T>> = {}): PageResponse<T> => ({
   content, page: 0, size: 20, totalElements: content.length, totalPages: content.length ? 1 : 0, first: true, last: true, ...extra,
+})
+
+export const makeCounselorPerformance = (extra: Partial<CounselorPerformance> = {}): CounselorPerformance => ({
+  counselorId: 21, name: 'Anita Counselor', active: true, openLeads: 4, overdueFollowUps: 1, received: 6, converted: 2, lost: 1,
+  conversionRate: 66.67, activeMinutes: 200, ...extra,
+})
+
+export const makeTrainerPerformance = (extra: Partial<TrainerPerformance> = {}): TrainerPerformance => ({
+  trainerId: 7, name: 'Asha Reddy', active: true, activeBatches: 2, students: 25, submissionsToGrade: 3, classesRecorded: 12,
+  attendancePercentage: 87.5, averageResult: 72.25, ...extra,
 })

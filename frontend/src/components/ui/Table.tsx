@@ -4,7 +4,7 @@ import { EmptyState } from './EmptyState'
 
 export type Column<T> = {
   key: string
-  header: string
+  header: ReactNode
   render: (row: T) => ReactNode
   align?: 'left' | 'right'
   /** Record numbers (receipts, certificates, codes) in JetBrains Mono. */

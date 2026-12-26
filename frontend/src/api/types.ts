@@ -521,3 +521,32 @@ export type AuditEntry = {
   details: string | null
   createdAt: string
 }
+
+/** Open leads and overdue follow-ups are as of today, the rest is from the period. Nothing converted or lost: no rate. */
+export type CounselorPerformance = {
+  counselorId: number
+  name: string
+  active: boolean
+  openLeads: number
+  overdueFollowUps: number
+  received: number
+  converted: number
+  lost: number
+  conversionRate: number | null
+  activeMinutes: number
+}
+
+/** Batches, students and submissions are as of today, the rest is from the period. Nothing to measure: null. */
+export type TrainerPerformance = {
+  trainerId: number
+  name: string
+  active: boolean
+  activeBatches: number
+  students: number
+  submissionsToGrade: number
+  classesRecorded: number
+  attendancePercentage: number | null
+  averageResult: number | null
+}
+
+export type ActiveDay = { date: string; minutes: number; firstAt: string; lastAt: string }

@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { Lead } from '../../api/types'
+import type { Lead, Role } from '../../api/types'
 import { ok, refuse, sentBodies, stubApi, type Route } from '../../test/api'
-import { makeCourse, makeLead, makeUser, pageOf } from '../../test/fixtures'
+import { makeCounselorPerformance, makeCourse, makeLead, makeUser, pageOf } from '../../test/fixtures'
 import { renderAt, signedIn } from '../../test/renderApp'
 
 beforeEach(() => {
@@ -14,7 +14,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const start = async (leads: Lead[], routes: Record<string, Route> = {}, path = '/admin/leads', role: 'ADMIN' | 'COUNSELOR' = 'ADMIN') => {
+const start = async (leads: Lead[], routes: Record<string, Route> = {}, path = '/admin/leads', role: Role = 'ADMIN') => {
   const calls = stubApi({
     '/api/leads': ok(pageOf(leads)),
     '/api/courses': ok(pageOf([makeCourse(), makeCourse({ id: 2, name: 'Data Analytics' })])),
@@ -176,4 +176,86 @@ it("removing warns that it can't be undone, and keeps the dialog open if refused
   await press('Remove lead')
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   expect(screen.getByText('Removed Kiran Das')).toBeInTheDocument()
+})
+
+describe('assigning', () => {
+  const free = makeLead({ counselorId: null, counselorName: null })
+  const second = makeLead({ id: 2, firstName: 'Meena' })
+  const won = makeLead({ id: 3, firstName: 'Won', status: 'CONVERTED' })
+  const team = [makeCounselorPerformance(), makeCounselorPerformance({ counselorId: 22, name: 'Bala Iyer', openLeads: 1 }), makeCounselorPerformance({ counselorId: 23, name: 'Gone Away', active: false })]
+  const routes = { '/api/performance/counselors': ok(team), 'PUT /api/leads/assignment': ok(2) }
+  const tick = (name: string) => userEvent.click(screen.getByRole('checkbox', { name }))
+  const choose = async (value: string) => {
+    await dialog().findByRole('option', { name: 'Bala Iyer · 1 open lead' })
+    put('Counselor', value)
+  }
+
+  it('gives the ticked leads to a counselor, showing how many each one has', async () => {
+    await start([free, second, won], routes, '/team-leader/leads', 'TEAM_LEADER')
+    expect(screen.getByRole('checkbox', { name: 'Select Won Das' })).toBeDisabled()
+    await tick('Select all open leads on this page')
+    expect(screen.getByText('2 leads selected')).toBeInTheDocument()
+    await click('Assign')
+    await choose('22')
+    expect(choices('Counselor')).toEqual(['Choose a counselor', 'Anita Counselor · 4 open leads', 'Bala Iyer · 1 open lead', 'Nobody'])
+    await press('Assign')
+    expect(await screen.findByText('Assigned 2 leads to Bala Iyer')).toBeInTheDocument()
+    expect(sentBodies('PUT', '/api/leads/assignment')).toEqual([{ leadIds: [1, 2], counselorId: 22 }])
+    expect(screen.queryByText('2 leads selected')).not.toBeInTheDocument()
+  })
+
+  it('takes leads back, and only offers that when one has a counselor', async () => {
+    await start([free, second], { ...routes, 'PUT /api/leads/assignment': ok(1) })
+    await tick('Select Kiran Das')
+    await click('Assign')
+    await choose('')
+    expect(choices('Counselor')).not.toContain('Nobody')
+    await press('Cancel')
+    await tick('Select Kiran Das')
+    await tick('Select Meena Das')
+    await click('Assign')
+    await choose('none')
+    await press('Assign')
+    expect(await screen.findByText('Took 1 lead back')).toBeInTheDocument()
+    expect(sentBodies('PUT', '/api/leads/assignment')).toEqual([{ leadIds: [2], counselorId: null }])
+  })
+
+  it('needs a counselor, shows why the backend refuses, and keeps the ticks', async () => {
+    await start([free, second], { ...routes, 'PUT /api/leads/assignment': refuse(409, 'Meena Das is already converted. No leads were assigned.') })
+    await tick('Select Kiran Das')
+    await click('Assign')
+    await dialog().findByRole('option', { name: 'Bala Iyer · 1 open lead' })
+    await press('Assign')
+    expect(field('Counselor')).toHaveAccessibleDescription('Choose a counselor')
+    put('Counselor', '22')
+    await press('Assign')
+    expect(await dialog().findByText('Meena Das is already converted. No leads were assigned.')).toBeInTheDocument()
+    await press('Cancel')
+    expect(screen.getByRole('checkbox', { name: 'Select Kiran Das' })).toBeChecked()
+  })
+
+  it('forgets the ticks when the list changes', async () => {
+    await start([free, second], routes)
+    await tick('Select Kiran Das')
+    fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'NEW' } })
+    expect(await screen.findByRole('checkbox', { name: 'Select Kiran Das' })).not.toBeChecked()
+    expect(screen.queryByText('1 lead selected')).not.toBeInTheDocument()
+  })
+
+  it('lists leads nobody has yet', async () => {
+    const calls = await start([free], routes, '/team-leader/leads?counselorId=none', 'TEAM_LEADER')
+    expect(calls).toContain('/api/leads?unassigned=true&page=0&size=20')
+    expect(screen.getByLabelText('Counselor')).toHaveValue('none')
+  })
+
+  it('a team leader edits but does not convert or remove, and a counselor cannot assign', async () => {
+    await start([free], routes, '/team-leader/leads', 'TEAM_LEADER')
+    expect(screen.getByRole('button', { name: 'Edit Kiran Das' })).toBeInTheDocument()
+    for (const name of [/^convert/i, /^remove/i]) expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  })
+
+  it('a counselor has nothing to tick', async () => {
+    await start([free], routes, '/counselor/leads', 'COUNSELOR')
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+  })
 })
