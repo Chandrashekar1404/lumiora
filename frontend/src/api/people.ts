@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from './client'
-import { MAX_OPTIONS, toOptions, type Options } from './query'
-import type { PageResponse, Role, User } from './types'
+import type { LookupOption, LookupResult } from '../components/Lookup'
+import { MAX_OPTIONS, PAGE_SIZE, toOptions, type Options } from './query'
+import type { PageResponse, Role, Student, User } from './types'
 
 /** Active users of one role for a select. Admins only: the backend refuses everyone else. */
 function useUserOptions(role: Role, enabled: boolean): Options {
@@ -15,3 +16,11 @@ function useUserOptions(role: Role, enabled: boolean): Options {
 
 export const useTrainerOptions = (enabled = true) => useUserOptions('TRAINER', enabled)
 export const useCounselorOptions = (enabled = true) => useUserOptions('COUNSELOR', enabled)
+
+/** Active students by name, email or phone. Admins only. */
+export async function findStudents(search: string, signal: AbortSignal): Promise<LookupResult<LookupOption>> {
+  const query = new URLSearchParams({ status: 'ACTIVE', size: String(PAGE_SIZE) })
+  if (search) query.set('search', search)
+  const page = await api<PageResponse<Student>>(`/api/students?${query}`, { signal })
+  return { options: page.content.map(s => ({ value: String(s.id), label: s.fullName, detail: s.email })), total: page.totalElements }
+}

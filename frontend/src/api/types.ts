@@ -277,6 +277,26 @@ export type Batch = {
   trainerName: string | null
 }
 
+/** GET /api/enrollments item. */
+export type Enrollment = {
+  id: number
+  enrollmentDate: string
+  status: EnrollmentStatus
+  notes: string | null
+  batchId: number
+  batchName: string
+  batchCode: string
+  courseId: number
+  courseName: string
+  studentId: number
+  studentName: string
+  studentEmail: string
+  feeAccountId: number | null
+}
+
+/** GET /api/students item, as far as the pages use it. */
+export type Student = { id: number; fullName: string; email: string; phone: string | null }
+
 /** POST /api/leads/{id}/convert. */
 export type LeadConversion = {
   leadId: number
