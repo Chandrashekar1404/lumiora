@@ -64,11 +64,15 @@ export type DashboardOverview = {
   busiestBatches: { batchId: number; batchName: string; enrolled: number; capacity: number | null }[]
 }
 
-/** GET /api/dashboard/me. Only the section matching `role` is filled; other roles' sections are typed in step 4. */
+/** GET /api/dashboard/me. Only the section matching `role` is filled. */
 export type RoleDashboard = {
   role: string
   unreadNotifications: number
   admin: DashboardOverview | null
+  accountant: FinanceSummary | null
+  counselor: LeadStats | null
+  trainer: TrainerDashboard | null
+  student: StudentDashboard | null
 }
 
 export type FinanceSummary = {
@@ -91,7 +95,59 @@ export type FinanceSummary = {
   cancelledPaymentAmount: number
 }
 
-export type FinanceDashboard = { summary: FinanceSummary }
+/** `monthlyCollections` covers 12 months, oldest first, and leaves out months without payments. */
+export type FinanceDashboard = {
+  summary: FinanceSummary
+  monthlyCollections: { year: number; month: number; amount: number }[]
+}
+
+export type LeadSource = 'WEBSITE' | 'WALK_IN' | 'REFERRAL' | 'SOCIAL_MEDIA' | 'PHONE' | 'ADVERTISEMENT' | 'OTHER'
+
+/** `conversionRate` is the share of closed (converted or lost) leads; 0 when none are closed. */
+export type LeadStats = {
+  totalLeads: number
+  byStatus: Partial<Record<LeadStatus, number>>
+  bySource: Partial<Record<LeadSource, number>>
+  followUpsDue: number
+  conversionRate: number
+}
+
+export type TrainerDashboard = {
+  /** Upcoming and ongoing batches. */
+  activeBatches: number
+  students: number
+  upcomingExams: number
+  submissionsToGrade: number
+  todaysClasses: {
+    batchId: number
+    batchName: string
+    startTime: string
+    endTime: string
+    room: string | null
+    topic: string | null
+  }[]
+  attendancePendingToday: { batchId: number; batchName: string }[]
+}
+
+/** `attendancePercentage` is 0 when `totalSessions` is 0. */
+export type AttendanceSummary = {
+  totalSessions: number
+  present: number
+  absent: number
+  late: number
+  halfDay: number
+  attendancePercentage: number
+}
+
+export type StudentDashboard = {
+  activeEnrollments: number
+  attendance: AttendanceSummary
+  outstandingFees: number
+  nextFeeDueDate: string | null
+  upcomingExams: number
+  pendingAssignments: number
+  certificates: number
+}
 
 export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
 

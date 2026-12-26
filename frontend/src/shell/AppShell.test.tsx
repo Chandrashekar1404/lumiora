@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ok, stubApi } from '../test/api'
-import { overview } from '../test/fixtures'
+import { leadStats, overview } from '../test/fixtures'
 import { renderAt, signedIn } from '../test/renderApp'
 
 function stubShellData() {
@@ -86,4 +86,23 @@ it('an unknown page inside a role home shows not-found inside the shell', () => 
   renderAt('/admin/does-not-exist', signedIn('ADMIN'))
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   expect(sidebar()).toBeInTheDocument()
+})
+
+it('a counselor sees their new leads beside Leads', async () => {
+  stubApi({ '/api/dashboard/me': ok({ role: 'COUNSELOR', unreadNotifications: 0, counselor: { ...leadStats, byStatus: { NEW: 4 } } }) })
+  renderAt('/counselor', signedIn('COUNSELOR'))
+  expect(await within(sidebar()).findByRole('link', { name: /Leads.*4/ })).toBeInTheDocument()
+})
+
+it('an accountant sees overdue fee accounts beside Fees & payments', async () => {
+  stubApi({ '/api/dashboard/me': ok({ role: 'ACCOUNTANT', unreadNotifications: 0, accountant: { overdueFeeAccounts: 2 } }) })
+  renderAt('/accountant', signedIn('ACCOUNTANT'))
+  expect(await within(sidebar()).findByRole('link', { name: /Fees & payments.*2/ })).toBeInTheDocument()
+})
+
+it("a trainer's shell never asks for finance figures", async () => {
+  const calls = stubApi({ '/api/dashboard/me': ok({ role: 'TRAINER', unreadNotifications: 1 }) })
+  renderAt('/trainer', signedIn('TRAINER'))
+  await screen.findByRole('link', { name: 'Notifications, 1 unread' })
+  expect(calls).not.toContain('/api/dashboard/finance')
 })

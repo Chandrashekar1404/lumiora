@@ -135,7 +135,7 @@ describe('lead pipeline', () => {
     stubDashboard()
     renderAt('/admin', signedIn('ADMIN'))
     const rows = await card().findAllByRole('listitem')
-    expect(rows.map(r => r.textContent)).toEqual(['New48', 'Contacted31', 'Interested20', 'Follow-up due19', 'Converted12'])
+    expect(rows.map(r => r.textContent)).toEqual(['New48', 'Contacted31', 'Interested20', 'Follow-up19', 'Converted12'])
   })
 
   it('shows the share of all leads that converted, lost leads included', async () => {

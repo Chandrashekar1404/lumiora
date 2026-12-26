@@ -1,8 +1,7 @@
 import { usePaymentsTodayCount, useRecentPayments } from '../../api/dashboard'
 import type { Payment, PaymentMethod } from '../../api/types'
-import { roleHome } from '../../auth/roles'
-import { Badge, Card, EmptyState, Table, type Column } from '../../components/ui'
-import { formatInr } from '../../lib/format'
+import { Badge, Card, EmptyState, Table, type Column } from '../ui'
+import { countLabel, formatInr } from '../../lib/format'
 import { CardError } from './CardError'
 import { CardLink } from './CardLink'
 
@@ -30,14 +29,13 @@ const columns: Column<Payment>[] = [
   },
 ]
 
-export function RecentPaymentsCard({ today }: { today: Date }) {
+export function RecentPaymentsCard({ today, to }: { today: Date; to: string }) {
   const payments = useRecentPayments()
   const todayCount = usePaymentsTodayCount(today).data
-  const subtitle =
-    todayCount === undefined ? 'Latest payments' : `${todayCount} ${todayCount === 1 ? 'payment' : 'payments'} today`
+  const subtitle = todayCount === undefined ? 'Latest payments' : `${countLabel(todayCount, 'payment', 'payments')} today`
 
   return (
-    <Card title="Recent payments" subtitle={subtitle} actions={<CardLink to={`${roleHome('ADMIN')}/fees`}>View all</CardLink>}>
+    <Card title="Recent payments" subtitle={subtitle} actions={<CardLink to={to}>View all</CardLink>}>
       {payments.isError ? (
         <CardError onRetry={() => void payments.refetch()} />
       ) : (

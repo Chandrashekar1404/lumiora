@@ -1,4 +1,6 @@
-import { formatInr, formatPercent, initials, localIsoDate, longDate, monthRanges } from './format'
+import {
+  countLabel, formatInr, formatPercent, initials, localIsoDate, longDate, monthRanges, parseIsoDate, shortDate, shortDateTime,
+} from './format'
 
 describe('formatInr', () => {
   it('formats rupees with Indian grouping and no decimals', () => {
@@ -52,5 +54,26 @@ describe('initials', () => {
   it('takes the first letter of each name', () => {
     expect(initials('Priya', 'Sharma')).toBe('PS')
     expect(initials('priya', '')).toBe('P')
+  })
+})
+
+describe('dates from the backend', () => {
+  it('reads a date as that local calendar day in any time zone', () => {
+    const d = parseIsoDate('2027-01-31')
+    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()]).toEqual([2027, 0, 31, 0])
+  })
+  it('writes short dates with three-letter months', () => {
+    expect(shortDate('2027-01-31')).toBe('31 Jan 2027')
+    expect(shortDate('2026-09-01')).toBe('1 Sep 2026')
+  })
+  it('writes a date and time', () => {
+    expect(shortDateTime('2026-12-26T10:53:12.802565')).toBe('26 Dec, 10:53')
+  })
+})
+
+describe('countLabel', () => {
+  it('uses the singular only for one', () => {
+    expect(countLabel(1, 'batch', 'batches')).toBe('1 batch')
+    expect(countLabel(0, 'batch', 'batches')).toBe('0 batches')
   })
 })

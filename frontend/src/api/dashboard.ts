@@ -19,15 +19,15 @@ export function useFinanceDashboard(enabled = true) {
   })
 }
 
-/** Numbers shown next to menu entries. Only admins have them for now. */
+/** Numbers shown next to menu entries. They come from the dashboard replies the pages use anyway. */
 export function useNavCounts(role: Role): Partial<Record<NavCountKey, number>> {
   const isAdmin = role === 'ADMIN'
   const me = useMyDashboard()
   const finance = useFinanceDashboard(isAdmin)
-  if (!isAdmin) return {}
+  const data = me.data
   return {
-    newLeads: me.data?.admin?.leadsByStatus?.NEW,
-    overdueFees: finance.data?.summary?.overdueFeeAccounts,
+    newLeads: (data?.admin?.leadsByStatus ?? data?.counselor?.byStatus)?.NEW,
+    overdueFees: (finance.data?.summary ?? data?.accountant)?.overdueFeeAccounts,
   }
 }
 
@@ -66,7 +66,7 @@ export function useTodaysClasses(now: Date) {
 export type ClassStatus = 'upcoming' | 'inProgress' | 'finished'
 
 /** Compares 'HH:mm' of the entry's times with the local time of `now`. */
-export function classStatus(entry: TimetableEntry, now: Date): ClassStatus {
+export function classStatus(entry: Pick<TimetableEntry, 'startTime' | 'endTime'>, now: Date): ClassStatus {
   const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   if (time < entry.startTime.slice(0, 5)) return 'upcoming'
   if (time < entry.endTime.slice(0, 5)) return 'inProgress'

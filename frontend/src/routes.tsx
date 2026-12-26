@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
+import type { Role } from './api/types'
 import { useAuth } from './auth/authContext'
 import { RedirectIfSignedIn, RequireAuth, RequireRole } from './auth/guards'
 import { roleHome, ROLES } from './auth/roles'
@@ -12,6 +14,10 @@ import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { allPaths } from './shell/nav'
 import { AppShell } from './shell/AppShell'
+
+const dashboards: Partial<Record<Role, ReactNode>> = {
+  ADMIN: <AdminDashboardPage />,
+}
 
 function HomeRedirect() {
   const { user } = useAuth()
@@ -33,7 +39,7 @@ export function AppRoutes() {
         {ROLES.map(role => (
           <Route key={role} element={<RequireRole roles={[role]} />}>
             <Route path={roleHome(role)} element={<AppShell />}>
-              <Route index element={role === 'ADMIN' ? <AdminDashboardPage /> : <RoleHomePage />} />
+              <Route index element={dashboards[role] ?? <RoleHomePage />} />
               {allPaths(role).map(({ path, label }) => (
                 <Route key={path} path={path} element={<ModulePlaceholder title={label} />} />
               ))}

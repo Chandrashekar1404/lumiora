@@ -1,4 +1,4 @@
-import { Button } from '../../components/ui'
+import { Button } from '../ui'
 
 /** Shown in place of a card's content when its data failed to load. */
 export function CardError({ onRetry }: { onRetry: () => void }) {
