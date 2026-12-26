@@ -30,10 +30,12 @@ export async function setExamActive(id: number, active: boolean): Promise<void> 
   else await api(`/api/exams/${id}`, { method: 'DELETE' })
 }
 
+export const resultsKey = (examId: number | null) => ['results', 'exam', examId]
+
 /** All results of one exam, removed ones included as inactive. */
 export function useExamResults(examId: number | null) {
   return useQuery({
-    queryKey: ['results', 'exam', examId],
+    queryKey: resultsKey(examId),
     queryFn: () => api<ExamResult[]>(`/api/results/exam/${examId}`),
     enabled: examId !== null,
   })
@@ -55,4 +57,18 @@ export function useUpcomingExams(today: Date) {
         .filter(e => e.active && e.status === 'SCHEDULED' && e.examDate >= from)
         .sort((a, b) => a.examDate.localeCompare(b.examDate)),
   })
+}
+
+/** The student is notified, by email too when that is switched on. */
+export function createResult(examId: number, body: Schemas['ExamResultCreateRequest']): Promise<ExamResult> {
+  return api(`/api/results/exam/${examId}`, { method: 'POST', json: body })
+}
+
+/** `active: true` also brings back a removed result: a student can have only one per exam. */
+export function updateResult(id: number, body: Schemas['ExamResultUpdateRequest']): Promise<ExamResult> {
+  return api(`/api/results/${id}`, { method: 'PUT', json: body })
+}
+
+export function removeResult(id: number): Promise<void> {
+  return api(`/api/results/${id}`, { method: 'DELETE' })
 }
