@@ -1,9 +1,11 @@
-import { StrictMode } from 'react'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { StrictMode, type ReactNode } from 'react'
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
+import { act, render as rtlRender, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthProvider } from './AuthProvider'
 import { useAuth } from './authContext'
 import { tokens } from './tokens'
+import { testQueryClient } from '../test/renderApp'
 import type { AuthResponse } from '../api/types'
 
 function json(status: number, body: unknown): Response {
@@ -34,8 +36,12 @@ function Probe() {
 
 const refreshCalls = () => fetchMock.mock.calls.filter(c => String(c[0]).endsWith('/api/auth/refresh'))
 
+let queryClient: QueryClient
+const render = (ui: ReactNode) => rtlRender(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
+
 let fetchMock: ReturnType<typeof vi.fn>
 beforeEach(() => {
+  queryClient = testQueryClient()
   localStorage.clear()
   tokens.clear()
   fetchMock = vi.fn()
@@ -110,4 +116,28 @@ it('an expired session elsewhere in the app signs the user out', async () => {
   fetchMock.mockResolvedValueOnce(fail(401, 'expired')).mockResolvedValueOnce(fail(401, 'Invalid refresh token'))
   await act(async () => { await api('/api/batches').catch(() => {}) })
   await waitFor(() => expect(screen.getByText('status: signedOut')).toBeInTheDocument())
+})
+
+it('signing out drops everything loaded for the previous user', async () => {
+  localStorage.setItem('lumiora.refreshToken', 'refresh-0')
+  fetchMock.mockResolvedValueOnce(ok(authResponse(1))).mockResolvedValueOnce(ok(null))
+  render(<AuthProvider><Probe /></AuthProvider>)
+  await screen.findByText('status: signedIn')
+  queryClient.setQueryData(['dashboard', 'me'], { admin: 'secret numbers' })
+  await userEvent.click(screen.getByText('logout'))
+  await screen.findByText('status: signedOut')
+  expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
+})
+
+it('an expired session also drops everything loaded', async () => {
+  localStorage.setItem('lumiora.refreshToken', 'refresh-0')
+  fetchMock.mockResolvedValueOnce(ok(authResponse(1)))
+  render(<AuthProvider><Probe /></AuthProvider>)
+  await screen.findByText('status: signedIn')
+  queryClient.setQueryData(['dashboard', 'me'], { admin: 'secret numbers' })
+  const { api } = await import('../api/client')
+  fetchMock.mockResolvedValueOnce(fail(401, 'expired')).mockResolvedValueOnce(fail(401, 'Invalid refresh token'))
+  await act(async () => { await api('/api/batches').catch(() => {}) })
+  await screen.findByText('status: signedOut')
+  expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
 })

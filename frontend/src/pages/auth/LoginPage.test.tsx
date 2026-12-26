@@ -9,7 +9,7 @@ import { LoginPage } from './LoginPage'
 const admin: CurrentUser = { id: 1, email: 'a@lumiora.com', firstName: 'A', lastName: 'B', fullName: 'A B', phone: null, role: 'ADMIN', status: 'ACTIVE', organizationId: 1, organizationName: 'Org', lastLoginAt: null }
 
 function renderLogin(login: AuthContextValue['login'], entry: string | { pathname: string; state: unknown } = '/login') {
-  const value: AuthContextValue = { status: 'signedOut', user: null, login, logout: vi.fn() }
+  const value: AuthContextValue = { status: 'signedOut', user: null, signedOutByUser: false, login, logout: vi.fn() }
   return render(
     <AuthContext.Provider value={value}>
       <MemoryRouter initialEntries={[entry]}>

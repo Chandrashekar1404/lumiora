@@ -9,6 +9,8 @@ export type Column<T> = {
   align?: 'left' | 'right'
   /** Record numbers (receipts, certificates, codes) in JetBrains Mono. */
   mono?: boolean
+  /** Fixed width in px, padding included. Columns without one share what is left. */
+  width?: number
 }
 
 export type TableProps<T> = {
@@ -17,22 +19,25 @@ export type TableProps<T> = {
   getRowKey: (row: T) => string | number
   empty?: ReactNode
   loading?: boolean
+  /** Width (px) below which the table scrolls sideways instead of squeezing. */
+  minWidth?: number
 }
 
 const SKELETON_ROWS = 3
 
-export function Table<T>({ columns, rows, getRowKey, empty, loading = false }: TableProps<T>) {
+export function Table<T>({ columns, rows, getRowKey, empty, loading = false, minWidth = 640 }: TableProps<T>) {
   const showEmpty = !loading && rows.length === 0
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] table-fixed border-collapse text-sm">
+      <table style={{ minWidth }} className="w-full table-fixed border-collapse text-sm">
         <thead>
           <tr className="border-b border-line">
             {columns.map(col => (
               <th
                 key={col.key}
                 scope="col"
+                style={{ width: col.width }}
                 className={cn(
                   'px-3 py-2.5 text-xs font-medium text-ink-muted',
                   col.align === 'right' ? 'text-right' : 'text-left',

@@ -46,5 +46,16 @@ it('shows skeleton rows while loading instead of the empty state', () => {
 
 it('keeps a minimum width so phones scroll sideways instead of crushing columns', () => {
   render(<Table columns={cols} rows={[]} getRowKey={r => r.id} />)
-  expect(screen.getByRole('table')).toHaveClass('min-w-[640px]')
+  expect(screen.getByRole('table')).toHaveStyle({ minWidth: '640px' })
+})
+
+it('lets a narrow card lower the minimum width before it scrolls sideways', () => {
+  render(<Table columns={[{ key: 'a', header: 'A', render: (r: { id: number }) => r.id }]} rows={[{ id: 1 }]} getRowKey={r => r.id} minWidth={520} />)
+  expect(screen.getByRole('table')).toHaveStyle({ minWidth: '520px' })
+})
+
+it('gives a column its fixed width and leaves the others to share the rest', () => {
+  render(<Table columns={[{ ...cols[0] }, { ...cols[1], width: 152 }]} rows={[]} getRowKey={r => r.id} />)
+  expect(screen.getByRole('columnheader', { name: 'Receipt no.' })).toHaveStyle({ width: '152px' })
+  expect(screen.getByRole('columnheader', { name: 'Student name' }).style.width).toBe('')
 })
