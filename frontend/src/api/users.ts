@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from './client'
+import type { Schemas } from './contract'
 import type { PageResponse, User } from './types'
 
 export const USERS_PAGE_SIZE = 20
@@ -17,4 +18,13 @@ export function useUsers({ page, ...filters }: UserFilters) {
     queryFn: ({ signal }) => api<PageResponse<User>>(`/api/users?${query}`, { signal }),
     placeholderData: keepPreviousData,
   })
+}
+
+export function createUser(body: Schemas['UserCreateRequest']): Promise<User> {
+  return api('/api/users', { method: 'POST', json: body })
+}
+
+/** Fields left out stay as they are; '' clears an optional one. */
+export function updateUser(id: number, body: Schemas['UserUpdateRequest']): Promise<User> {
+  return api(`/api/users/${id}`, { method: 'PUT', json: body })
 }

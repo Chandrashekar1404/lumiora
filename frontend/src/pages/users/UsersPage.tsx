@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useOrganizations } from '../../api/organizations'
 import type { User } from '../../api/types'
 import { useUsers } from '../../api/users'
@@ -11,6 +12,8 @@ import { Button, Card, EmptyState, Pager, Select, Table, type Column } from '../
 import { cn } from '../../lib/cn'
 import { countLabel, shortDate } from '../../lib/format'
 import { useListParams } from '../../lib/useListParams'
+import { UserActions } from './UserActions'
+import { UserFormDialog } from './UserFormDialog'
 import { UserStatusBadge } from './UserStatusBadge'
 
 const FILTERS = ['role', 'status', 'search', 'organizationId'] as const
@@ -22,7 +25,9 @@ const statusOptions = [{ value: 'ACTIVE', label: 'Active' }, { value: 'INACTIVE'
 const known = (value: string, options: { value: string }[]) => (options.some(o => o.value === value) ? value : '')
 
 export function UsersPage() {
-  const isSuperAdmin = useAuth().user!.role === 'SUPER_ADMIN'
+  const me = useAuth().user!
+  const isSuperAdmin = me.role === 'SUPER_ADMIN'
+  const [adding, setAdding] = useState(false)
   const { values, page, set, setPage, clear } = useListParams(FILTERS)
   const organizations = useOrganizations(isSuperAdmin)
 
@@ -58,11 +63,17 @@ export function UsersPage() {
     { key: 'phone', header: 'Phone', width: 132, render: u => u.phone ?? '—' },
     { key: 'status', header: 'Status', width: 104, render: u => <UserStatusBadge user={u} /> },
     { key: 'lastLogin', header: 'Last sign-in', width: 118, render: u => (u.lastLoginAt ? shortDate(u.lastLoginAt) : 'Never') },
+    { key: 'actions', header: 'Actions', width: 96, align: 'right', render: u => <UserActions user={u} isSelf={u.id === me.id} /> },
   ]
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Users" subtitle={data && countLabel(data.totalElements, 'user', 'users')} />
+      <PageHeader
+        title="Users"
+        subtitle={data && countLabel(data.totalElements, 'user', 'users')}
+        actions={<Button leftIcon={<Plus aria-hidden className="size-4" />} onClick={() => setAdding(true)}>Add user</Button>}
+      />
+      {adding && <UserFormDialog onClose={() => setAdding(false)} />}
       <Card>
         <div className={cn('mb-4 grid gap-3 sm:grid-cols-2', isSuperAdmin ? 'lg:grid-cols-[1fr_160px_150px_200px]' : 'lg:grid-cols-[1fr_180px_180px]')}>
           <SearchBox label="Search users" placeholder="Name, email or phone" value={values.search} onChange={v => set('search', v)} />
