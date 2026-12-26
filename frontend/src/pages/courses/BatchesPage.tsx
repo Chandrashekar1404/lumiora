@@ -61,15 +61,15 @@ export function BatchesPage() {
       width: 216,
       render: b => <StackedCell main={`${shortDate(b.startDate)} to ${shortDate(b.endDate)}`} sub={`${b.startTime.slice(0, 5)} to ${b.endTime.slice(0, 5)}`} />,
     },
-    { key: 'trainer', header: 'Trainer', width: 140, render: b => b.trainerName ?? 'Not assigned' },
+    { key: 'trainer', header: 'Trainer', width: 126, render: b => b.trainerName ?? 'Not assigned' },
     { key: 'seats', header: 'Seats', width: 92, render: b => <Seats batch={b} to={canManage ? `${roleHome(role)}/enrollments?batchId=${b.id}` : undefined} /> },
-    { key: 'status', header: 'Status', width: 118, render: b => (b.active ? <Badge status={badge[b.status]}>{batchStatusLabel[b.status]}</Badge> : <Badge>Inactive</Badge>) },
+    { key: 'status', header: 'Status', width: 112, render: b => (b.active ? <Badge status={badge[b.status]}>{batchStatusLabel[b.status]}</Badge> : <Badge>Inactive</Badge>) },
   ]
   if (canManage) {
     columns.push({
       key: 'actions',
       header: 'Actions',
-      width: 96,
+      width: 88,
       align: 'right',
       render: b => (
         <>
