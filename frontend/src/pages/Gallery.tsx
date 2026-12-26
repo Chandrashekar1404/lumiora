@@ -1,5 +1,8 @@
 import { Download, Plus } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, Input, StatTile, Table, type Column } from '../components/ui'
+import { useState } from 'react'
+import {
+  Badge, Button, Card, ConfirmDialog, Dialog, DialogFooter, EmptyState, Input, Pager, Select, StatTile, Table, useToast, type Column,
+} from '../components/ui'
 
 type Payment = { id: number; student: string; course: string; receipt: string; amount: string; status: 'Paid' | 'Pending' | 'Overdue' }
 
@@ -20,7 +23,14 @@ const columns: Column<Payment>[] = [
 ]
 
 /** Every shared component in every state, for checking against the Figma style tile. */
+const courseOptions = [{ value: 'java', label: 'Full Stack Java' }, { value: 'data', label: 'Data Analytics' }]
+
 export function Gallery() {
+  const toast = useToast()
+  const [open, setOpen] = useState<'form' | 'confirm' | null>(null)
+  const [page, setPage] = useState(1)
+  const close = () => setOpen(null)
+
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-8">
       <header>
@@ -57,8 +67,30 @@ export function Gallery() {
           <Input label="Full name" placeholder="Asha Reddy" />
           <Input label="Phone" hint="10 digits, no country code" inputMode="numeric" />
           <Input label="Email" defaultValue="asha@" error="Invalid email format" />
+          <Select label="Course" options={courseOptions} placeholder="Choose a course" />
+          <Select label="Batch" options={[]} placeholder="Choose a batch" error="Batch is required" />
         </div>
       </Card>
+
+      <Card title="Dialogs and messages">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="secondary" onClick={() => setOpen('form')}>Form dialog</Button>
+          <Button variant="secondary" onClick={() => setOpen('confirm')}>Confirm dialog</Button>
+          <Button variant="secondary" onClick={() => toast('Saved changes to Asha Reddy')}>Message</Button>
+        </div>
+        <Pager page={page} size={20} totalElements={45} totalPages={3} onPage={setPage} />
+      </Card>
+      {open === 'form' && (
+        <Dialog title="Edit user" description="Shown under the title when it helps." onClose={close}>
+          <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); close() }}>
+            <Input label="First name" defaultValue="Asha" />
+            <DialogFooter error="A user with this email already exists" busy={false} submitLabel="Save changes" onCancel={close} />
+          </form>
+        </Dialog>
+      )}
+      {open === 'confirm' && (
+        <ConfirmDialog title="Deactivate Asha Reddy?" description="Asha Reddy will be signed out." confirmLabel="Deactivate" danger onConfirm={async () => {}} onClose={close} />
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-base font-medium text-ink">Cards and stats</h2>

@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 import { MemoryRouter, useLocation } from 'react-router'
 import type { CurrentUser, Role } from '../api/types'
 import { AuthContext, type AuthContextValue } from '../auth/authContext'
+import { ToastProvider } from '../components/ui'
 import { AppRoutes } from '../routes'
 
 export function testUser(role: Role): CurrentUser {
@@ -35,7 +36,7 @@ export function renderAt(path: string, auth: AuthContextValue, ui: ReactNode = <
     <QueryClientProvider client={testQueryClient()}>
       <AuthContext.Provider value={auth}>
         <MemoryRouter initialEntries={[path]}>
-          {ui}
+          <ToastProvider>{ui}</ToastProvider>
           <Where />
         </MemoryRouter>
       </AuthContext.Provider>
