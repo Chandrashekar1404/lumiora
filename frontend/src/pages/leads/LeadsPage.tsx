@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { GraduationCap, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useCourseOptions } from '../../api/courses'
 import { leadSourceLabel, leadStatusLabel, removeLead, useFollowUpsDue, useLeads } from '../../api/leads'
@@ -17,6 +17,7 @@ import { knownId, knownValue } from '../../lib/activeFilter'
 import { cn } from '../../lib/cn'
 import { countLabel, localIsoDate, shortDate } from '../../lib/format'
 import { useListParams } from '../../lib/useListParams'
+import { ConvertLeadDialog } from './ConvertLeadDialog'
 import { LeadFormDialog } from './LeadFormDialog'
 import { isOpenLead, leadName } from './leadLabels'
 
@@ -43,7 +44,7 @@ export function LeadsPage() {
   const role = useAuth().user!.role
   const isAdmin = role === 'ADMIN'
   const { values, page, set, setPage, clear } = useListParams(PARAMS)
-  const [open, setOpen] = useState<{ dialog: 'add' } | { dialog: 'edit' | 'remove'; lead: Lead } | null>(null)
+  const [open, setOpen] = useState<{ dialog: 'add' } | { dialog: 'convert' | 'edit' | 'remove'; lead: Lead } | null>(null)
   const [today] = useState(() => localIsoDate(new Date()))
   const toast = useToast()
   const invalidateAll = useInvalidateAll()
@@ -73,6 +74,7 @@ export function LeadsPage() {
       align: 'right',
       render: l => (
         <>
+          {isOpenLead(l) && <IconButton label={`Convert ${leadName(l)} to a student`} icon={GraduationCap} onClick={() => setOpen({ dialog: 'convert', lead: l })} />}
           <IconButton label={`Edit ${leadName(l)}`} icon={Pencil} onClick={() => setOpen({ dialog: 'edit', lead: l })} />
           <IconButton label={`Remove ${leadName(l)}`} icon={Trash2} onClick={() => setOpen({ dialog: 'remove', lead: l })} />
         </>
@@ -123,6 +125,7 @@ export function LeadsPage() {
 
       {open?.dialog === 'add' && <LeadFormDialog onClose={close} />}
       {open?.dialog === 'edit' && <LeadFormDialog lead={open.lead} onClose={close} />}
+      {open?.dialog === 'convert' && <ConvertLeadDialog lead={open.lead} onClose={close} />}
       {open?.dialog === 'remove' && (
         <ConfirmDialog
           title={`Remove ${leadName(open.lead)}?`}

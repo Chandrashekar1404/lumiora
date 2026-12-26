@@ -277,6 +277,16 @@ export type Batch = {
   trainerName: string | null
 }
 
+/** POST /api/leads/{id}/convert. */
+export type LeadConversion = {
+  leadId: number
+  studentId: number
+  studentName: string
+  batchName: string
+  feeAccountId: number | null
+  feePayable: number | null
+}
+
 /** GET /api/organizations item. */
 export type Organization = {
   id: number

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from './client'
 import type { Schemas } from './contract'
 import { listQuery, PAGE_SIZE } from './query'
-import type { Lead, LeadSource, LeadStatus, PageResponse } from './types'
+import type { Lead, LeadConversion, LeadSource, LeadStatus, PageResponse } from './types'
 
 export const leadStatusLabel: Record<LeadStatus, string> = {
   NEW: 'New',
@@ -59,4 +59,9 @@ export function updateLead(id: number, body: Schemas['LeadUpdateRequest']): Prom
 /** For good: the backend has no way back, and keeps the phone number and email taken. */
 export function removeLead(id: number): Promise<void> {
   return api(`/api/leads/${id}`, { method: 'DELETE' })
+}
+
+/** Creates the student's account, their enrollment and, if wanted, their fee, all or nothing. */
+export function convertLead(id: number, body: Schemas['LeadConversionRequest']): Promise<LeadConversion> {
+  return api(`/api/leads/${id}/convert`, { method: 'POST', json: body })
 }

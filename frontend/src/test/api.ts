@@ -16,7 +16,7 @@ export const refuse = (status: number, message: string, errors?: Record<string, 
 })
 
 /** A fixed reply, or a function for one that changes between requests or arrives late. */
-export type Route = Reply | (() => Reply | Promise<Reply>)
+export type Route = Reply | ((path: string) => Reply | Promise<Reply>)
 
 /**
  * Replies to each request with the route whose key is the longest prefix of
@@ -35,7 +35,7 @@ export function stubApi(routes: Record<string, Route>): string[] {
       const withMethod = `${init?.method ?? 'GET'} ${path}`
       const key = keys.find(k => k.includes(' ') && withMethod.startsWith(k)) ?? keys.find(k => path.startsWith(k))
       const route = key ? routes[key] : fail(404)
-      const reply = typeof route === 'function' ? await route() : route
+      const reply = typeof route === 'function' ? await route(path) : route
       return new Response(JSON.stringify(reply.body), {
         status: reply.status,
         headers: { 'Content-Type': 'application/json' },
