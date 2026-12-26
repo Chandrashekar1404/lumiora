@@ -64,11 +64,15 @@ export type DashboardOverview = {
   busiestBatches: { batchId: number; batchName: string; enrolled: number; capacity: number | null }[]
 }
 
-/** GET /api/dashboard/me. Only the section matching `role` is filled; other roles' sections are typed in step 4. */
+/** GET /api/dashboard/me. Only the section matching `role` is filled. */
 export type RoleDashboard = {
   role: string
   unreadNotifications: number
   admin: DashboardOverview | null
+  accountant: FinanceSummary | null
+  counselor: LeadStats | null
+  trainer: TrainerDashboard | null
+  student: StudentDashboard | null
 }
 
 export type FinanceSummary = {
@@ -91,11 +95,63 @@ export type FinanceSummary = {
   cancelledPaymentAmount: number
 }
 
-export type FinanceDashboard = { summary: FinanceSummary }
+/** `monthlyCollections` covers 12 months, oldest first, and leaves out months without payments. */
+export type FinanceDashboard = {
+  summary: FinanceSummary
+  monthlyCollections: { year: number; month: number; amount: number }[]
+}
+
+export type LeadSource = 'WEBSITE' | 'WALK_IN' | 'REFERRAL' | 'SOCIAL_MEDIA' | 'PHONE' | 'ADVERTISEMENT' | 'OTHER'
+
+/** `conversionRate` is the share of closed (converted or lost) leads; 0 when none are closed. */
+export type LeadStats = {
+  totalLeads: number
+  byStatus: Partial<Record<LeadStatus, number>>
+  bySource: Partial<Record<LeadSource, number>>
+  followUpsDue: number
+  conversionRate: number
+}
+
+export type TrainerDashboard = {
+  /** Upcoming and ongoing batches. */
+  activeBatches: number
+  students: number
+  upcomingExams: number
+  submissionsToGrade: number
+  todaysClasses: {
+    batchId: number
+    batchName: string
+    startTime: string
+    endTime: string
+    room: string | null
+    topic: string | null
+  }[]
+  attendancePendingToday: { batchId: number; batchName: string }[]
+}
+
+/** `attendancePercentage` is 0 when `totalSessions` is 0. */
+export type AttendanceSummary = {
+  totalSessions: number
+  present: number
+  absent: number
+  late: number
+  halfDay: number
+  attendancePercentage: number
+}
+
+export type StudentDashboard = {
+  activeEnrollments: number
+  attendance: AttendanceSummary
+  outstandingFees: number
+  nextFeeDueDate: string | null
+  upcomingExams: number
+  pendingAssignments: number
+  certificates: number
+}
 
 export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
 
-/** GET /api/timetable item (fields the frontend uses). Times are 'HH:mm:ss'. */
+/** GET /api/timetable and /api/timetable/me item (fields the frontend uses). Times are 'HH:mm:ss'. */
 export type TimetableEntry = {
   id: number
   dayOfWeek: DayOfWeek
@@ -105,6 +161,7 @@ export type TimetableEntry = {
   topic: string | null
   active: boolean
   batchName: string
+  batchStatus: BatchStatus
   courseName: string | null
   trainerName: string | null
 }
@@ -134,3 +191,61 @@ export type PageResponse<T> = {
 }
 
 export type EnrollmentReport = { totalEnrollments: number }
+
+/** GET /api/exams/me item (fields the frontend uses). `examDate` is 'YYYY-MM-DD'. */
+export type Exam = {
+  id: number
+  name: string
+  examDate: string
+  status: 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED'
+  active: boolean
+  batchName: string
+}
+
+/** GET /api/assignments/me item (fields the frontend uses). `dueDate` is a local date-time without a zone. */
+export type Assignment = {
+  id: number
+  title: string
+  dueDate: string
+  status: 'OPEN' | 'CLOSED'
+  batchName: string
+}
+
+/** GET /api/assignment-submissions/me item; the reply holds only active submissions. */
+export type AssignmentSubmission = { id: number; assignmentId: number }
+
+/** GET /api/leads item (fields the frontend uses). */
+export type Lead = {
+  id: number
+  firstName: string
+  lastName: string | null
+  phone: string | null
+  courseName: string | null
+  followUpDate: string | null
+  status: LeadStatus
+}
+
+/** GET /api/fees item (fields the frontend uses). */
+export type FeeAccount = {
+  id: number
+  studentName: string
+  batchName: string
+  dueDate: string
+  balanceAmount: number
+}
+
+/** GET /api/organizations item (fields the frontend uses). */
+export type Organization = { id: number; name: string; code: string; active: boolean }
+
+export type AuditAction =
+  | 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'VIEW' | 'DOWNLOAD' | 'UPLOAD' | 'PAYMENT'
+  | 'STATUS_CHANGE' | 'EXPORT' | 'LOGIN_FAILED' | 'PASSWORD_CHANGE' | 'PASSWORD_RESET' | 'CONVERT'
+
+/** GET /api/audit-logs item (fields the frontend uses). */
+export type AuditEntry = {
+  id: number
+  actorEmail: string | null
+  action: AuditAction
+  entityType: string | null
+  createdAt: string
+}

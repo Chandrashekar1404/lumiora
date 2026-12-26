@@ -54,8 +54,8 @@ const menus: Record<Role, NavGroup[]> = {
     },
     { label: 'Finance', items: [{ ...item.fees, label: 'Fees' }] },
   ],
-  COUNSELOR: [{ label: 'Admissions', items: [item.leads, item.courses] }],
-  ACCOUNTANT: [{ label: 'Finance', items: [item.fees, item.reports] }],
+  COUNSELOR: [{ label: 'Admissions', items: [{ ...item.leads, count: 'newLeads' }, item.courses] }],
+  ACCOUNTANT: [{ label: 'Finance', items: [{ ...item.fees, count: 'overdueFees' }, item.reports] }],
 }
 
 export function navFor(role: Role): NavGroup[] {

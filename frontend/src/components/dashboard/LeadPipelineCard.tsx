@@ -1,32 +1,33 @@
-import { useMyDashboard } from '../../api/dashboard'
 import type { LeadStatus } from '../../api/types'
-import { roleHome } from '../../auth/roles'
-import { Card, EmptyState } from '../../components/ui'
 import { cn } from '../../lib/cn'
-import { CardError } from './CardError'
-import { CardLink } from './CardLink'
+import { EmptyState } from '../ui'
+import { DashboardCard, type CardQuery } from './DashboardCard'
 
 const STAGES: { status: LeadStatus; label: string }[] = [
   { status: 'NEW', label: 'New' },
   { status: 'CONTACTED', label: 'Contacted' },
   { status: 'INTERESTED', label: 'Interested' },
-  { status: 'FOLLOW_UP', label: 'Follow-up due' },
+  // Not "Follow-up due": this counts the stage, whatever the follow-up date.
+  { status: 'FOLLOW_UP', label: 'Follow-up' },
   { status: 'CONVERTED', label: 'Converted' },
 ]
 
-export function LeadPipelineCard() {
-  const me = useMyDashboard()
-  const leads = me.data?.admin?.leadsByStatus
+type LeadPipelineCardProps = {
+  leads?: Partial<Record<LeadStatus, number>>
+  subtitle: string
+  to: string
+  /** Footnote with the share of all leads that converted. */
+  showConverted?: boolean
+  query: CardQuery
+}
 
+export function LeadPipelineCard({ leads, subtitle, to, showConverted = false, query }: LeadPipelineCardProps) {
   const total = leads ? Object.values(leads).reduce((sum, n) => sum + (n ?? 0), 0) : 0
   const counts = STAGES.map(s => ({ ...s, count: leads?.[s.status] ?? 0 }))
   const max = Math.max(1, ...counts.map(c => c.count))
-  const converted = leads?.CONVERTED ?? 0
 
   return (
-    <Card title="Lead pipeline" subtitle="All leads" actions={<CardLink to={`${roleHome('ADMIN')}/leads`}>Open</CardLink>}>
-      {me.isError && <CardError onRetry={() => void me.refetch()} />}
-      {me.isPending && <div aria-hidden className="h-[212px] animate-pulse rounded-md bg-canvas" />}
+    <DashboardCard title="Lead pipeline" subtitle={subtitle} link={{ to, label: 'Open' }} query={query}>
       {leads && total === 0 && <EmptyState title="No leads yet" />}
       {leads && total > 0 && (
         <>
@@ -49,9 +50,13 @@ export function LeadPipelineCard() {
               </li>
             ))}
           </ul>
-          <p className="mt-5 text-xs text-ink-muted">{Math.round((converted / total) * 100)}% of leads converted</p>
+          {showConverted && (
+            <p className="mt-5 text-xs text-ink-muted">
+              {Math.round(((leads.CONVERTED ?? 0) / total) * 100)}% of leads converted
+            </p>
+          )}
         </>
       )}
-    </Card>
+    </DashboardCard>
   )
 }

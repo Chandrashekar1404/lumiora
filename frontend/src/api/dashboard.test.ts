@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllGlobals())
 function entry(partial: Partial<TimetableEntry>): TimetableEntry {
   return {
     id: 1, dayOfWeek: 'WEDNESDAY', startTime: '09:30:00', endTime: '11:00:00', room: 'Lab 2', topic: null,
-    active: true, batchName: 'Batch 14', courseName: 'Java Full Stack', trainerName: 'Rahul Verma', ...partial,
+    active: true, batchStatus: 'ONGOING', batchName: 'Batch 14', courseName: 'Java Full Stack', trainerName: 'Rahul Verma', ...partial,
   }
 }
 
