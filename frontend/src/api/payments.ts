@@ -48,3 +48,7 @@ export function cancelPayment(id: number, reason: string): Promise<Payment> {
 export async function downloadReceipt(payment: Payment): Promise<void> {
   saveBlob(await apiBlob(`/api/payments/${payment.id}/receipt`), `${payment.receiptNumber}.pdf`)
 }
+
+export function useStudentPayments(studentId: number) {
+  return useQuery({ queryKey: ['payments', 'student', studentId], queryFn: () => api<Payment[]>(`/api/students/${studentId}/payments`) })
+}

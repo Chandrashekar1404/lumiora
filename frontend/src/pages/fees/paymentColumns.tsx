@@ -4,8 +4,9 @@ import { paymentMethodLabel } from '../../api/payments'
 import type { Payment } from '../../api/types'
 import { IconButton } from '../../components/IconButton'
 import { StackedCell } from '../../components/StackedCell'
-import { Badge, type Column } from '../../components/ui'
+import type { Column } from '../../components/ui'
 import { formatMoney, shortDate } from '../../lib/format'
+import { PaymentState } from './PaymentState'
 
 /** The columns every list of payments shares. `actions` come after the receipt download. */
 export function paymentColumns(onReceipt: (payment: Payment) => void, actions?: (payment: Payment) => ReactNode): Column<Payment>[] {
@@ -17,8 +18,8 @@ export function paymentColumns(onReceipt: (payment: Payment) => void, actions?: 
     { key: 'status', header: 'Status', render: p => <PaymentState payment={p} /> },
     {
       key: 'actions',
-      header: actions ? 'Actions' : 'Receipt',
-      width: actions ? 124 : 84,
+      header: actions ? 'Actions' : 'Download',
+      width: actions ? 124 : 96,
       align: 'right',
       render: p => (
         <>
@@ -28,16 +29,4 @@ export function paymentColumns(onReceipt: (payment: Payment) => void, actions?: 
       ),
     },
   ]
-}
-
-function PaymentState({ payment }: { payment: Payment }) {
-  if (payment.status === 'SUCCESS') return <Badge status="success">Paid</Badge>
-  const when = payment.cancelledAt && shortDate(payment.cancelledAt.slice(0, 10))
-  const why = [when, payment.cancellationReason].filter(Boolean).join(': ')
-  return (
-    <>
-      <Badge status="danger">Cancelled</Badge>
-      {why && <div className="mt-1 text-xs wrap-break-word whitespace-normal text-ink-muted">{why}</div>}
-    </>
-  )
 }

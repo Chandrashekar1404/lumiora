@@ -33,6 +33,7 @@ import { EnrollmentsPage } from './pages/enrollments/EnrollmentsPage'
 import { MaterialsPage } from './pages/materials/MaterialsPage'
 import { FeePage } from './pages/fees/FeePage'
 import { FeesPage } from './pages/fees/FeesPage'
+import { MyFeesPage } from './pages/fees/MyFeesPage'
 import { PaymentsPage } from './pages/fees/PaymentsPage'
 import { LeadsPage } from './pages/leads/LeadsPage'
 import { TimetablePage } from './pages/timetable/TimetablePage'
@@ -84,6 +85,7 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     attendance: <MyAttendancePage />,
     certificates: <CertificatesPage />,
     exams: <MyExamsPage />,
+    fees: <MyFeesPage />,
     materials: <MaterialsPage />,
     timetable: <TimetablePage />,
   },

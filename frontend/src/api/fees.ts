@@ -63,3 +63,8 @@ export function useUncharged(batchId: string) {
   const { hint } = toOptions(query.data, query.isError, e => ({ value: String(e.id), label: e.studentName }))
   return { students, hint: hint ?? (query.isSuccess && students.length === 0 ? 'Everyone in this batch has a fee.' : undefined) }
 }
+
+/** All fees of one student, cancelled ones too. Students can read their own. */
+export function useStudentFees(studentId: number) {
+  return useQuery({ queryKey: ['fees', 'student', studentId], queryFn: () => api<FeeAccount[]>(`/api/students/${studentId}/fees`) })
+}
