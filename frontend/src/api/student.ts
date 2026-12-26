@@ -1,17 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { localIsoDate } from '../lib/format'
 import { api } from './client'
-import { entriesToday } from './dashboard'
-import type { Assignment, AssignmentSubmission, TimetableEntry } from './types'
-
-/** Today's classes of the student's batches. */
-export function useMyClassesToday(now: Date) {
-  return useQuery({
-    queryKey: ['timetable', 'me'],
-    queryFn: () => api<TimetableEntry[]>('/api/timetable/me'),
-    select: entries => entriesToday(entries, now),
-  })
-}
+import type { Assignment, AssignmentSubmission } from './types'
 
 /**
  * Open assignments without a submission, earliest due first. Both lists load

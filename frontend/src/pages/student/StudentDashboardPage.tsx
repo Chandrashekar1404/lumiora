@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMyDashboard } from '../../api/dashboard'
-import { useMyClassesToday } from '../../api/student'
+import { useMyClassesToday } from '../../api/timetable'
 import { roleHome } from '../../auth/roles'
 import { classItem } from '../../components/dashboard/classItem'
 import { ClassList } from '../../components/dashboard/ClassList'

@@ -1,4 +1,4 @@
-import { useTodaysClasses } from '../../api/dashboard'
+import { useTodaysClasses } from '../../api/timetable'
 import { ClassList } from '../../components/dashboard/ClassList'
 import { classItem } from '../../components/dashboard/classItem'
 import { DashboardCard } from '../../components/dashboard/DashboardCard'

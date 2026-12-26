@@ -1,4 +1,4 @@
-import type { Batch, Course, DashboardOverview, Enrollment, Lead, LeadStats, Organization, PageResponse, User } from '../api/types'
+import type { Batch, Course, DashboardOverview, Enrollment, Lead, LeadStats, Organization, PageResponse, TimetableEntry, User } from '../api/types'
 
 /** A complete admin overview, as GET /api/dashboard/me returns it. */
 export const overview: DashboardOverview = {
@@ -52,6 +52,12 @@ export const makeLead = (extra: Partial<Lead> = {}): Lead => ({
 export const makeEnrollment = (extra: Partial<Enrollment> = {}): Enrollment => ({
   id: 1, enrollmentDate: '2026-12-10', status: 'ENROLLED', notes: null, batchId: 1, batchName: 'Morning Batch', batchCode: 'JAVA-M1',
   courseId: 1, courseName: 'Full Stack Java', studentId: 30, studentName: 'Meena Rao', studentEmail: 'meena@demo.in', feeAccountId: 5, ...extra,
+})
+
+export const makeClass = (extra: Partial<TimetableEntry> = {}): TimetableEntry => ({
+  id: 1, dayOfWeek: 'MONDAY', startTime: '10:00:00', endTime: '12:00:00', room: 'Lab 2', topic: 'Streams', notes: null, active: true,
+  batchId: 1, batchName: 'Morning Batch', batchStatus: 'ONGOING', batchStartDate: '2026-12-01', batchEndDate: '2027-04-30',
+  courseName: 'Full Stack Java', trainerName: 'Asha Reddy', ...extra,
 })
 
 /** `content` as one page of a longer list. */

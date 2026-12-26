@@ -160,7 +160,9 @@ export type TimetableEntry = {
   endTime: string
   room: string | null
   topic: string | null
+  notes: string | null
   active: boolean
+  batchId: number
   batchName: string
   batchStatus: BatchStatus
   batchStartDate: string

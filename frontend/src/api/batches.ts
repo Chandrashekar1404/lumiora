@@ -3,7 +3,7 @@ import { api } from './client'
 import type { Schemas } from './contract'
 import type { LookupOption, LookupResult } from '../components/Lookup'
 import { countLabel, shortDate } from '../lib/format'
-import { listQuery, MAX_OPTIONS, PAGE_SIZE } from './query'
+import { LIST_FAILED, listQuery, MAX_OPTIONS, PAGE_SIZE } from './query'
 import type { Batch, BatchStatus, PageResponse } from './types'
 
 export const batchStatusLabel: Record<BatchStatus, string> = {
@@ -50,19 +50,46 @@ function toBatchOption(batch: Batch): BatchOption {
   }
 }
 
-/** Batches students can join, soonest start first. The backend filters by one status at a time, so this asks twice. */
-export async function findOpenBatches(search: string, courseId: number | null | undefined, signal: AbortSignal): Promise<LookupResult<BatchOption>> {
+/** Active batches that are upcoming or ongoing, soonest start first. The backend filters by one status at a time, so this asks twice. */
+async function loadOpenBatches(filters: Record<string, string>, signal: AbortSignal): Promise<{ batches: Batch[]; total: number }> {
   const pages = await Promise.all(
     ['UPCOMING', 'ONGOING'].map(status => {
-      const query = new URLSearchParams({ status, active: 'true', size: String(MAX_OPTIONS) })
-      if (courseId) query.set('courseId', String(courseId))
-      if (search) query.set('search', search)
+      const query = new URLSearchParams({ status, active: 'true', size: String(MAX_OPTIONS), ...filters })
       return api<PageResponse<Batch>>(`/api/batches?${query}`, { signal })
     }),
   )
   return {
-    options: pages.flatMap(p => p.content).sort((a, b) => a.startDate.localeCompare(b.startDate)).map(toBatchOption),
+    batches: pages.flatMap(p => p.content).sort((a, b) => a.startDate.localeCompare(b.startDate)),
     total: pages.reduce((sum, p) => sum + p.totalElements, 0),
+  }
+}
+
+/** Batches students can join, soonest start first. */
+export async function findOpenBatches(search: string, courseId: number | null | undefined, signal: AbortSignal): Promise<LookupResult<BatchOption>> {
+  const filters: Record<string, string> = {}
+  if (courseId) filters.courseId = String(courseId)
+  if (search) filters.search = search
+  const { batches, total } = await loadOpenBatches(filters, signal)
+  return { options: batches.map(toBatchOption), total }
+}
+
+/**
+ * The active, upcoming or ongoing batches the user works with, as choices for a select:
+ * a trainer's own batches, or all of an admin's organization.
+ */
+export function useTeachingBatches(enabled = true) {
+  const { data, isError, isPending } = useQuery({
+    queryKey: ['batches', 'teaching'],
+    queryFn: ({ signal }) => loadOpenBatches({}, signal),
+    enabled,
+  })
+  const batches = data?.batches ?? []
+  const missing = data && data.total > batches.length
+  return {
+    batches,
+    isPending,
+    options: batches.map(b => ({ value: String(b.id), label: b.name })),
+    hint: isError ? LIST_FAILED : missing ? 'Not all batches fit in this list.' : undefined,
   }
 }
 
