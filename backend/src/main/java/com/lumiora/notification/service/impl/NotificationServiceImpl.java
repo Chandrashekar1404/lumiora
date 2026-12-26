@@ -50,7 +50,9 @@ public class NotificationServiceImpl
                     "TRAINER",
                     "STUDENT",
                     "COUNSELOR",
-                    "ACCOUNTANT"
+                    "ACCOUNTANT",
+                    "TEAM_LEADER",
+                    "TRAINER_QUALITY_MANAGER"
             );
 
 

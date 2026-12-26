@@ -26,6 +26,8 @@ public class NotificationBroadcastRequest {
      * TRAINER
      * COUNSELOR
      * ACCOUNTANT
+     * TEAM_LEADER
+     * TRAINER_QUALITY_MANAGER
      * ADMIN
      *
      * If null/blank -> send to all users in organization.

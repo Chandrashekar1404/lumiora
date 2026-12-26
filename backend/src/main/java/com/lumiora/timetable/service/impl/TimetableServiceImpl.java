@@ -1,5 +1,6 @@
 package com.lumiora.timetable.service.impl;
 
+import com.lumiora.common.constants.RoleConstants;
 import com.lumiora.audit.entity.AuditAction;
 import com.lumiora.audit.service.AuditService;
 import com.lumiora.notification.entity.NotificationType;
@@ -215,6 +216,19 @@ public class TimetableServiceImpl
                                     organizationId
                             );
 
+        } else if (RoleConstants.TRAINER_QUALITY_MANAGER.equals(role)) {
+
+            entries =
+                    timetableRepository
+                            .findAllByOrganization_Id(
+                                    getOrganizationId(currentUser)
+                            )
+                            .stream()
+                            .filter(
+                                    TimetableEntry::isActive
+                            )
+                            .toList();
+
         } else if ("TRAINER".equals(role)) {
 
             Long organizationId =
@@ -313,6 +327,25 @@ public class TimetableServiceImpl
                                     organizationId,
                                     batchId
                             );
+
+        } else if (RoleConstants.TRAINER_QUALITY_MANAGER.equals(role)) {
+
+            requireOrganization(
+                    currentUser,
+                    organizationId
+            );
+
+            entries =
+                    timetableRepository
+                            .findAllByOrganization_IdAndBatch_Id(
+                                    organizationId,
+                                    batchId
+                            )
+                            .stream()
+                            .filter(
+                                    TimetableEntry::isActive
+                            )
+                            .toList();
 
         } else if ("TRAINER".equals(role)) {
 
@@ -416,7 +449,8 @@ public class TimetableServiceImpl
 
         if (!"SUPER_ADMIN".equals(role)
                 && !"ADMIN".equals(role)
-                && !"TRAINER".equals(role)) {
+                && !"TRAINER".equals(role)
+                && !RoleConstants.TRAINER_QUALITY_MANAGER.equals(role)) {
 
             throw new IllegalArgumentException(
                     "You are not authorized to access trainer timetables"
@@ -458,8 +492,7 @@ public class TimetableServiceImpl
                 trainer.getOrganization().getId();
 
 
-        if ("ADMIN".equals(role)
-                || "TRAINER".equals(role)) {
+        if (!"SUPER_ADMIN".equals(role)) {
 
             requireOrganization(
                     currentUser,

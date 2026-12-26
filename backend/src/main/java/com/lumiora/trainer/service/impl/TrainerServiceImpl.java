@@ -87,7 +87,7 @@ public class TrainerServiceImpl implements TrainerService {
     @Override
     public TrainerResponse update(Long id, TrainerUpdateRequest request) {
         User trainer = requireViewable(id);
-        boolean adminEdit = !isTrainer();
+        boolean adminEdit = currentUserService.isAdminOrAbove();
 
         if (request.basic() != null) {
             if (!adminEdit && (request.basic().firstName() != null || request.basic().lastName() != null)) {

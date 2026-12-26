@@ -98,7 +98,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public StudentResponse update(Long id, StudentUpdateRequest request) {
         User student = requireViewable(id);
-        boolean adminEdit = !isStudent();
+        boolean adminEdit = currentUserService.isAdminOrAbove();
 
         if (request.basic() != null) {
             if (!adminEdit && (request.basic().firstName() != null || request.basic().lastName() != null)) {

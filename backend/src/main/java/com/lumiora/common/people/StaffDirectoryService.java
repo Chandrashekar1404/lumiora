@@ -60,8 +60,7 @@ public class StaffDirectoryService {
 
     public UserResponse update(String role, Long id, UpdateProfileRequest request) {
         User user = requireViewable(role, id);
-        boolean self = currentUserService.hasRole(role);
-        if (self && (request.firstName() != null || request.lastName() != null)) {
+        if (!currentUserService.isAdminOrAbove() && (request.firstName() != null || request.lastName() != null)) {
             throw new ForbiddenException("Contact your administrator to change your name");
         }
         User saved = userService.updateBasicInfo(user, request);

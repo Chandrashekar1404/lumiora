@@ -13,7 +13,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-/** Ensures the six standard roles exist. */
+/** Ensures the standard roles exist. */
 @Component
 @Order(1)
 @RequiredArgsConstructor

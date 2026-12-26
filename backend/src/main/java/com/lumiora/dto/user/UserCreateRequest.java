@@ -38,7 +38,7 @@ public class UserCreateRequest {
     @Pattern(regexp = PasswordPolicy.REGEX, message = PasswordPolicy.MESSAGE)
     private String password;
 
-    /** SUPER_ADMIN, ADMIN, TRAINER, STUDENT, COUNSELOR or ACCOUNTANT. */
+    /** One of {@link com.lumiora.common.constants.RoleConstants#ALL}. */
     @NotBlank(message = "Role is required")
     private String role;
 
