@@ -1,25 +1,16 @@
 import { usePaymentsTodayCount, useRecentPayments } from '../../api/dashboard'
-import type { Payment, PaymentMethod } from '../../api/types'
+import { paymentMethodLabel } from '../../api/payments'
+import type { Payment } from '../../api/types'
 import { Badge, Card, EmptyState, Table, type Column } from '../ui'
 import { countLabel, formatMoney } from '../../lib/format'
 import { CardError } from './CardError'
 import { CardLink } from './CardLink'
 
-const methodLabel: Record<PaymentMethod, string> = {
-  CASH: 'Cash',
-  UPI: 'UPI',
-  CARD: 'Card',
-  BANK_TRANSFER: 'Bank transfer',
-  CHEQUE: 'Cheque',
-  ONLINE: 'Online',
-  OTHER: 'Other',
-}
-
 const columns: Column<Payment>[] = [
   { key: 'receipt', header: 'Receipt', render: p => p.receiptNumber, mono: true, width: 152 },
   { key: 'student', header: 'Student', render: p => p.studentName },
   { key: 'amount', header: 'Amount', render: p => formatMoney(p.amount), align: 'right', width: 88 },
-  { key: 'method', header: 'Method', render: p => methodLabel[p.paymentMethod] ?? p.paymentMethod, width: 118 },
+  { key: 'method', header: 'Method', render: p => paymentMethodLabel[p.paymentMethod], width: 118 },
   {
     key: 'status',
     header: 'Status',

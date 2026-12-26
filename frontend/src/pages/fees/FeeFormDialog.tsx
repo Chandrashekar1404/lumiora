@@ -8,7 +8,7 @@ import { Lookup, type LookupOption } from '../../components/Lookup'
 import { Dialog, DialogFooter, Input, Select, useToast } from '../../components/ui'
 import { changedFields } from '../../lib/changedFields'
 import { formatMoney } from '../../lib/format'
-import { amountProblem } from '../../lib/money'
+import { amountProblem, positiveAmountProblem } from '../../lib/money'
 import { useForm } from '../../lib/useForm'
 
 type FeeFormDialogProps = { fee?: FeeAccount; onClose: () => void }
@@ -32,7 +32,7 @@ export function FeeFormDialog({ fee, onClose }: FeeFormDialogProps) {
   const form = useForm({
     initial,
     validate: v => {
-      const total = amountProblem(v.totalAmount) ?? (Number(v.totalAmount) === 0 ? 'Enter an amount above 0' : undefined)
+      const total = positiveAmountProblem(v.totalAmount)
       const discount = v.discountAmount ? amountProblem(v.discountAmount) : undefined
       const tooMuch = !total && !discount && Number(v.discountAmount) > Number(v.totalAmount)
       const paid = editing ? fee.amountPaid : 0

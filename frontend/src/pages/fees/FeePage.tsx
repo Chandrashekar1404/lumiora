@@ -1,19 +1,28 @@
+import { Ban, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { cancelFee, useFee } from '../../api/fees'
-import type { FeeAccount } from '../../api/types'
+import { downloadReceipt, useFeePayments } from '../../api/payments'
+import type { FeeAccount, Payment } from '../../api/types'
 import { useInvalidateAll } from '../../api/useInvalidateAll'
 import { useAuth } from '../../auth/authContext'
 import { roleHome } from '../../auth/roles'
 import { CardError } from '../../components/dashboard/CardError'
 import { CardLink } from '../../components/dashboard/CardLink'
+import { IconButton } from '../../components/IconButton'
+import { LoadedList } from '../../components/LoadedList'
 import { PageHeader } from '../../components/PageHeader'
 import { Button, Card, ConfirmDialog, useToast } from '../../components/ui'
 import { knownId } from '../../lib/activeFilter'
 import { formatMoney, shortDate } from '../../lib/format'
+import { useDownload } from '../../lib/useDownload'
 import { NotFoundPage } from '../NotFoundPage'
+import { CancelPaymentDialog } from './CancelPaymentDialog'
+import { EditPaymentDialog } from './EditPaymentDialog'
 import { FeeBadge } from './FeeBadge'
 import { FeeFormDialog } from './FeeFormDialog'
+import { paymentColumns } from './paymentColumns'
+import { PaymentDialog } from './PaymentDialog'
 
 /** One fee: what is owed, what was paid, and what can be done about it. */
 export function FeePage() {
@@ -27,11 +36,24 @@ export function FeePage() {
 
 function FeeDetails({ fee }: { fee: FeeAccount }) {
   const home = `${roleHome(useAuth().user!.role)}/fees`
-  const [open, setOpen] = useState<'form' | 'cancel' | null>(null)
+  const [open, setOpen] = useState<'form' | 'cancel' | 'pay' | { dialog: 'edit' | 'undo'; payment: Payment } | null>(null)
   const close = () => setOpen(null)
   const toast = useToast()
   const invalidateAll = useInvalidateAll()
+  const payments = useFeePayments(fee.id)
+  const receipt = useDownload()
   const cancelled = fee.status === 'CANCELLED'
+
+  const columns = paymentColumns(
+    p => void receipt.run(() => downloadReceipt(p)),
+    p =>
+      p.status === 'SUCCESS' && (
+        <>
+          <IconButton label={`Edit payment ${p.receiptNumber}`} icon={Pencil} onClick={() => setOpen({ dialog: 'edit', payment: p })} />
+          {!p.gatewayPaymentId && <IconButton label={`Cancel payment ${p.receiptNumber}`} icon={Ban} onClick={() => setOpen({ dialog: 'undo', payment: p })} />}
+        </>
+      ),
+  )
 
   const rows = [
     ['Total', formatMoney(fee.totalAmount)],
@@ -59,6 +81,7 @@ function FeeDetails({ fee }: { fee: FeeAccount }) {
             <Button variant="secondary" onClick={() => setOpen('form')}>Charge again</Button>
           ) : (
             <>
+              {fee.balanceAmount > 0 && <Button onClick={() => setOpen('pay')}>Record payment</Button>}
               <Button variant="secondary" onClick={() => setOpen('form')}>Edit fee</Button>
               {fee.amountPaid === 0 && <Button variant="secondary" onClick={() => setOpen('cancel')}>Cancel fee</Button>}
             </>
@@ -66,6 +89,14 @@ function FeeDetails({ fee }: { fee: FeeAccount }) {
         </div>
       </Card>
 
+      <Card title="Payments">
+        {receipt.error && <p role="alert" className="mb-4 text-sm text-danger">{receipt.error}</p>}
+        <LoadedList query={payments} rows={payments.data ?? []} columns={columns} getRowKey={p => p.id} minWidth={840} plural="payments" />
+      </Card>
+
+      {open === 'pay' && <PaymentDialog fee={fee} onClose={close} />}
+      {typeof open === 'object' && open?.dialog === 'edit' && <EditPaymentDialog payment={open.payment} onClose={close} />}
+      {typeof open === 'object' && open?.dialog === 'undo' && <CancelPaymentDialog payment={open.payment} onClose={close} />}
       {open === 'form' && <FeeFormDialog fee={fee} onClose={close} />}
       {open === 'cancel' && (
         <ConfirmDialog
