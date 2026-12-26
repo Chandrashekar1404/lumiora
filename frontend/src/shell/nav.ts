@@ -61,8 +61,3 @@ const menus: Record<Role, NavGroup[]> = {
 export function navFor(role: Role): NavGroup[] {
   return [{ items: [dashboard] }, ...menus[role]]
 }
-
-/** Every menu entry except the dashboard, for building routes. */
-export function allPaths(role: Role): { path: string; label: string }[] {
-  return menus[role].flatMap(g => g.items.map(({ path, label }) => ({ path, label })))
-}

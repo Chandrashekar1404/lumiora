@@ -6,7 +6,6 @@ import { RedirectIfSignedIn, RequireAuth, RequireRole } from './auth/guards'
 import { roleHome, ROLES } from './auth/roles'
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
 import { Gallery } from './pages/Gallery'
-import { ModulePlaceholder } from './pages/ModulePlaceholder'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
@@ -29,6 +28,7 @@ import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
 import { OrganizationsPage } from './pages/organizations/OrganizationsPage'
 import { ExamsPage } from './pages/exams/ExamsPage'
 import { MyExamsPage } from './pages/exams/MyExamsPage'
+import { NotificationsPage } from './pages/notifications/NotificationsPage'
 import { ReportsPage } from './pages/reports/ReportsPage'
 import { ResultsPage } from './pages/exams/ResultsPage'
 import { EnrollmentsPage } from './pages/enrollments/EnrollmentsPage'
@@ -40,7 +40,6 @@ import { PaymentsPage } from './pages/fees/PaymentsPage'
 import { LeadsPage } from './pages/leads/LeadsPage'
 import { TimetablePage } from './pages/timetable/TimetablePage'
 import { UsersPage } from './pages/users/UsersPage'
-import { allPaths } from './shell/nav'
 import { AppShell } from './shell/AppShell'
 
 const dashboards: Record<Role, ReactNode> = {
@@ -132,10 +131,7 @@ export function AppRoutes() {
             <Route path={roleHome(role)} element={<AppShell />}>
               <Route index element={dashboards[role]} />
               {Object.entries(modulePages[role] ?? {}).map(([path, page]) => <Route key={path} path={path} element={page} />)}
-              {allPaths(role).filter(({ path }) => !modulePages[role]?.[path]).map(({ path, label }) => (
-                <Route key={path} path={path} element={<ModulePlaceholder title={label} />} />
-              ))}
-              <Route path="notifications" element={<ModulePlaceholder title="Notifications" />} />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="*" element={<NotFoundPage inline />} />
             </Route>
           </Route>

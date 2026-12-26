@@ -1,5 +1,5 @@
 import { ROLES } from '../auth/roles'
-import { allPaths, navFor } from './nav'
+import { navFor } from './nav'
 
 it('the admin menu has the Figma groups in order', () => {
   expect(navFor('ADMIN').map(g => g.label)).toEqual([undefined, 'Admissions', 'Academics', 'Finance', 'Organization'])
@@ -27,12 +27,4 @@ it.each(ROLES)('%s menu starts with the dashboard and has no duplicate paths', r
   expect(items[0]).toMatchObject({ label: 'Dashboard', path: '' })
   const paths = items.map(i => i.path)
   expect(new Set(paths).size).toBe(paths.length)
-})
-
-it('allPaths lists every entry except the dashboard', () => {
-  const paths = allPaths('ACCOUNTANT')
-  expect(paths).toEqual([
-    { path: 'fees', label: 'Fees & payments' },
-    { path: 'reports', label: 'Reports' },
-  ])
 })

@@ -493,6 +493,18 @@ export type AuditAction =
   | 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'VIEW' | 'DOWNLOAD' | 'UPLOAD' | 'PAYMENT'
   | 'STATUS_CHANGE' | 'EXPORT' | 'LOGIN_FAILED' | 'PASSWORD_CHANGE' | 'PASSWORD_RESET' | 'CONVERT'
 
+/** GET /api/notifications item (fields the frontend uses). */
+export type Notification = {
+  id: number
+  title: string
+  message: string
+  type:
+    | 'GENERAL' | 'ANNOUNCEMENT' | 'BATCH' | 'ATTENDANCE' | 'FEE' | 'PAYMENT' | 'LEAD' | 'SYSTEM' | 'ENROLLMENT'
+    | 'EXAM' | 'ASSIGNMENT' | 'CERTIFICATE'
+  read: boolean
+  createdAt: string
+}
+
 /** GET /api/audit-logs item (fields the frontend uses). */
 export type AuditEntry = {
   id: number
