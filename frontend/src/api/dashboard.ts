@@ -50,16 +50,20 @@ export function useEnrollmentTrend(today: Date) {
 // Date.getDay(): 0 is Sunday.
 const DAYS: DayOfWeek[] = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
 
+/** The active entries on today's weekday, earliest first. */
+export function entriesToday(entries: TimetableEntry[], now: Date): TimetableEntry[] {
+  const today = DAYS[now.getDay()]
+  return entries
+    .filter(e => e.active && e.dayOfWeek === today)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))
+}
+
 /** Today's active timetable entries, earliest first. The backend scopes the list to the admin's organization. */
 export function useTodaysClasses(now: Date) {
-  const today = DAYS[now.getDay()]
   return useQuery({
     queryKey: ['timetable', 'all'],
     queryFn: () => api<TimetableEntry[]>('/api/timetable'),
-    select: entries =>
-      entries
-        .filter(e => e.active && e.dayOfWeek === today)
-        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+    select: entries => entriesToday(entries, now),
   })
 }
 

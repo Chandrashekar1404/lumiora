@@ -151,7 +151,7 @@ export type StudentDashboard = {
 
 export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
 
-/** GET /api/timetable item (fields the frontend uses). Times are 'HH:mm:ss'. */
+/** GET /api/timetable and /api/timetable/me item (fields the frontend uses). Times are 'HH:mm:ss'. */
 export type TimetableEntry = {
   id: number
   dayOfWeek: DayOfWeek
@@ -161,6 +161,7 @@ export type TimetableEntry = {
   topic: string | null
   active: boolean
   batchName: string
+  batchStatus: BatchStatus
   courseName: string | null
   trainerName: string | null
 }
@@ -200,3 +201,15 @@ export type Exam = {
   active: boolean
   batchName: string
 }
+
+/** GET /api/assignments/me item (fields the frontend uses). `dueDate` is a local date-time without a zone. */
+export type Assignment = {
+  id: number
+  title: string
+  dueDate: string
+  status: 'OPEN' | 'CLOSED'
+  batchName: string
+}
+
+/** GET /api/assignment-submissions/me item; the reply holds only active submissions. */
+export type AssignmentSubmission = { id: number; assignmentId: number }

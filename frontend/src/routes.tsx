@@ -12,6 +12,7 @@ import { RoleHomePage } from './pages/RoleHomePage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
+import { StudentDashboardPage } from './pages/student/StudentDashboardPage'
 import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
 import { allPaths } from './shell/nav'
 import { AppShell } from './shell/AppShell'
@@ -19,6 +20,7 @@ import { AppShell } from './shell/AppShell'
 const dashboards: Partial<Record<Role, ReactNode>> = {
   ADMIN: <AdminDashboardPage />,
   TRAINER: <TrainerDashboardPage />,
+  STUDENT: <StudentDashboardPage />,
 }
 
 function HomeRedirect() {
