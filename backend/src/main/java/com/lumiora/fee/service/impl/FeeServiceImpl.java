@@ -79,22 +79,34 @@ public class FeeServiceImpl implements FeeService {
             throw new BadRequestException("Discount cannot exceed total amount");
         }
 
-        FeeAccount fee = new FeeAccount();
-        fee.setEnrollment(enrollment);
-        fee.setOrganization(enrollment.getOrganization());
-        fee.setTotalAmount(totalAmount);
-        fee.setDiscountAmount(discountAmount);
-        fee.setAmountPaid(BigDecimal.ZERO);
-        fee.setDueDate(dueDate);
-        fee.setStatus(FeeStatus.PENDING);
-        fee.setActive(true);
-        fee.recalculate();
+        FeeAccount cancelled = feeAccountRepository
+                .findByEnrollment_IdAndOrganization_Id(enrollment.getId(), enrollment.getOrganization().getId())
+                .filter(existing -> existing.getStatus() == FeeStatus.CANCELLED)
+                .orElse(null);
+
+        FeeAccount fee;
+        if (cancelled != null) {
+            fee = cancelled;
+            fee.reopen(totalAmount, discountAmount, dueDate);
+        } else {
+            fee = new FeeAccount();
+            fee.setEnrollment(enrollment);
+            fee.setOrganization(enrollment.getOrganization());
+            fee.setTotalAmount(totalAmount);
+            fee.setDiscountAmount(discountAmount);
+            fee.setAmountPaid(BigDecimal.ZERO);
+            fee.setDueDate(dueDate);
+            fee.setStatus(FeeStatus.PENDING);
+            fee.setActive(true);
+            fee.recalculate();
+        }
 
         FeeAccount saved = feeAccountRepository.save(fee);
-        auditService.log(AuditAction.CREATE, ENTITY, saved.getId(), enrollment.getOrganization().getId(),
-                "Fee account created: payable " + saved.getPayableAmount());
+        String change = cancelled != null ? "Fee account reopened" : "Fee account created";
+        auditService.log(cancelled != null ? AuditAction.STATUS_CHANGE : AuditAction.CREATE, ENTITY, saved.getId(),
+                enrollment.getOrganization().getId(), change + ": payable " + saved.getPayableAmount());
         notificationPublisher.notify(enrollment.getStudent(), NotificationType.FEE,
-                "Fee account created",
+                change,
                 "A fee of " + saved.getPayableAmount() + " has been set for batch "
                         + enrollment.getBatch().getName()
                         + (dueDate != null ? ", due on " + dueDate : "") + ".",

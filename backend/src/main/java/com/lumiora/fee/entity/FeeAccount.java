@@ -108,4 +108,18 @@ public class FeeAccount extends BaseEntity {
         this.status = FeeStatus.CANCELLED;
         this.active = false;
     }
+
+    /** Charges a cancelled account again with new terms, e.g. when the student re-enrolls. */
+    public void reopen(BigDecimal totalAmount, BigDecimal discountAmount, LocalDate dueDate) {
+        if (status != FeeStatus.CANCELLED) {
+            throw new IllegalStateException("Only a cancelled fee account can be reopened");
+        }
+        this.totalAmount = totalAmount;
+        this.discountAmount = discountAmount;
+        this.dueDate = dueDate;
+        this.lastReminderOn = null;
+        this.active = true;
+        this.status = FeeStatus.PENDING;
+        recalculate();
+    }
 }

@@ -56,6 +56,43 @@ class AdmissionsAndFinanceIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
+    void reEnrollingAfterCancelChargesTheStudentAgain() throws Exception {
+        User student = user("STUDENT", organization);
+        var enrolled = postAs(adminToken, json("studentId", student.getId(), "batchId", batch.getId()), "/api/enrollments");
+        Integer enrollmentId = read(enrolled, "$.data.id");
+        Integer feeId = read(enrolled, "$.data.feeAccountId");
+        String dueDate = LocalDate.now().plusDays(10).toString();
+
+        deleteAs(adminToken, "/api/enrollments/{id}", enrollmentId).andExpect(status().isOk());
+        getAs(adminToken, "/api/fees/{id}", feeId).andExpect(jsonPath("$.data.status").value("CANCELLED"));
+
+        postAs(adminToken, json("studentId", student.getId(), "batchId", batch.getId(),
+                "feeDiscount", 1000, "feeDueDate", dueDate), "/api/enrollments")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.id").value(enrollmentId))
+                .andExpect(jsonPath("$.data.feeAccountId").value(feeId));
+
+        getAs(adminToken, "/api/students/{id}/fees", student.getId())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].status").value("PENDING"))
+                .andExpect(jsonPath("$.data[0].balanceAmount").value(9000.0))
+                .andExpect(jsonPath("$.data[0].dueDate").value(dueDate));
+    }
+
+    @Test
+    void reEnrollingWithoutAFeeLeavesTheCancelledAccountAlone() throws Exception {
+        User student = user("STUDENT", organization);
+        var enrolled = postAs(adminToken, json("studentId", student.getId(), "batchId", batch.getId()), "/api/enrollments");
+        Integer feeId = read(enrolled, "$.data.feeAccountId");
+        deleteAs(adminToken, "/api/enrollments/{id}", (Integer) read(enrolled, "$.data.id")).andExpect(status().isOk());
+
+        postAs(adminToken, json("studentId", student.getId(), "batchId", batch.getId(), "createFeeAccount", false),
+                "/api/enrollments").andExpect(status().isCreated());
+
+        getAs(adminToken, "/api/fees/{id}", feeId).andExpect(jsonPath("$.data.status").value("CANCELLED"));
+    }
+
+    @Test
     void paymentsUpdateBalanceAndCannotOverpay() throws Exception {
         User student = user("STUDENT", organization);
         var enrolled = postAs(adminToken, json("studentId", student.getId(), "batchId", batch.getId()), "/api/enrollments");
