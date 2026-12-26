@@ -49,6 +49,7 @@ export function TimetablePage() {
     {
       key: 'batch',
       header: 'Batch',
+      width: 244,
       render: c => (
         <StackedCell main={c.batchName} sub={[c.courseName, c.batchStartDate > today && `starts ${shortDate(c.batchStartDate)}`].filter(Boolean).join(' · ')} />
       ),
@@ -84,7 +85,7 @@ export function TimetablePage() {
         ),
     })
   }
-  const minWidth = canManage ? 800 : role === 'STUDENT' ? 700 : 580
+  const minWidth = canManage ? 880 : role === 'STUDENT' ? 800 : 660
 
   function restore({ id, batchId, dayOfWeek, startTime, endTime, room, topic, notes }: TimetableEntry) {
     return updateClass(id, {

@@ -132,3 +132,12 @@ it('a student sees upcoming exams and results with grade', async () => {
   for (const text of ['72.5 of 100', '72.5%', 'B', 'Good work', '10 Dec 2026']) expect(row.getByText(text)).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: /Results of/ })).not.toBeInTheDocument()
 })
+
+it('an exam that already has a result is no longer upcoming', async () => {
+  await start({ '/api/exams': ok([makeExam({ id: 7, name: 'Marked today', examDate: '2099-01-01' }), makeExam({ id: 8, name: 'Later', examDate: '2099-01-02' })]), '/api/results/me': ok([makeResult({ examId: 7, examName: 'Marked today' })]) }, 'STUDENT')
+  const results = within(await screen.findByRole('region', { name: 'Results' }))
+  await results.findByText('Marked today')
+  const upcoming = within(screen.getByRole('region', { name: 'Upcoming exams' }))
+  expect(await upcoming.findByText('Later')).toBeInTheDocument()
+  expect(upcoming.queryByText('Marked today')).not.toBeInTheDocument()
+})

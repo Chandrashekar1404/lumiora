@@ -30,7 +30,9 @@ export function MyExamsPage() {
   const [today] = useState(() => localIsoDate(new Date()))
   const exams = useExams()
   const results = useMyResults()
-  const upcoming = upcomingExams((exams.data ?? []).filter(e => e.active && e.status !== 'COMPLETED'), today)
+  // Marks may be in before anyone sets the exam to completed.
+  const marked = new Set(results.data?.map(r => r.examId))
+  const upcoming = upcomingExams((exams.data ?? []).filter(e => e.active && e.status !== 'COMPLETED' && !marked.has(e.id)), today)
 
   return (
     <div className="flex flex-col gap-6">
