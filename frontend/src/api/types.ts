@@ -140,6 +140,26 @@ export type AttendanceSummary = {
   attendancePercentage: number
 }
 
+/** One student on GET /api/attendance/batch/{id}/sheet. `status` is null while nothing is recorded for the day. */
+export type SheetRow = {
+  studentId: number
+  studentName: string
+  studentEmail: string
+  attendanceId: number | null
+  status: AttendanceStatus | null
+  remarks: string | null
+}
+
+export type AttendanceRecord = {
+  id: number
+  attendanceDate: string
+  status: AttendanceStatus
+  remarks: string | null
+  batchId: number
+  batchName: string
+  studentId: number
+}
+
 export type StudentDashboard = {
   activeEnrollments: number
   attendance: AttendanceSummary

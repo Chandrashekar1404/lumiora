@@ -12,6 +12,8 @@ import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { AccountantDashboardPage } from './pages/accountant/AccountantDashboardPage'
+import { AttendancePage } from './pages/attendance/AttendancePage'
+import { MyAttendancePage } from './pages/attendance/MyAttendancePage'
 import { BatchesPage } from './pages/courses/BatchesPage'
 import { CoursesPage } from './pages/courses/CoursesPage'
 import { CounselorDashboardPage } from './pages/counselor/CounselorDashboardPage'
@@ -38,9 +40,9 @@ const dashboards: Record<Role, ReactNode> = {
 /** Pages that are built, by path: menu entries from `nav.ts` and pages below them. Other menu entries show a placeholder. */
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
   SUPER_ADMIN: { organizations: <OrganizationsPage />, users: <UsersPage /> },
-  ADMIN: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, enrollments: <EnrollmentsPage />, leads: <LeadsPage />, timetable: <TimetablePage />, users: <UsersPage /> },
-  TRAINER: { timetable: <TimetablePage /> },
-  STUDENT: { timetable: <TimetablePage /> },
+  ADMIN: { attendance: <AttendancePage />, courses: <CoursesPage />, 'courses/batches': <BatchesPage />, enrollments: <EnrollmentsPage />, leads: <LeadsPage />, timetable: <TimetablePage />, users: <UsersPage /> },
+  TRAINER: { attendance: <AttendancePage />, timetable: <TimetablePage /> },
+  STUDENT: { attendance: <MyAttendancePage />, timetable: <TimetablePage /> },
   COUNSELOR: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, leads: <LeadsPage /> },
 }
 

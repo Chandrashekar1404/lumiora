@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useMyDashboard } from '../../api/dashboard'
 import { roleHome } from '../../auth/roles'
+import { CardLink } from '../../components/dashboard/CardLink'
 import { ClassList } from '../../components/dashboard/ClassList'
 import { DashboardCard } from '../../components/dashboard/DashboardCard'
 import { KpiGrid } from '../../components/dashboard/KpiGrid'
@@ -67,7 +68,11 @@ export function TrainerDashboardPage() {
           {missing && missing.length === 0 && <EmptyState title="Attendance is up to date" />}
           {missing && missing.length > 0 && (
             <RowList>
-              {missing.slice(0, MAX_ROWS).map(b => <ListRow key={b.batchId} title={b.batchName} />)}
+              {missing.slice(0, MAX_ROWS).map(b => (
+                <ListRow key={b.batchId} title={b.batchName}>
+                  <CardLink to={`${home}/attendance?batchId=${b.batchId}`} label={`Mark attendance of ${b.batchName}`}>Mark</CardLink>
+                </ListRow>
+              ))}
             </RowList>
           )}
         </DashboardCard>

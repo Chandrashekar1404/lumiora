@@ -39,6 +39,8 @@ export type Contract = [
   Check<Mismatch<T.TrainerDashboard, Schemas['TrainerDashboard']>>,
   Check<Mismatch<T.StudentDashboard, Schemas['StudentDashboard']>>,
   Check<Mismatch<T.AttendanceSummary, Schemas['AttendanceSummaryResponse']>>,
+  Check<Mismatch<T.SheetRow, Schemas['AttendanceSheetRow']>>,
+  Check<Mismatch<T.AttendanceRecord, Schemas['AttendanceResponse']>>,
   Check<Mismatch<T.TimetableEntry, Schemas['TimetableResponse']>>,
   Check<Mismatch<T.Payment, Schemas['PaymentResponse']>>,
   Check<Mismatch<T.PageResponse<T.User>, Schemas['PageResponseUserResponse']>>,
