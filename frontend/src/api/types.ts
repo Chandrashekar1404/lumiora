@@ -97,6 +97,21 @@ export type FinanceSummary = {
 }
 
 /** `monthlyCollections` covers 12 months, oldest first, and leaves out months without payments. */
+export type FinanceReport = {
+  /** Fee figures are as of today; payment figures belong to the period. */
+  summary: FinanceSummary
+  collectionsByMethod: { method: PaymentMethod; count: number; amount: number }[]
+}
+
+export type AttendanceReport = { summary: AttendanceSummary }
+
+export type LeadReport = {
+  totalLeads: number
+  byStatus: Partial<Record<LeadStatus, number>>
+  /** Share of converted among converted and lost leads; 0 when there are neither. */
+  conversionPercentage: number
+}
+
 export type FinanceDashboard = {
   summary: FinanceSummary
   monthlyCollections: { year: number; month: number; amount: number }[]
@@ -227,7 +242,7 @@ export type PageResponse<T> = {
   last: boolean
 }
 
-export type EnrollmentReport = { totalEnrollments: number }
+export type EnrollmentReport = { totalEnrollments: number; byStatus: Partial<Record<EnrollmentStatus, number>> }
 
 export type ExamStatus = 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED'
 

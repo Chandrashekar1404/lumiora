@@ -28,6 +28,7 @@ import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
 import { OrganizationsPage } from './pages/organizations/OrganizationsPage'
 import { ExamsPage } from './pages/exams/ExamsPage'
 import { MyExamsPage } from './pages/exams/MyExamsPage'
+import { ReportsPage } from './pages/reports/ReportsPage'
 import { ResultsPage } from './pages/exams/ResultsPage'
 import { EnrollmentsPage } from './pages/enrollments/EnrollmentsPage'
 import { MaterialsPage } from './pages/materials/MaterialsPage'
@@ -53,10 +54,12 @@ const dashboards: Record<Role, ReactNode> = {
 /** Pages that are built, by path: menu entries from `nav.ts` and pages below them. Other menu entries show a placeholder. */
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
   SUPER_ADMIN: {
+    reports: <ReportsPage />,
     organizations: <OrganizationsPage />,
     users: <UsersPage />,
   },
   ADMIN: {
+    reports: <ReportsPage />,
     attendance: <AttendancePage />,
     certificates: <CertificatesPage />,
     courses: <CoursesPage />,
@@ -95,6 +98,7 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     leads: <LeadsPage />,
   },
   ACCOUNTANT: {
+    reports: <ReportsPage />,
     fees: <FeesPage />,
     'fees/:feeId': <FeePage />,
     'fees/payments': <PaymentsPage />,

@@ -28,12 +28,11 @@ it('shows the unread notification count on the bell', async () => {
   expect(await screen.findByRole('link', { name: 'Notifications, 3 unread' })).toBeInTheDocument()
 })
 
-it('a menu entry opens its placeholder page and is marked current', async () => {
+it('a menu entry opens its page and is marked current', async () => {
   stubShellData()
   renderAt('/admin', signedIn('ADMIN'))
   await userEvent.click(within(sidebar()).getByRole('link', { name: /^Reports/ }))
   expect(screen.getByRole('heading', { level: 1, name: 'Reports' })).toBeInTheDocument()
-  expect(screen.getByText('Coming in a later step')).toBeInTheDocument()
   expect(within(sidebar()).getByRole('link', { name: /^Reports/ })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByTestId('where')).toHaveTextContent('/admin/reports')
 })
