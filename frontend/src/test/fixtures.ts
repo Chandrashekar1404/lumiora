@@ -1,4 +1,4 @@
-import type { DashboardOverview, LeadStats, Organization, PageResponse, User } from '../api/types'
+import type { Course, DashboardOverview, LeadStats, Organization, PageResponse, User } from '../api/types'
 
 /** A complete admin overview, as GET /api/dashboard/me returns it. */
 export const overview: DashboardOverview = {
@@ -31,6 +31,10 @@ export const makeUser = (extra: Partial<User> = {}): User => ({
 export const makeOrganization = (extra: Partial<Organization> = {}): Organization => ({
   id: 1, name: 'Demo Institute', code: 'DEMO', email: 'office@demo.in', phone: '0401234567', address: 'Hyderabad',
   active: true, createdAt: '2026-10-01T10:00:00', ...extra,
+})
+
+export const makeCourse = (extra: Partial<Course> = {}): Course => ({
+  id: 1, name: 'Full Stack Java', code: 'JAVA-FS', description: null, duration: '6 months', fee: 35000, active: true, ...extra,
 })
 
 /** `content` as one page of a longer list. */

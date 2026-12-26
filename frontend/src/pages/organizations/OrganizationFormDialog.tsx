@@ -2,10 +2,9 @@ import { createOrganization, updateOrganization } from '../../api/organizations'
 import type { Organization } from '../../api/types'
 import { useInvalidateAll } from '../../api/useInvalidateAll'
 import { Dialog, DialogFooter, Input, useToast } from '../../components/ui'
+import { changedFields } from '../../lib/changedFields'
 import { emailProblem } from '../../lib/contactRules'
 import { useForm } from '../../lib/useForm'
-
-const FIELDS = ['name', 'code', 'email', 'phone', 'address'] as const
 
 /** Adds an organization, or edits `organization`. */
 export function OrganizationFormDialog({ organization, onClose }: { organization?: Organization; onClose: () => void }) {
@@ -33,7 +32,7 @@ export function OrganizationFormDialog({ organization, onClose }: { organization
         const { name, code, email, phone, address } = values
         return createOrganization({ name, code, email: email || undefined, phone: phone || undefined, address: address || undefined })
       }
-      const changes = Object.fromEntries(FIELDS.filter(k => values[k] !== initial[k]).map(k => [k, values[k]]))
+      const changes = changedFields(initial, values)
       if (Object.keys(changes).length > 0) return updateOrganization(organization.id, changes)
     },
     onDone: v => {

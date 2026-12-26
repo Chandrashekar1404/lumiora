@@ -7,11 +7,10 @@ import { useAuth } from '../../auth/authContext'
 import { roleLabel, ROLES } from '../../auth/roles'
 import { PasswordInput } from '../../components/PasswordInput'
 import { Dialog, DialogFooter, Input, Select, useToast } from '../../components/ui'
+import { changedFields } from '../../lib/changedFields'
 import { emailProblem, phoneProblem } from '../../lib/contactRules'
 import { isValidPassword, PASSWORD_RULE } from '../../lib/password'
 import { useForm } from '../../lib/useForm'
-
-const EDITABLE = ['firstName', 'lastName', 'email', 'phone', 'role'] as const
 
 /** The roles the form may offer: only super admins create super admins, and nobody moves in or out of that role. */
 function rolesFor(isSuperAdmin: boolean, user?: User): Role[] {
@@ -60,7 +59,8 @@ export function UserFormDialog({ user, onClose }: { user?: User; onClose: () => 
           organizationId: needsOrganization(person.role) ? Number(organizationId) : undefined,
         })
       }
-      const changes = Object.fromEntries(EDITABLE.filter(k => person[k] !== initial[k]).map(k => [k, person[k]]))
+      const { firstName, lastName, email, phone, role } = initial
+      const changes = changedFields({ firstName, lastName, email, phone, role }, person)
       if (Object.keys(changes).length > 0) return updateUser(user.id, changes)
     },
     onDone: v => {

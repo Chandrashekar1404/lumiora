@@ -46,7 +46,7 @@ export function useForm<V extends Values>({ initial, validate, send, onDone, unt
       name,
       value: values[name],
       error: problems[name] ?? fieldErrors[name],
-      onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
         const { value } = e.target
         setValues(prev => ({ ...prev, [name]: value }))
       },

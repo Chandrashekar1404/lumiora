@@ -2,20 +2,20 @@ import { Pencil, Plus, Power, PowerOff, Users } from 'lucide-react'
 import { useState } from 'react'
 import { setOrganizationActive, useOrganizations } from '../../api/organizations'
 import type { Organization } from '../../api/types'
-import { useInvalidateAll } from '../../api/useInvalidateAll'
 import { roleHome } from '../../auth/roles'
+import { ActiveDialog } from '../../components/ActiveDialog'
 import { CardError } from '../../components/dashboard/CardError'
 import { IconButton, IconLink } from '../../components/IconButton'
 import { PageHeader } from '../../components/PageHeader'
 import { SearchBox } from '../../components/SearchBox'
 import { StackedCell } from '../../components/StackedCell'
-import { Badge, Button, Card, ConfirmDialog, EmptyState, Select, Table, useToast, type Column } from '../../components/ui'
+import { Badge, Button, Card, EmptyState, Select, Table, type Column } from '../../components/ui'
+import { activeOptions, knownValue } from '../../lib/activeFilter'
 import { countLabel } from '../../lib/format'
 import { useListParams } from '../../lib/useListParams'
 import { OrganizationFormDialog } from './OrganizationFormDialog'
 
 const FILTERS = ['search', 'status'] as const
-const statusOptions = [{ value: 'ACTIVE', label: 'Active' }, { value: 'INACTIVE', label: 'Inactive' }]
 
 /** The reply holds every organization, so filtering happens here. */
 function matches(o: Organization, search: string, status: string): boolean {
@@ -28,11 +28,9 @@ export function OrganizationsPage() {
   const organizations = useOrganizations()
   const { values, set, clear } = useListParams(FILTERS)
   const [open, setOpen] = useState<{ dialog: 'add' } | { dialog: 'edit' | 'active'; organization: Organization } | null>(null)
-  const toast = useToast()
-  const invalidateAll = useInvalidateAll()
   const close = () => setOpen(null)
 
-  const status = statusOptions.some(o => o.value === values.status) ? values.status : ''
+  const status = knownValue(values.status, activeOptions)
   const all = organizations.data
   const rows = (all ?? []).filter(o => matches(o, values.search, status))
 
@@ -70,7 +68,7 @@ export function OrganizationsPage() {
       <Card>
         <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_180px]">
           <SearchBox label="Search organizations" placeholder="Name or code" value={values.search} onChange={v => set('search', v)} />
-          <Select label="Status" hideLabel placeholder="Any status" options={statusOptions} value={status} onChange={e => set('status', e.target.value)} />
+          <Select label="Status" hideLabel placeholder="Any status" options={activeOptions} value={status} onChange={e => set('status', e.target.value)} />
         </div>
         {organizations.isError ? (
           <CardError onRetry={() => void organizations.refetch()} />
@@ -94,27 +92,16 @@ export function OrganizationsPage() {
 
       {open?.dialog === 'add' && <OrganizationFormDialog onClose={close} />}
       {open?.dialog === 'edit' && <OrganizationFormDialog organization={open.organization} onClose={close} />}
-      {open?.dialog === 'active' && <ActiveDialog organization={open.organization} onClose={close} onDone={message => { toast(message); void invalidateAll() }} />}
+      {open?.dialog === 'active' && (
+        <ActiveDialog
+          name={open.organization.name}
+          active={open.organization.active}
+          whenDeactivating={`Everyone in ${open.organization.name} will be signed out and can't sign in until you activate it again. Its records are kept.`}
+          whenActivating="Its active users can sign in again."
+          setActive={active => setOrganizationActive(open.organization.id, active)}
+          onClose={close}
+        />
+      )}
     </div>
-  )
-}
-
-function ActiveDialog({ organization: { id, name, active }, onClose, onDone }: { organization: Organization; onClose: () => void; onDone: (message: string) => void }) {
-  return (
-    <ConfirmDialog
-      title={`${active ? 'Deactivate' : 'Activate'} ${name}?`}
-      description={
-        active
-          ? `Everyone in ${name} will be signed out and can't sign in until you activate it again. Its records are kept.`
-          : `Its active users can sign in again.`
-      }
-      confirmLabel={active ? 'Deactivate' : 'Activate'}
-      danger={active}
-      onConfirm={async () => {
-        await setOrganizationActive(id, !active)
-        onDone(`${active ? 'Deactivated' : 'Activated'} ${name}`)
-      }}
-      onClose={onClose}
-    />
   )
 }

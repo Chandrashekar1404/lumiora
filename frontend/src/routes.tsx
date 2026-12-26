@@ -12,6 +12,7 @@ import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { AccountantDashboardPage } from './pages/accountant/AccountantDashboardPage'
+import { CoursesPage } from './pages/courses/CoursesPage'
 import { CounselorDashboardPage } from './pages/counselor/CounselorDashboardPage'
 import { StudentDashboardPage } from './pages/student/StudentDashboardPage'
 import { SuperAdminDashboardPage } from './pages/superAdmin/SuperAdminDashboardPage'
@@ -33,7 +34,8 @@ const dashboards: Record<Role, ReactNode> = {
 /** Menu pages that are built, by the path in `nav.ts`. The rest show a placeholder. */
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
   SUPER_ADMIN: { organizations: <OrganizationsPage />, users: <UsersPage /> },
-  ADMIN: { users: <UsersPage /> },
+  ADMIN: { courses: <CoursesPage />, users: <UsersPage /> },
+  COUNSELOR: { courses: <CoursesPage /> },
 }
 
 function HomeRedirect() {

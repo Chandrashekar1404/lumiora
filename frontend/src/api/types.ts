@@ -235,6 +235,17 @@ export type FeeAccount = {
   balanceAmount: number
 }
 
+/** GET /api/courses item. Only admins see inactive ones. */
+export type Course = {
+  id: number
+  name: string
+  code: string
+  description: string | null
+  duration: string | null
+  fee: number | null
+  active: boolean
+}
+
 /** GET /api/organizations item. */
 export type Organization = {
   id: number
