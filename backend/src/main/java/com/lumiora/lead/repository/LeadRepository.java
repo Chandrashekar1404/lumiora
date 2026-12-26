@@ -55,7 +55,10 @@ public interface LeadRepository extends JpaRepository<Lead, Long> {
             WHERE l.active = true
               AND (:organizationId IS NULL OR l.organization.id = :organizationId)
               AND (:counselorId IS NULL OR l.counselor.id = :counselorId)
-              AND (:unassigned = false OR l.counselor IS NULL)
+              AND (:unassigned = false
+                   OR (l.counselor IS NULL
+                       AND l.status <> com.lumiora.lead.entity.LeadStatus.CONVERTED
+                       AND l.status <> com.lumiora.lead.entity.LeadStatus.LOST))
               AND (:status IS NULL OR l.status = :status)
               AND (:source IS NULL OR l.source = :source)
               AND (:courseId IS NULL OR l.interestedCourse.id = :courseId)

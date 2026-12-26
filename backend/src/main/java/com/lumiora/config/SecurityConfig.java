@@ -107,6 +107,7 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.GET, "/api/batches/**")
                         .hasAnyRole(SUPER_ADMIN, ADMIN, TRAINER, COUNSELOR, ACCOUNTANT, TEAM_LEADER, TRAINER_QUALITY_MANAGER)
+                        .requestMatchers("/api/batches/*/trainer").hasAnyRole(SUPER_ADMIN, ADMIN, TRAINER_QUALITY_MANAGER)
                         .requestMatchers("/api/batches/**").hasAnyRole(SUPER_ADMIN, ADMIN)
 
                         .requestMatchers(HttpMethod.GET, "/api/enrollments/**")

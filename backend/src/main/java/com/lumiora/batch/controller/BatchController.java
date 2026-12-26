@@ -1,7 +1,9 @@
 package com.lumiora.batch.controller;
 
 import com.lumiora.batch.dto.BatchCreateRequest;
+import com.lumiora.batch.dto.BatchFilter;
 import com.lumiora.batch.dto.BatchResponse;
+import com.lumiora.batch.dto.BatchTrainerRequest;
 import com.lumiora.batch.dto.BatchUpdateRequest;
 import com.lumiora.batch.entity.BatchStatus;
 import com.lumiora.batch.service.BatchService;
@@ -52,6 +54,7 @@ public class BatchController {
     public ApiResponse<PageResponse<BatchResponse>> search(
             @RequestParam(required = false) Long courseId,
             @RequestParam(required = false) Long trainerId,
+            @RequestParam(defaultValue = "false") boolean unassigned,
             @RequestParam(required = false) BatchStatus status,
             @RequestParam(required = false) Boolean active,
             @RequestParam(required = false) String search,
@@ -61,7 +64,7 @@ public class BatchController {
             @RequestParam(required = false) String sort) {
 
         return ApiResponse.success("Batches fetched successfully", batchService.search(
-                organizationId, courseId, trainerId, status, active, PageRequests.search(search),
+                new BatchFilter(organizationId, courseId, trainerId, unassigned, status, active, PageRequests.search(search)),
                 PageRequests.of(page, size, sort, SORTABLE, Sort.by(Sort.Direction.DESC, "startDate"))));
     }
 
@@ -73,6 +76,12 @@ public class BatchController {
     @PutMapping("/{id}")
     public ApiResponse<BatchResponse> update(@PathVariable Long id, @Valid @RequestBody BatchUpdateRequest request) {
         return ApiResponse.success("Batch updated successfully", batchService.update(id, request));
+    }
+
+    @PutMapping("/{id}/trainer")
+    @Operation(summary = "Assign a trainer, or nobody")
+    public ApiResponse<BatchResponse> assignTrainer(@PathVariable Long id, @RequestBody BatchTrainerRequest request) {
+        return ApiResponse.success("Trainer assigned successfully", batchService.assignTrainer(id, request.trainerId()));
     }
 
     @DeleteMapping("/{id}")

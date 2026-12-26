@@ -61,6 +61,10 @@ public interface BatchRepository extends JpaRepository<Batch, Long> {
             WHERE (:organizationId IS NULL OR b.organization.id = :organizationId)
               AND (:courseId IS NULL OR b.course.id = :courseId)
               AND (:trainerId IS NULL OR b.trainer.id = :trainerId)
+              AND (:unassigned = false
+                   OR (b.trainer IS NULL AND b.active = true
+                       AND b.status <> com.lumiora.batch.entity.BatchStatus.COMPLETED
+                       AND b.status <> com.lumiora.batch.entity.BatchStatus.CANCELLED))
               AND (:status IS NULL OR b.status = :status)
               AND (:active IS NULL OR b.active = :active)
               AND (:search IS NULL
@@ -71,6 +75,7 @@ public interface BatchRepository extends JpaRepository<Batch, Long> {
             @Param("organizationId") Long organizationId,
             @Param("courseId") Long courseId,
             @Param("trainerId") Long trainerId,
+            @Param("unassigned") boolean unassigned,
             @Param("status") BatchStatus status,
             @Param("active") Boolean active,
             @Param("search") String search,

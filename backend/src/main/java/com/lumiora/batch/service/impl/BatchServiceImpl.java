@@ -1,5 +1,7 @@
 package com.lumiora.batch.service.impl;
 
+import com.lumiora.batch.dto.BatchFilter;
+import com.lumiora.timetable.repository.TimetableRepository;
 import com.lumiora.audit.entity.AuditAction;
 import com.lumiora.audit.service.AuditService;
 import com.lumiora.batch.dto.BatchCreateRequest;
@@ -27,14 +29,16 @@ import com.lumiora.service.UserService;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.format.TextStyle;
+import java.util.Locale;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -47,6 +51,7 @@ public class BatchServiceImpl implements BatchService {
     private final EnrollmentRepository enrollmentRepository;
     private final CourseService courseService;
     private final UserService userService;
+    private final TimetableRepository timetableRepository;
     private final CurrentUserService currentUserService;
     private final AuditService auditService;
     private final NotificationPublisher notificationPublisher;
@@ -101,16 +106,15 @@ public class BatchServiceImpl implements BatchService {
      */
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<BatchResponse> search(
-            Long organizationId, Long courseId, Long trainerId, BatchStatus status,
-            Boolean active, String search, Pageable pageable) {
+    public PageResponse<BatchResponse> search(BatchFilter filter, Pageable pageable) {
 
-        Long scope = currentUserService.readScope(organizationId);
+        Long scope = currentUserService.readScope(filter.organizationId());
         Long trainerFilter = currentUserService.hasRole(RoleConstants.TRAINER)
                 ? currentUserService.getCurrentUserId()
-                : trainerId;
+                : filter.trainerId();
 
-        Page<Batch> page = batchRepository.search(scope, courseId, trainerFilter, status, active, search, pageable);
+        Page<Batch> page = batchRepository.search(scope, filter.courseId(), trainerFilter, filter.unassigned(),
+                filter.status(), filter.active(), filter.search(), pageable);
         Map<Long, Long> counts = enrolledCounts(page.getContent());
         return PageResponse.of(page, batch -> BatchResponse.from(batch, counts.getOrDefault(batch.getId(), 0L)));
     }
@@ -167,7 +171,7 @@ public class BatchServiceImpl implements BatchService {
         if (Boolean.TRUE.equals(request.getClearTrainer())) {
             batch.setTrainer(null);
         } else if (request.getTrainerId() != null) {
-            batch.setTrainer(userService.requireActiveMember(request.getTrainerId(), organizationId, RoleConstants.TRAINER));
+            setTrainer(batch, request.getTrainerId());
         }
         if (request.getStatus() != null) {
             batch.setStatus(request.getStatus());
@@ -178,10 +182,25 @@ public class BatchServiceImpl implements BatchService {
 
         auditService.log(AuditAction.UPDATE, ENTITY, id, organizationId, "Updated batch");
 
-        User newTrainer = batch.getTrainer();
-        if (newTrainer != null && (previousTrainer == null || !Objects.equals(previousTrainer.getId(), newTrainer.getId()))) {
-            notifyTrainerAssigned(newTrainer, batch);
+        notifyIfNewTrainer(batch, previousTrainer);
+        return BatchResponse.from(batch, enrolledCount(id));
+    }
+
+    @Override
+    public BatchResponse assignTrainer(Long id, Long trainerId) {
+        Batch batch = findScoped(id);
+        if (!batch.isActive() || batch.getStatus() == BatchStatus.COMPLETED || batch.getStatus() == BatchStatus.CANCELLED) {
+            throw new ConflictException("Only upcoming and ongoing batches can be given to a trainer");
         }
+        User previousTrainer = batch.getTrainer();
+        if (trainerId == null) {
+            batch.setTrainer(null);
+        } else {
+            setTrainer(batch, trainerId);
+        }
+        auditService.log(AuditAction.UPDATE, ENTITY, id, batch.getOrganization().getId(),
+                trainerId == null ? "Trainer taken off" : "Trainer assigned: " + batch.getTrainer().getFullName());
+        notifyIfNewTrainer(batch, previousTrainer);
         return BatchResponse.from(batch, enrolledCount(id));
     }
 
@@ -236,6 +255,24 @@ public class BatchServiceImpl implements BatchService {
         List<Long> ids = batches.stream().map(Batch::getId).toList();
         return enrollmentRepository.countByBatchIdsAndStatus(ids, EnrollmentStatus.ENROLLED).stream()
                 .collect(java.util.stream.Collectors.toMap(row -> (Long) row[0], row -> (Long) row[1]));
+    }
+
+    /** The trainer must be an active trainer of the batch's organization and free at its class times. */
+    private void setTrainer(Batch batch, Long trainerId) {
+        User trainer = userService.requireActiveMember(trainerId, batch.getOrganization().getId(), RoleConstants.TRAINER);
+        timetableRepository.findClashes(batch.getId(), trainerId, Limit.of(1)).stream().findFirst().ifPresent(clash -> {
+            throw new ConflictException(trainer.getFullName() + " already teaches " + clash.getBatch().getName() + " on "
+                    + clash.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+                    + " from " + clash.getStartTime() + " to " + clash.getEndTime());
+        });
+        batch.setTrainer(trainer);
+    }
+
+    private void notifyIfNewTrainer(Batch batch, User previousTrainer) {
+        User trainer = batch.getTrainer();
+        if (trainer != null && (previousTrainer == null || !previousTrainer.getId().equals(trainer.getId()))) {
+            notifyTrainerAssigned(trainer, batch);
+        }
     }
 
     private void notifyTrainerAssigned(User trainer, Batch batch) {

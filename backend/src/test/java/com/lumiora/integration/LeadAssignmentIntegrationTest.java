@@ -148,8 +148,10 @@ class LeadAssignmentIntegrationTest extends IntegrationTestBase {
     }
 
     @Test
-    void unassignedLeadsCanBeListed() throws Exception {
+    void openLeadsWithoutACounselorCanBeListed() throws Exception {
         lead(organization, counselor);
+        lead(organization, null).changeStatus(LeadStatus.LOST);
+        leadRepository.flush();
         Lead free = lead(organization, null);
 
         getAs(leader, "/api/leads?unassigned=true")

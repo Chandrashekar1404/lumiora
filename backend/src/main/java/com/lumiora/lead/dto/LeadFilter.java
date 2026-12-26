@@ -7,7 +7,10 @@ import lombok.Builder;
 
 import java.time.LocalDate;
 
-/** What to list; empty fields do not narrow the result. {@code followUpBy} keeps open leads due by that day. */
+/**
+ * What to list; empty fields do not narrow the result. {@code followUpBy} keeps open leads due by that day,
+ * {@code unassigned} open leads without a counselor.
+ */
 @Builder
 public record LeadFilter(
         Long organizationId,
