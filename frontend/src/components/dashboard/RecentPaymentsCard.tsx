@@ -7,10 +7,19 @@ import { CardError } from './CardError'
 import { CardLink } from './CardLink'
 
 const columns: Column<Payment>[] = [
-  { key: 'receipt', header: 'Receipt', render: p => p.receiptNumber, mono: true, width: 152 },
+  {
+    key: 'receipt',
+    header: 'Receipt',
+    width: 152,
+    render: p => (
+      <>
+        <div className="truncate font-mono text-[13px]" title={p.receiptNumber}>{p.receiptNumber}</div>
+        <div className="truncate text-xs text-ink-muted">{paymentMethodLabel[p.paymentMethod]}</div>
+      </>
+    ),
+  },
   { key: 'student', header: 'Student', render: p => p.studentName },
-  { key: 'amount', header: 'Amount', render: p => formatMoney(p.amount), align: 'right', width: 88 },
-  { key: 'method', header: 'Method', render: p => paymentMethodLabel[p.paymentMethod], width: 118 },
+  { key: 'amount', header: 'Amount', render: p => formatMoney(p.amount), align: 'right', width: 124 },
   {
     key: 'status',
     header: 'Status',
@@ -35,7 +44,7 @@ export function RecentPaymentsCard({ today, to }: { today: Date; to: string }) {
           rows={payments.data ?? []}
           getRowKey={p => p.id}
           loading={payments.isPending}
-          minWidth={600}
+          minWidth={540}
           empty={<EmptyState title="No payments yet" />}
         />
       )}
