@@ -28,3 +28,27 @@ export function createUser(body: Schemas['UserCreateRequest']): Promise<User> {
 export function updateUser(id: number, body: Schemas['UserUpdateRequest']): Promise<User> {
   return api(`/api/users/${id}`, { method: 'PUT', json: body })
 }
+
+/** Ends the user's sessions too. Their records are kept; the backend never deletes a user. */
+export function deactivateUser(id: number): Promise<void> {
+  return api(`/api/users/${id}`, { method: 'DELETE' })
+}
+
+export function activateUser(id: number): Promise<void> {
+  return api(`/api/users/${id}/activate`, { method: 'PUT' })
+}
+
+/** Lifts a lockout after failed sign-ins, or the status Locked. */
+export function unlockUser(id: number): Promise<void> {
+  return api(`/api/users/${id}/unlock`, { method: 'POST' })
+}
+
+/** Succeeds even if no email goes out: the backend skips inactive users, and only logs it while mail is off. */
+export function sendPasswordReset(id: number): Promise<void> {
+  return api(`/api/users/${id}/send-password-reset`, { method: 'POST' })
+}
+
+export function setUserPassword(id: number, newPassword: string): Promise<void> {
+  const body: Schemas['AdminSetPasswordRequest'] = { newPassword }
+  return api(`/api/users/${id}/password`, { method: 'PUT', json: body })
+}
