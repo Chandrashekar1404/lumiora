@@ -41,7 +41,8 @@ export function Dialog({ title, description, onClose, busy = false, children }: 
       // The browser can close a dialog without asking (Escape twice). A close event from our own cleanup finds it gone or open again.
       onClose={() => ref.current && !ref.current.open && onClose()}
       onMouseDown={e => e.target === e.currentTarget && !busy && onClose()}
-      className="shell-fade m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-120 overflow-y-auto rounded-lg border border-line bg-surface text-ink shadow-lg backdrop:bg-ink/30"
+      // Text settings are reset because a dialog inherits them from where it is written, e.g. a table cell.
+      className="shell-fade m-auto text-left font-sans text-sm whitespace-normal max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-120 overflow-y-auto rounded-lg border border-line bg-surface text-ink shadow-lg backdrop:bg-ink/30"
     >
       <div className="p-5 sm:p-6">
         <header className="flex items-start justify-between gap-3">
