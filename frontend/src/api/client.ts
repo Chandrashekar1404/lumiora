@@ -28,16 +28,16 @@ export function configureClient(options: { onSessionExpired: () => void }): void
   onSessionExpired = options.onSessionExpired
 }
 
-async function send<T>(path: string, init: ApiInit): Promise<T> {
+/** The bare response; throws only when the server cannot be reached. */
+async function request(path: string, init: ApiInit): Promise<Response> {
   const { json, auth = true, headers, ...rest } = init
   const h = new Headers(headers)
   if (json !== undefined) h.set('Content-Type', 'application/json')
   const access = tokens.getAccess()
   if (auth && access) h.set('Authorization', `Bearer ${access}`)
 
-  let response: Response
   try {
-    response = await fetch(`${BASE_URL}${path}`, {
+    return await fetch(`${BASE_URL}${path}`, {
       ...rest,
       headers: h,
       body: json !== undefined ? JSON.stringify(json) : rest.body,
@@ -45,7 +45,9 @@ async function send<T>(path: string, init: ApiInit): Promise<T> {
   } catch {
     throw new ApiError(0, NETWORK_MESSAGE)
   }
+}
 
+async function readEnvelope<T>(response: Response): Promise<T> {
   const envelope = (await response.json().catch(() => null)) as ApiEnvelope<T> | null
   if (!response.ok || !envelope || envelope.success === false) {
     throw new ApiError(
@@ -55,6 +57,10 @@ async function send<T>(path: string, init: ApiInit): Promise<T> {
     )
   }
   return envelope.data as T
+}
+
+async function send<T>(path: string, init: ApiInit): Promise<T> {
+  return readEnvelope<T>(await request(path, init))
 }
 
 // One refresh at a time: the backend revokes every session of a user
@@ -84,11 +90,11 @@ export function refreshSession(): Promise<AuthResponse> {
   return inflight
 }
 
-/** Calls the backend and returns the envelope's data; refreshes the session once on a 401. */
-export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
+/** Runs `attempt`, and once more after refreshing the session if the answer was a 401. */
+async function withRefresh<T>(path: string, init: ApiInit, attempt: () => Promise<T>): Promise<T> {
   const sentWith = tokens.getAccess()
   try {
-    return await send<T>(path, init)
+    return await attempt()
   } catch (err) {
     const canRefresh =
       err instanceof ApiError &&
@@ -99,6 +105,19 @@ export async function api<T>(path: string, init: ApiInit = {}): Promise<T> {
     if (!canRefresh) throw err
     // Another request may already have refreshed while this one was in flight.
     if (tokens.getAccess() === sentWith) await refreshSession()
-    return send<T>(path, init)
+    return attempt()
   }
+}
+
+/** Calls the backend and returns the envelope's data; refreshes the session once on a 401. */
+export function api<T>(path: string, init: ApiInit = {}): Promise<T> {
+  return withRefresh(path, init, () => send<T>(path, init))
+}
+
+/** Loads a file, which comes without an envelope. A refusal still has one. */
+export function apiBlob(path: string): Promise<Blob> {
+  return withRefresh(path, {}, async () => {
+    const response = await request(path, {})
+    return response.ok ? response.blob() : readEnvelope<Blob>(response)
+  })
 }

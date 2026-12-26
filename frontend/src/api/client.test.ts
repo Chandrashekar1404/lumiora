@@ -1,4 +1,4 @@
-import { api, ApiError, configureClient, refreshSession } from './client'
+import { api, apiBlob, ApiError, configureClient, refreshSession } from './client'
 import { tokens } from '../auth/tokens'
 import type { AuthResponse } from './types'
 
@@ -161,4 +161,29 @@ it('a network failure during refresh keeps the refresh token', async () => {
   await expect(api('/api/x')).rejects.toMatchObject({ status: 0 })
   expect(tokens.getRefresh()).toBe('refresh-0')
   expect(onSessionExpired).not.toHaveBeenCalled()
+})
+
+describe('apiBlob', () => {
+  const pdf = () => new Response('%PDF-1.7', { status: 200, headers: { 'Content-Type': 'application/pdf' } })
+
+  it('returns the file and sends the bearer token', async () => {
+    tokens.set('access-0', 'refresh-0')
+    fetchMock.mockResolvedValue(pdf())
+    const blob = await apiBlob('/api/file')
+    expect(blob.size).toBe(8)
+    expect(header(fetchMock.mock.calls[0], 'Authorization')).toBe('Bearer access-0')
+  })
+
+  it('a download with an expired token refreshes once and succeeds', async () => {
+    tokens.set('access-0', 'refresh-0')
+    fetchMock.mockResolvedValueOnce(fail(401, 'Expired')).mockResolvedValueOnce(ok(authResponse(1))).mockResolvedValueOnce(pdf())
+    expect((await apiBlob('/api/file')).size).toBe(8)
+    expect(fetchMock.mock.calls.map(url)).toEqual([`${BASE}/api/file`, `${BASE}/api/auth/refresh`, `${BASE}/api/file`])
+    expect(header(fetchMock.mock.calls[2], 'Authorization')).toBe('Bearer access-1')
+  })
+
+  it("throws the backend's reason for a refusal", async () => {
+    fetchMock.mockResolvedValue(fail(409, 'Revoked certificates cannot be downloaded'))
+    await expect(apiBlob('/api/file')).rejects.toMatchObject({ status: 409, message: 'Revoked certificates cannot be downloaded' })
+  })
 })

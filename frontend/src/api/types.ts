@@ -298,6 +298,34 @@ export type Material = {
   courseName: string | null
 }
 
+export type CertificateStatus = 'ISSUED' | 'REVOKED'
+
+/** The lists leave out revoked certificates. */
+export type Certificate = {
+  id: number
+  certificateNumber: string
+  issueDate: string
+  achievement: string | null
+  enrollmentId: number
+  studentId: number
+  studentName: string
+  studentEmail: string
+  courseName: string
+  batchName: string
+}
+
+/** What anyone with the number may see. */
+export type CertificateVerification = {
+  certificateNumber: string
+  valid: boolean
+  status: CertificateStatus
+  studentName: string
+  courseName: string | null
+  organizationName: string | null
+  issueDate: string
+  achievement: string | null
+}
+
 /** GET /api/leads item. */
 export type Lead = {
   id: number
