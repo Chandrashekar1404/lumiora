@@ -171,7 +171,7 @@ public class ReportServiceImpl implements ReportService {
             case "leads" -> {
                 requireNotAccountantOnly(dataset);
                 csv.append("created_at,first_name,last_name,email,phone,source,status,course,counselor\n");
-                for (Lead l : leadRepository.search(scope, null, null, null, null, null, null, all).getContent()) {
+                for (Lead l : leadRepository.search(scope, null, false, null, null, null, null, null, all).getContent()) {
                     if ((from != null && l.getCreatedAt() != null && l.getCreatedAt().toLocalDate().isBefore(from))
                             || (to != null && l.getCreatedAt() != null && l.getCreatedAt().toLocalDate().isAfter(to))) {
                         continue;

@@ -3,7 +3,9 @@ package com.lumiora.lead.controller;
 import com.lumiora.common.web.PageRequests;
 import com.lumiora.dto.response.ApiResponse;
 import com.lumiora.dto.response.PageResponse;
+import com.lumiora.lead.dto.LeadAssignRequest;
 import com.lumiora.lead.dto.LeadCreateRequest;
+import com.lumiora.lead.dto.LeadFilter;
 import com.lumiora.lead.dto.LeadResponse;
 import com.lumiora.lead.dto.LeadStatsResponse;
 import com.lumiora.lead.dto.LeadUpdateRequest;
@@ -57,6 +59,7 @@ public class LeadController {
             @RequestParam(required = false) LeadSource source,
             @RequestParam(required = false) Long courseId,
             @RequestParam(required = false) Long counselorId,
+            @RequestParam(defaultValue = "false") boolean unassigned,
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) Integer page,
@@ -64,7 +67,8 @@ public class LeadController {
             @RequestParam(required = false) String sort) {
 
         return ApiResponse.success("Leads fetched successfully", leadService.search(
-                organizationId, counselorId, status, source, courseId, null, PageRequests.search(search),
+                LeadFilter.builder().organizationId(organizationId).counselorId(counselorId).unassigned(unassigned)
+                        .status(status).source(source).courseId(courseId).search(PageRequests.search(search)).build(),
                 PageRequests.of(page, size, sort, SORTABLE, Sort.by(Sort.Direction.DESC, "createdAt"))));
     }
 
@@ -76,7 +80,7 @@ public class LeadController {
             @RequestParam(required = false) Integer size) {
 
         return ApiResponse.success("Follow-ups fetched successfully", leadService.search(
-                null, null, null, null, null, date != null ? date : LocalDate.now(), null,
+                LeadFilter.builder().followUpBy(date != null ? date : LocalDate.now()).build(),
                 PageRequests.of(page, size, Sort.by("followUpDate"))));
     }
 
@@ -91,6 +95,12 @@ public class LeadController {
     @GetMapping("/{id}")
     public ApiResponse<LeadResponse> get(@PathVariable Long id) {
         return ApiResponse.success("Lead fetched successfully", leadService.get(id));
+    }
+
+    @PutMapping("/assignment")
+    @Operation(summary = "Assign leads to a counselor, or to nobody; all of them or none")
+    public ApiResponse<Integer> assign(@Valid @RequestBody LeadAssignRequest request) {
+        return ApiResponse.success("Leads assigned successfully", leadService.assign(request));
     }
 
     @PutMapping("/{id}")

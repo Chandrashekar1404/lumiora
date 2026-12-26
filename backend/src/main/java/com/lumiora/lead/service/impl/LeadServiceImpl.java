@@ -1,5 +1,7 @@
 package com.lumiora.lead.service.impl;
 
+import com.lumiora.lead.dto.LeadFilter;
+import com.lumiora.lead.dto.LeadAssignRequest;
 import com.lumiora.audit.entity.AuditAction;
 import com.lumiora.audit.service.AuditService;
 import com.lumiora.common.constants.RoleConstants;
@@ -35,6 +37,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -73,13 +76,12 @@ public class LeadServiceImpl implements LeadService {
         lead.setNotes(request.getNotes());
         lead.setFollowUpDate(request.getFollowUpDate());
         lead.setSource(request.getSource());
-        lead.setStatus(LeadStatus.NEW);
         lead.setActive(true);
         lead.setOrganization(organization);
         if (request.getCourseId() != null) {
             lead.setInterestedCourse(courseService.requireInOrganization(request.getCourseId(), organizationId));
         }
-        lead.setCounselor(resolveCounselor(request.getCounselorId(), organizationId));
+        lead.assignTo(resolveCounselor(request.getCounselorId(), organizationId));
 
         Lead saved = leadRepository.save(lead);
         auditService.log(AuditAction.CREATE, ENTITY, saved.getId(), organizationId,
@@ -90,14 +92,12 @@ public class LeadServiceImpl implements LeadService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<LeadResponse> search(
-            Long organizationId, Long counselorId, LeadStatus status, LeadSource source, Long courseId,
-            LocalDate followUpBy, String search, Pageable pageable) {
-
-        Long scope = currentUserService.readScope(organizationId);
-        Long counselorFilter = isCounselor() ? currentUserService.getCurrentUserId() : counselorId;
+    public PageResponse<LeadResponse> search(LeadFilter filter, Pageable pageable) {
+        Long scope = currentUserService.readScope(filter.organizationId());
+        Long counselorFilter = isCounselor() ? currentUserService.getCurrentUserId() : filter.counselorId();
         return PageResponse.of(
-                leadRepository.search(scope, counselorFilter, status, source, courseId, followUpBy, search, pageable),
+                leadRepository.search(scope, counselorFilter, filter.unassigned(), filter.status(), filter.source(),
+                        filter.courseId(), filter.followUpBy(), filter.search(), pageable),
                 LeadResponse::from);
     }
 
@@ -154,12 +154,10 @@ public class LeadServiceImpl implements LeadService {
             if (request.getStatus() == LeadStatus.CONVERTED) {
                 throw new BadRequestException("Use POST /api/leads/{id}/convert to convert a lead");
             }
+            lead.changeStatus(request.getStatus());
             if (request.getStatus() == LeadStatus.LOST) {
                 lead.setLostReason(request.getLostReason());
-            } else {
-                lead.setLostReason(null);
             }
-            lead.setStatus(request.getStatus());
         } else if (request.getLostReason() != null && lead.getStatus() == LeadStatus.LOST) {
             lead.setLostReason(request.getLostReason());
         }
@@ -170,13 +168,37 @@ public class LeadServiceImpl implements LeadService {
             if (isCounselor() && !request.getCounselorId().equals(currentUserService.getCurrentUserId())) {
                 throw new ForbiddenException("Counselors cannot reassign leads to other counselors");
             }
-            lead.setCounselor(userService.requireActiveMember(
+            lead.assignTo(userService.requireActiveMember(
                     request.getCounselorId(), organizationId, RoleConstants.COUNSELOR));
         }
 
         auditService.log(AuditAction.UPDATE, ENTITY, id, organizationId, "Lead updated (status " + lead.getStatus() + ")");
         notifyCounselorAssigned(lead, previousCounselor);
         return LeadResponse.from(lead);
+    }
+
+    @Override
+    public int assign(LeadAssignRequest request) {
+        List<Lead> leads = leadRepository.findActiveForUpdate(request.leadIds());
+        if (leads.size() < request.leadIds().size()) {
+            throw new ResourceNotFoundException("Some of these leads no longer exist. No leads were assigned.");
+        }
+        Long organizationId = leads.getFirst().getOrganization().getId();
+        for (Lead lead : leads) {
+            requireAssignable(lead, organizationId);
+        }
+        User counselor = request.counselorId() == null
+                ? null
+                : userService.requireActiveMember(request.counselorId(), organizationId, RoleConstants.COUNSELOR);
+
+        List<Lead> changed = leads.stream().filter(lead -> !lead.isAssignedTo(counselor)).toList();
+        for (Lead lead : changed) {
+            lead.assignTo(counselor);
+            auditService.log(AuditAction.UPDATE, ENTITY, lead.getId(), organizationId,
+                    counselor == null ? "Lead taken from its counselor" : "Lead assigned to " + counselor.getFullName());
+        }
+        notifyAssigned(counselor, changed);
+        return changed.size();
     }
 
     @Override
@@ -252,19 +274,39 @@ public class LeadServiceImpl implements LeadService {
                 : userService.requireActiveMember(counselorId, organizationId, RoleConstants.COUNSELOR);
     }
 
+    private void requireAssignable(Lead lead, Long organizationId) {
+        currentUserService.assertInScope(lead.getOrganization(),
+                "Some of these leads no longer exist. No leads were assigned.");
+        if (!organizationId.equals(lead.getOrganization().getId())) {
+            throw new BadRequestException("Choose leads of one organization");
+        }
+        if (lead.getStatus() == LeadStatus.CONVERTED) {
+            throw new ConflictException(lead.getFullName() + " is already converted. No leads were assigned.");
+        }
+        if (lead.getStatus() == LeadStatus.LOST) {
+            throw new ConflictException(lead.getFullName() + " is marked lost. No leads were assigned.");
+        }
+    }
+
     private void notifyCounselorAssigned(Lead lead, User previousCounselor) {
-        User counselor = lead.getCounselor();
-        if (counselor == null || Objects.equals(counselor.getId(), currentUserService.getCurrentUserId())) {
+        if (!lead.isAssignedTo(previousCounselor)) {
+            notifyAssigned(lead.getCounselor(), List.of(lead));
+        }
+    }
+
+    /** One message, however many leads. Nobody is told about what they did themselves. */
+    private void notifyAssigned(User counselor, List<Lead> leads) {
+        if (counselor == null || leads.isEmpty() || counselor.getId().equals(currentUserService.getCurrentUserId())) {
             return;
         }
-        if (previousCounselor != null && previousCounselor.getId().equals(counselor.getId())) {
-            return;
-        }
-        notificationPublisher.notify(counselor, NotificationType.LEAD,
-                "New lead assigned: " + lead.getFirstName(),
-                "Lead " + lead.getFirstName() + (lead.getLastName() != null ? " " + lead.getLastName() : "")
-                        + " (" + lead.getPhone() + ") has been assigned to you.",
-                false);
+        Lead first = leads.getFirst();
+        String title = leads.size() == 1
+                ? "New lead assigned: " + first.getFirstName()
+                : leads.size() + " new leads assigned";
+        String message = leads.size() == 1
+                ? "Lead " + first.getFullName() + " (" + first.getPhone() + ") has been assigned to you."
+                : leads.size() + " leads have been assigned to you. You will find them under Leads.";
+        notificationPublisher.notify(counselor, NotificationType.LEAD, title, message, false);
     }
 
     private boolean isCounselor() {

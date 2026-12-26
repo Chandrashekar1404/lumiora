@@ -1,27 +1,20 @@
 package com.lumiora.integration;
 
 import com.lumiora.batch.entity.Batch;
-import com.lumiora.course.entity.Course;
 import com.lumiora.entity.auth.User;
 import com.lumiora.lead.entity.Lead;
-import com.lumiora.lead.entity.LeadSource;
-import com.lumiora.lead.repository.LeadRepository;
 import com.lumiora.organization.entity.Organization;
 import com.lumiora.timetable.entity.TimetableEntry;
-import com.lumiora.timetable.repository.TimetableRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 
 import java.time.DayOfWeek;
-import java.time.LocalTime;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
@@ -48,11 +41,6 @@ class TeamRolesAccessIntegrationTest extends IntegrationTestBase {
             "GET /api/certificates", "POST /api/certificates", "POST /api/courses", "PUT /api/courses/1",
             "POST /api/batches", "PUT /api/batches/1", "POST /api/timetable", "PUT /api/timetable/1",
             "POST /api/notifications/broadcast");
-
-    @Autowired
-    private LeadRepository leadRepository;
-    @Autowired
-    private TimetableRepository timetableRepository;
 
     private Organization organization;
 
@@ -105,9 +93,9 @@ class TeamRolesAccessIntegrationTest extends IntegrationTestBase {
     @Test
     void aTqmSeesEveryBatchAndClassButCannotEditThem() throws Exception {
         Batch batch = batch(course(organization, "1000"), user("TRAINER", organization), 10);
-        TimetableEntry shown = timetableEntry(batch, true);
-        timetableEntry(batch, false);
-        timetableEntry(batch(course(organization(), "1000"), null, 10), true);
+        TimetableEntry shown = timetableEntry(batch, DayOfWeek.MONDAY, true);
+        timetableEntry(batch, DayOfWeek.MONDAY, false);
+        timetableEntry(batch(course(organization(), "1000"), null, 10), DayOfWeek.MONDAY, true);
         String token = login(user(TQM, organization));
 
         getAs(token, "/api/batches").andExpect(jsonPath("$.data.content[*].id").value(batch.getId().intValue()));
@@ -165,26 +153,5 @@ class TeamRolesAccessIntegrationTest extends IntegrationTestBase {
         postAs(login(user("ADMIN", organization)), json("organizationId", organization.getId(), "targetRole", TEAM_LEADER,
                 "title", "Hello", "message", "Welcome", "type", "ANNOUNCEMENT"), "/api/notifications/broadcast")
                 .andExpect(status().is2xxSuccessful());
-    }
-
-    private Lead lead(Organization organization, User counselor) {
-        Lead lead = new Lead();
-        lead.setFirstName("Rahul");
-        lead.setPhone(String.valueOf(ThreadLocalRandom.current().nextLong(6_000_000_000L, 9_999_999_999L)));
-        lead.setSource(LeadSource.WEBSITE);
-        lead.setOrganization(organization);
-        lead.setCounselor(counselor);
-        return leadRepository.saveAndFlush(lead);
-    }
-
-    private TimetableEntry timetableEntry(Batch batch, boolean active) {
-        TimetableEntry entry = new TimetableEntry();
-        entry.setOrganization(batch.getOrganization());
-        entry.setBatch(batch);
-        entry.setDayOfWeek(DayOfWeek.MONDAY);
-        entry.setStartTime(LocalTime.of(9, 0));
-        entry.setEndTime(LocalTime.of(10, 0));
-        entry.setActive(active);
-        return timetableRepository.saveAndFlush(entry);
     }
 }

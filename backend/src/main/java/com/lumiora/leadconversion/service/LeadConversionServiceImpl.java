@@ -125,7 +125,7 @@ public class LeadConversionServiceImpl implements LeadConversionService {
                 !Boolean.FALSE.equals(request.createFeeAccount()),
                 request.feeDiscount(), request.feeDueDate());
 
-        lead.setStatus(LeadStatus.CONVERTED);
+        lead.changeStatus(LeadStatus.CONVERTED);
         lead.setConvertedStudent(student);
         lead.setConvertedAt(LocalDateTime.now());
 

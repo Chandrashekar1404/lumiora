@@ -1,29 +1,30 @@
 package com.lumiora.lead.service;
 
 import com.lumiora.dto.response.PageResponse;
+import com.lumiora.lead.dto.LeadAssignRequest;
 import com.lumiora.lead.dto.LeadCreateRequest;
+import com.lumiora.lead.dto.LeadFilter;
 import com.lumiora.lead.dto.LeadResponse;
 import com.lumiora.lead.dto.LeadStatsResponse;
 import com.lumiora.lead.dto.LeadUpdateRequest;
 import com.lumiora.lead.entity.Lead;
-import com.lumiora.lead.entity.LeadSource;
-import com.lumiora.lead.entity.LeadStatus;
 
 import org.springframework.data.domain.Pageable;
 
-import java.time.LocalDate;
 
 public interface LeadService {
 
     LeadResponse create(LeadCreateRequest request);
 
-    PageResponse<LeadResponse> search(
-            Long organizationId, Long counselorId, LeadStatus status, LeadSource source, Long courseId,
-            LocalDate followUpBy, String search, Pageable pageable);
+    /** Counselors only ever get their own leads, whatever the filter says. */
+    PageResponse<LeadResponse> search(LeadFilter filter, Pageable pageable);
 
     LeadResponse get(Long id);
 
     LeadResponse update(Long id, LeadUpdateRequest request);
+
+    /** Assigns all the leads or, if one of them cannot be, none. Returns how many changed counselor. */
+    int assign(LeadAssignRequest request);
 
     void deactivate(Long id);
 

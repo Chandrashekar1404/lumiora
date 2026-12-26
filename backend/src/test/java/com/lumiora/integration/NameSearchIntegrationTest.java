@@ -4,13 +4,10 @@ import com.lumiora.batch.entity.Batch;
 import com.lumiora.entity.auth.User;
 import com.lumiora.lead.entity.Lead;
 import com.lumiora.lead.entity.LeadSource;
-import com.lumiora.lead.entity.LeadStatus;
-import com.lumiora.lead.repository.LeadRepository;
 import com.lumiora.organization.entity.Organization;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -21,9 +18,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** People are looked up by the name staff see on screen: first and last name together. */
 class NameSearchIntegrationTest extends IntegrationTestBase {
-
-    @Autowired
-    private LeadRepository leadRepository;
 
     private Organization organization;
     private String adminToken;
@@ -146,7 +140,6 @@ class NameSearchIntegrationTest extends IntegrationTestBase {
         lead.setLastName(lastName);
         lead.setPhone(String.valueOf(ThreadLocalRandom.current().nextLong(6_000_000_000L, 9_999_999_999L)));
         lead.setSource(LeadSource.values()[0]);
-        lead.setStatus(LeadStatus.NEW);
         lead.setActive(true);
         lead.setOrganization(organization);
         leadRepository.saveAndFlush(lead);

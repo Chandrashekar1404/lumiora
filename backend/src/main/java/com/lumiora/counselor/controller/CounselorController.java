@@ -9,6 +9,7 @@ import com.lumiora.dto.response.PageResponse;
 import com.lumiora.dto.user.UserResponse;
 import com.lumiora.entity.auth.User;
 import com.lumiora.entity.auth.UserStatus;
+import com.lumiora.lead.dto.LeadFilter;
 import com.lumiora.lead.dto.LeadResponse;
 import com.lumiora.lead.dto.LeadStatsResponse;
 import com.lumiora.lead.entity.LeadStatus;
@@ -81,7 +82,7 @@ public class CounselorController {
 
         User counselor = staffDirectoryService.requireViewable(ROLE, id);
         return ApiResponse.success("Counselor leads fetched successfully", leadService.search(
-                counselor.getOrganization().getId(), id, status, null, null, null, null,
+                LeadFilter.builder().organizationId(counselor.getOrganization().getId()).counselorId(id).status(status).build(),
                 PageRequests.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"))));
     }
 

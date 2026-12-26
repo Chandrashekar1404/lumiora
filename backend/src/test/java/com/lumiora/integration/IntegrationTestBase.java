@@ -9,10 +9,16 @@ import com.lumiora.course.entity.Course;
 import com.lumiora.course.repository.CourseRepository;
 import com.lumiora.entity.auth.User;
 import com.lumiora.entity.auth.UserStatus;
+import com.lumiora.lead.entity.Lead;
+import com.lumiora.lead.entity.LeadSource;
+import com.lumiora.lead.repository.LeadRepository;
 import com.lumiora.organization.entity.Organization;
 import com.lumiora.organization.repository.OrganizationRepository;
 import com.lumiora.repository.RoleRepository;
 import com.lumiora.repository.UserRepository;
+
+import com.lumiora.timetable.entity.TimetableEntry;
+import com.lumiora.timetable.repository.TimetableRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +35,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.concurrent.ThreadLocalRandom;
@@ -66,6 +73,10 @@ public abstract class IntegrationTestBase {
     protected CourseRepository courseRepository;
     @Autowired
     protected BatchRepository batchRepository;
+    @Autowired
+    protected LeadRepository leadRepository;
+    @Autowired
+    protected TimetableRepository timetableRepository;
     @Autowired
     protected PasswordEncoder passwordEncoder;
 
@@ -136,6 +147,28 @@ public abstract class IntegrationTestBase {
         batch.setCourse(course);
         batch.setTrainer(trainer);
         return batchRepository.save(batch);
+    }
+
+    protected Lead lead(Organization organization, User counselor) {
+        Lead lead = new Lead();
+        lead.setFirstName("Rahul");
+        lead.setPhone(String.valueOf(ThreadLocalRandom.current().nextLong(6_000_000_000L, 9_999_999_999L)));
+        lead.setSource(LeadSource.WEBSITE);
+        lead.setOrganization(organization);
+        lead.assignTo(counselor);
+        return leadRepository.saveAndFlush(lead);
+    }
+
+    /** A class at the batch's own hours. */
+    protected TimetableEntry timetableEntry(Batch batch, DayOfWeek day, boolean active) {
+        TimetableEntry entry = new TimetableEntry();
+        entry.setOrganization(batch.getOrganization());
+        entry.setBatch(batch);
+        entry.setDayOfWeek(day);
+        entry.setStartTime(batch.getStartTime());
+        entry.setEndTime(batch.getEndTime());
+        entry.setActive(active);
+        return timetableRepository.saveAndFlush(entry);
     }
 
     // ------------------------------------------------------------------

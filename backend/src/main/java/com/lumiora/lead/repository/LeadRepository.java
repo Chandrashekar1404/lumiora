@@ -4,14 +4,18 @@ import com.lumiora.lead.entity.Lead;
 import com.lumiora.lead.entity.LeadSource;
 import com.lumiora.lead.entity.LeadStatus;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -51,6 +55,7 @@ public interface LeadRepository extends JpaRepository<Lead, Long> {
             WHERE l.active = true
               AND (:organizationId IS NULL OR l.organization.id = :organizationId)
               AND (:counselorId IS NULL OR l.counselor.id = :counselorId)
+              AND (:unassigned = false OR l.counselor IS NULL)
               AND (:status IS NULL OR l.status = :status)
               AND (:source IS NULL OR l.source = :source)
               AND (:courseId IS NULL OR l.interestedCourse.id = :courseId)
@@ -68,12 +73,18 @@ public interface LeadRepository extends JpaRepository<Lead, Long> {
     Page<Lead> search(
             @Param("organizationId") Long organizationId,
             @Param("counselorId") Long counselorId,
+            @Param("unassigned") boolean unassigned,
             @Param("status") LeadStatus status,
             @Param("source") LeadSource source,
             @Param("courseId") Long courseId,
             @Param("followUpBy") LocalDate followUpBy,
             @Param("search") String search,
             Pageable pageable);
+
+    /** Locks the rows, so a lead cannot be converted while it is being assigned. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT l FROM Lead l WHERE l.id IN :ids AND l.active = true ORDER BY l.id")
+    List<Lead> findActiveForUpdate(@Param("ids") Collection<Long> ids);
 
     /** Rows of [status, count] of active leads. */
     @Query("""

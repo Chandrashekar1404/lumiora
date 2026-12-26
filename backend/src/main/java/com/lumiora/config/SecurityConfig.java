@@ -166,6 +166,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/counselors/**").hasAnyRole(SUPER_ADMIN, ADMIN, COUNSELOR)
 
                         // ---------------- Admissions ----------------
+                        .requestMatchers("/api/leads/assignment").hasAnyRole(SUPER_ADMIN, ADMIN, TEAM_LEADER)
                         .requestMatchers(HttpMethod.POST, "/api/leads/*/convert")
                         .hasAnyRole(SUPER_ADMIN, ADMIN, COUNSELOR)
                         .requestMatchers(HttpMethod.DELETE, "/api/leads/**").hasAnyRole(SUPER_ADMIN, ADMIN, COUNSELOR)
