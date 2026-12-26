@@ -1,5 +1,6 @@
-// Hand-written from the backend DTOs (auth package). Replace with generated
-// OpenAPI types once the wider API is used (step 4).
+// Reply types, written by hand: the generated schema marks every reply field
+// optional and drops null. contract.ts checks them against it at compile time.
+// Request bodies use the generated types (`Schemas` in contract.ts).
 
 export type Role = 'SUPER_ADMIN' | 'ADMIN' | 'TRAINER' | 'STUDENT' | 'COUNSELOR' | 'ACCOUNTANT'
 
@@ -234,8 +235,34 @@ export type FeeAccount = {
   balanceAmount: number
 }
 
-/** GET /api/organizations item (fields the frontend uses). */
-export type Organization = { id: number; name: string; code: string; active: boolean }
+/** GET /api/organizations item. */
+export type Organization = {
+  id: number
+  name: string
+  code: string
+  email: string | null
+  phone: string | null
+  address: string | null
+  active: boolean
+  createdAt: string
+}
+
+/** GET /api/users item. `locked` is a temporary lockout after failed sign-ins; `status` stays ACTIVE. */
+export type User = {
+  id: number
+  firstName: string
+  lastName: string | null
+  fullName: string
+  email: string
+  phone: string | null
+  role: Role
+  status: UserStatus
+  locked: boolean
+  organizationId: number | null
+  organizationName: string | null
+  lastLoginAt: string | null
+  createdAt: string
+}
 
 export type AuditAction =
   | 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT' | 'VIEW' | 'DOWNLOAD' | 'UPLOAD' | 'PAYMENT'
