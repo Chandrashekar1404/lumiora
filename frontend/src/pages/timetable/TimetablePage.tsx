@@ -10,6 +10,7 @@ import { PageHeader } from '../../components/PageHeader'
 import { StackedCell } from '../../components/StackedCell'
 import { Badge, Button, Card, ConfirmDialog, Select, Table, useToast, type Column } from '../../components/ui'
 import { knownValue } from '../../lib/activeFilter'
+import { batchesIn } from '../../lib/batchesIn'
 import { localIsoDate, shortDate } from '../../lib/format'
 import { useListParams } from '../../lib/useListParams'
 import { ClassFormDialog } from './ClassFormDialog'
@@ -19,12 +20,6 @@ const showOptions = [{ value: 'REMOVED', label: 'Removed classes' }]
 const days = Object.keys(dayLabel) as DayOfWeek[]
 
 const nameOf = (c: TimetableEntry) => `${c.batchName}, ${dayLabel[c.dayOfWeek]} ${c.startTime.slice(0, 5)}`
-
-/** The batches that have classes, by name, for the filter. */
-function batchesIn(classes: TimetableEntry[]) {
-  const names = new Map(classes.map(c => [String(c.batchId), c.batchName]))
-  return [...names].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label))
-}
 
 type Open = { dialog: 'add' } | { dialog: 'edit' | 'remove' | 'restore'; entry: TimetableEntry }
 

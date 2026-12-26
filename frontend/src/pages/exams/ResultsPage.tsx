@@ -114,7 +114,7 @@ function ResultsForm({ exam, rows, fixed }: { exam: Exam; rows: ResultRow[]; fix
           const result = await saveRow(row)
           saved += 1
           client.setQueryData<ExamResult[]>(resultsKey(exam.id), old => [...(old ?? []).filter(r => r.studentId !== row.studentId), { ...result, studentId: row.studentId }])
-          setEntries(({ [row.studentId]: _, ...rest }) => rest)
+          setEntries(prev => Object.fromEntries(Object.entries(prev).filter(([id]) => id !== String(row.studentId))))
         } catch (err) {
           failed[row.studentId] = err instanceof ApiError ? err.message : 'Something went wrong. Try again.'
         }

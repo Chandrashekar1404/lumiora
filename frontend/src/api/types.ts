@@ -251,17 +251,38 @@ export type ExamResult = {
   batchName: string | null
 }
 
-/** GET /api/assignments/me item (fields the frontend uses). `dueDate` is a local date-time without a zone. */
+export type AssignmentStatus = 'OPEN' | 'CLOSED'
+
+/** `dueDate` is a local date-time without a zone. */
 export type Assignment = {
   id: number
   title: string
+  description: string | null
   dueDate: string
-  status: 'OPEN' | 'CLOSED'
+  maxMarks: number
+  resourceUrl: string | null
+  status: AssignmentStatus
+  batchId: number
   batchName: string
 }
 
-/** GET /api/assignment-submissions/me item; the reply holds only active submissions. */
-export type AssignmentSubmission = { id: number; assignmentId: number }
+export type SubmissionStatus = 'SUBMITTED' | 'LATE' | 'GRADED'
+
+/** The replies hold only active submissions. */
+export type AssignmentSubmission = {
+  id: number
+  assignmentId: number
+  assignmentTitle: string
+  studentId: number
+  studentName: string
+  studentEmail: string
+  submissionText: string | null
+  fileUrl: string | null
+  submittedAt: string
+  status: SubmissionStatus
+  marksAwarded: number | null
+  feedback: string | null
+}
 
 /** GET /api/leads item. */
 export type Lead = {

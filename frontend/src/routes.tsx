@@ -12,6 +12,9 @@ import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { AccountantDashboardPage } from './pages/accountant/AccountantDashboardPage'
+import { AssignmentsPage } from './pages/assignments/AssignmentsPage'
+import { MyAssignmentsPage } from './pages/assignments/MyAssignmentsPage'
+import { SubmissionsPage } from './pages/assignments/SubmissionsPage'
 import { AttendancePage } from './pages/attendance/AttendancePage'
 import { MyAttendancePage } from './pages/attendance/MyAttendancePage'
 import { BatchesPage } from './pages/courses/BatchesPage'
@@ -44,8 +47,8 @@ const dashboards: Record<Role, ReactNode> = {
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
   SUPER_ADMIN: { organizations: <OrganizationsPage />, users: <UsersPage /> },
   ADMIN: { attendance: <AttendancePage />, courses: <CoursesPage />, 'courses/batches': <BatchesPage />, enrollments: <EnrollmentsPage />, exams: <ExamsPage />, 'exams/:examId/results': <ResultsPage />, leads: <LeadsPage />, timetable: <TimetablePage />, users: <UsersPage /> },
-  TRAINER: { attendance: <AttendancePage />, exams: <ExamsPage />, 'exams/:examId/results': <ResultsPage />, timetable: <TimetablePage /> },
-  STUDENT: { attendance: <MyAttendancePage />, exams: <MyExamsPage />, timetable: <TimetablePage /> },
+  TRAINER: { assignments: <AssignmentsPage />, 'assignments/:assignmentId': <SubmissionsPage />, attendance: <AttendancePage />, exams: <ExamsPage />, 'exams/:examId/results': <ResultsPage />, timetable: <TimetablePage /> },
+  STUDENT: { assignments: <MyAssignmentsPage />, attendance: <MyAttendancePage />, exams: <MyExamsPage />, timetable: <TimetablePage /> },
   COUNSELOR: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, leads: <LeadsPage /> },
 }
 

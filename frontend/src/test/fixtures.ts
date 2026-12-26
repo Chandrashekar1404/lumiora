@@ -1,4 +1,4 @@
-import type { AttendanceRecord, Batch, Course, DashboardOverview, Enrollment, Exam, ExamResult, Lead, LeadStats, Organization, PageResponse, TimetableEntry, User } from '../api/types'
+import type { Assignment, AssignmentSubmission, AttendanceRecord, Batch, Course, DashboardOverview, Enrollment, Exam, ExamResult, Lead, LeadStats, Organization, PageResponse, TimetableEntry, User } from '../api/types'
 
 /** A complete admin overview, as GET /api/dashboard/me returns it. */
 export const overview: DashboardOverview = {
@@ -72,6 +72,16 @@ export const makeExam = (extra: Partial<Exam> = {}): Exam => ({
 export const makeResult = (extra: Partial<ExamResult> = {}): ExamResult => ({
   id: 1, examId: 1, examName: 'Midterm', examDate: '2026-12-10', maxMarks: 100, studentId: 30, studentName: 'Anil Rao',
   studentEmail: 's30@demo.in', marks: 72.5, percentage: 72.5, grade: 'B', remarks: null, active: true, batchName: 'Morning Batch', ...extra,
+})
+
+export const makeAssignment = (extra: Partial<Assignment> = {}): Assignment => ({
+  id: 1, title: 'Build a form', description: null, dueDate: '2026-12-20T18:00:00', maxMarks: 50, resourceUrl: null, status: 'OPEN',
+  batchId: 1, batchName: 'Morning Batch', ...extra,
+})
+
+export const makeSubmission = (extra: Partial<AssignmentSubmission> = {}): AssignmentSubmission => ({
+  id: 5, assignmentId: 1, assignmentTitle: 'Build a form', studentId: 30, studentName: 'Anil Rao', studentEmail: 's30@demo.in',
+  submissionText: 'My answer', fileUrl: null, submittedAt: '2026-12-15T10:00:00', status: 'SUBMITTED', marksAwarded: null, feedback: null, ...extra,
 })
 
 /** `content` as one page of a longer list. */

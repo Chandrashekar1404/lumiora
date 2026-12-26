@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { dueState } from '../../api/student'
+import { dueState } from '../../api/assignments'
 import type { StudentDashboard } from '../../api/types'
 import { fail, ok, stubApi, type Reply } from '../../test/api'
 import { renderAt, signedIn } from '../../test/renderApp'
