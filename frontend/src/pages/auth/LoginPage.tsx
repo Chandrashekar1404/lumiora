@@ -4,10 +4,10 @@ import { Eye, EyeOff } from 'lucide-react'
 import { Button, Input } from '../../components/ui'
 import { ApiError } from '../../api/client'
 import { useAuth } from '../../auth/authContext'
-import { roleHome } from '../../auth/roles'
+import { landingPath, type ReturnTo } from '../../auth/roles'
 import { AuthLayout } from './AuthLayout'
 
-type LocationState = { from?: { pathname: string; search?: string }; notice?: string } | null
+type LocationState = { from?: ReturnTo; notice?: string } | null
 
 export function LoginPage() {
   const { login } = useAuth()
@@ -34,8 +34,7 @@ export function LoginPage() {
     setSubmitting(true)
     try {
       const user = await login(email.trim(), password)
-      const from = state?.from ? `${state.from.pathname}${state.from.search ?? ''}` : roleHome(user.role)
-      navigate(from, { replace: true })
+      navigate(landingPath(user.role, state?.from), { replace: true })
     } catch (err) {
       if (err instanceof ApiError && err.errors) {
         setFieldErrors({ email: err.errors.email, password: err.errors.password })

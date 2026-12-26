@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { AuthContext } from './authContext'
 import { RequireAuth } from './guards'
-import { roleHome } from './roles'
+import { landingPath, roleHome } from './roles'
 import type { Role } from '../api/types'
 import { fakeAuth as auth, renderAt, signedIn } from '../test/renderApp'
 
@@ -84,4 +84,13 @@ it('a signed-out user at / lands on the sign-in page', () => {
 it('unknown path shows the not-found page', () => {
   renderAt('/nope', signedIn('ADMIN'))
   expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+})
+
+it.each([
+  ['no remembered page', undefined, '/admin'],
+  ['their own page, query kept', { pathname: '/admin/leads', search: '?page=2' }, '/admin/leads?page=2'],
+  ["another role's page", { pathname: '/super-admin/users' }, '/admin'],
+  ["another role's home", { pathname: '/trainer' }, '/admin'],
+])('landingPath for an admin: %s', (_case, from, expected) => {
+  expect(landingPath('ADMIN', from)).toBe(expected)
 })
