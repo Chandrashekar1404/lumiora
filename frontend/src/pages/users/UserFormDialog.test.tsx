@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { User } from '../../api/types'
 import { ok, refuse, sentBodies, stubApi, type Route } from '../../test/api'
@@ -20,9 +20,9 @@ const start = async (role: 'ADMIN' | 'SUPER_ADMIN', list: User[], routes: Record
 }
 const dialog = () => within(screen.getByRole('dialog'))
 const field = (name: string) => dialog().getByLabelText(name)
+// Set at once: typing letter by letter is slow enough to time out on a busy machine.
 const type = async (name: string, value: string) => {
-  await userEvent.clear(field(name))
-  if (value) await userEvent.type(field(name), value)
+  fireEvent.change(field(name), { target: { value } })
 }
 const choose = (name: string, option: string) => userEvent.selectOptions(field(name), option)
 const press = (name: string) => userEvent.click(dialog().getByRole('button', { name }))

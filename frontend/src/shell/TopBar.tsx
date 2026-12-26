@@ -1,4 +1,4 @@
-import { Bell, LogOut, Menu } from 'lucide-react'
+import { Bell, CircleUser, LogOut, Menu } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import type { CurrentUser } from '../api/types'
@@ -72,6 +72,15 @@ function AccountMenu({ user, onSignOut }: { user: CurrentUser; onSignOut: () => 
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-20 mt-2 w-48 rounded-lg border border-line bg-surface p-1 shadow-sm">
+          <Link
+            to={`${roleHome(user.role)}/profile`}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-ink hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <CircleUser aria-hidden className="size-4 text-ink-muted" />
+            Your profile
+          </Link>
           <button
             type="button"
             role="menuitem"
