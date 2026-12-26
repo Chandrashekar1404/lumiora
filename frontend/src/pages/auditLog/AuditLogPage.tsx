@@ -36,21 +36,16 @@ export function AuditLogPage() {
   const person = useUserName(filters.actorUserId)
   const organizations = useOrganizations(isSuperAdmin).data
 
+  // An admin's entries are all from their own organization.
+  const organizationName = (id: number | null) => (isSuperAdmin && id ? (organizations?.find(o => o.id === id)?.name ?? `#${id}`) : '')
+
   const columns: Column<AuditEntry>[] = [
     { key: 'when', header: 'When', width: 116, render: e => <StackedCell main={shortDate(e.createdAt.slice(0, 10))} sub={e.createdAt.slice(11, 16)} /> },
-    { key: 'who', header: 'Who', width: 230, render: e => <span title={e.actorEmail ?? undefined}>{e.actorEmail ?? 'System'}</span> },
-    { key: 'what', header: 'What', width: 142, render: e => actionLabel[e.action] ?? e.action },
+    { key: 'who', header: 'Who', width: 230, render: e => <StackedCell main={e.actorEmail ?? 'System'} sub={organizationName(e.organizationId)} /> },
+    { key: 'what', header: 'What', width: 156, render: e => actionLabel[e.action] ?? e.action },
     { key: 'record', header: 'Record', width: 136, render: recordText },
     { key: 'details', header: 'Details', render: e => <span className="wrap-anywhere whitespace-normal">{e.details ?? '—'}</span> },
   ]
-  if (isSuperAdmin) {
-    columns.splice(4, 0, {
-      key: 'organization',
-      header: 'Organization',
-      width: 160,
-      render: e => (e.organizationId ? (organizations?.find(o => o.id === e.organizationId)?.name ?? `#${e.organizationId}`) : '—'),
-    })
-  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -59,7 +54,7 @@ export function AuditLogPage() {
         <div className="mb-4 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_170px_170px_150px_150px]">
           <Lookup
             label="Person"
-            placeholder="Anyone. Type a name or email"
+            placeholder="Anyone"
             queryKey={['users', 'any']}
             load={findUsers}
             selected={filters.actorUserId ? { value: filters.actorUserId, label: person } : null}
@@ -74,7 +69,7 @@ export function AuditLogPage() {
           query={log}
           columns={columns}
           getRowKey={e => e.id}
-          minWidth={isSuperAdmin ? 1020 : 880}
+          minWidth={880}
           page={page}
           setPage={setPage}
           plural="entries"

@@ -37,7 +37,7 @@ const feePage = (extra = {}, routes: Record<string, Route> = {}) => start({ '/ap
 it('lists fees and finds them by student, batch, status and overdue', async () => {
   const calls = await start({}, '/accountant/fees?batchId=1&status=PAID')
   expect(calls).toContain('/api/fees?batchId=1&status=PAID&page=0&size=20')
-  for (const text of ['meena@demo.in', 'Morning Batch', '₹35,000', '₹5,000', '₹30,000', '10 Jan 2027', 'Partly paid']) expect(row('Meena Rao').getByText(text)).toBeInTheDocument()
+  for (const text of ['meena@demo.in', 'Morning Batch', '₹35,000', '₹5,000 paid', '₹30,000', '10 Jan 2027', 'Partly paid']) expect(row('Meena Rao').getByText(text)).toBeInTheDocument()
   for (const text of ['₹1,000.50', 'Overdue']) expect(row('Ravi Teja').getByText(text)).toBeInTheDocument()
   fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'OVERDUE' } })
   await waitFor(() => expect(calls).toContain('/api/fees?batchId=1&overdue=true&page=0&size=20'))
@@ -50,6 +50,7 @@ it('a name opens the fee with its amounts', async () => {
   await userEvent.click(screen.getByRole('link', { name: 'Meena Rao' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Meena Rao' })).toBeInTheDocument()
   const fee = within(screen.getByRole('region', { name: 'Fee' }))
+  expect(fee.getByText('After discount')).toBeInTheDocument()
   for (const text of ['₹36,000', '₹1,000', '₹35,000', '₹5,000', '₹30,000', '10 Jan 2027']) expect(fee.getByText(text)).toBeInTheDocument()
 })
 

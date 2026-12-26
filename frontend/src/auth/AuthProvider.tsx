@@ -39,12 +39,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await api<AuthResponse>('/api/auth/login', { method: 'POST', auth: false, json: { email, password } })
+  const replaceSession = useCallback((res: AuthResponse) => {
     tokens.set(res.token, res.refreshToken)
     setState({ status: 'signedIn', user: res.user, signedOutByUser: false })
-    return res.user
   }, [])
+
+  // Not if the session ended while the request was running.
+  const updateUser = useCallback((user: CurrentUser) => setState(prev => (prev.status === 'signedIn' ? { ...prev, user } : prev)), [])
+
+  const login = useCallback(async (email: string, password: string) => {
+    const res = await api<AuthResponse>('/api/auth/login', { method: 'POST', auth: false, json: { email, password } })
+    replaceSession(res)
+    return res.user
+  }, [replaceSession])
 
   const logout = useCallback(async () => {
     const refreshToken = tokens.getRefresh()
@@ -58,6 +65,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [endSession])
 
-  const value = useMemo(() => ({ ...state, login, logout }), [state, login, logout])
+  const value = useMemo(() => ({ ...state, login, logout, updateUser, replaceSession }), [state, login, logout, updateUser, replaceSession])
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

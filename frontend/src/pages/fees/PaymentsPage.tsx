@@ -45,7 +45,7 @@ export function PaymentsPage() {
       </>
     ),
   }
-  const [number, date, ...rest] = paymentColumns(p => void receipt.run(() => downloadReceipt(p)))
+  const [number, ...rest] = paymentColumns(p => void receipt.run(() => downloadReceipt(p))).map(c => (c.key === 'status' ? { ...c, width: 150 } : c))
 
   return (
     <div className="flex flex-col gap-6">
@@ -62,9 +62,9 @@ export function PaymentsPage() {
         {receipt.error && <p role="alert" className="mb-4 text-sm text-danger">{receipt.error}</p>}
         <PagedList
           query={payments}
-          columns={[number, date, student, ...rest]}
+          columns={[number, student, ...rest]}
           getRowKey={p => p.id}
-          minWidth={1000}
+          minWidth={880}
           page={page}
           setPage={setPage}
           plural="payments"

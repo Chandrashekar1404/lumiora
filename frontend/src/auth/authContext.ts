@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { CurrentUser } from '../api/types'
+import type { AuthResponse, CurrentUser } from '../api/types'
 
 export type AuthStatus = 'loading' | 'signedIn' | 'signedOut'
 
@@ -10,6 +10,10 @@ export type AuthContextValue = {
   signedOutByUser: boolean
   login: (email: string, password: string) => Promise<CurrentUser>
   logout: () => Promise<void>
+  /** After the user changed their own details. */
+  updateUser: (user: CurrentUser) => void
+  /** After a password change, which ends every session but the one in the reply. */
+  replaceSession: (res: AuthResponse) => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

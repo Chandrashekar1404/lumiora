@@ -58,7 +58,7 @@ function FeeDetails({ fee }: { fee: FeeAccount }) {
   const rows = [
     ['Total', formatMoney(fee.totalAmount)],
     ['Discount', formatMoney(fee.discountAmount)],
-    ['To pay', formatMoney(fee.payableAmount)],
+    ['After discount', formatMoney(fee.payableAmount)],
     ['Paid', formatMoney(fee.amountPaid)],
     ['Balance', cancelled ? '—' : formatMoney(fee.balanceAmount)],
     ['Due date', fee.dueDate ? shortDate(fee.dueDate) : '—'],
@@ -91,7 +91,7 @@ function FeeDetails({ fee }: { fee: FeeAccount }) {
 
       <Card title="Payments">
         {receipt.error && <p role="alert" className="mb-4 text-sm text-danger">{receipt.error}</p>}
-        <LoadedList query={payments} rows={payments.data ?? []} columns={columns} getRowKey={p => p.id} minWidth={840} plural="payments" />
+        <LoadedList query={payments} rows={payments.data ?? []} columns={columns} getRowKey={p => p.id} minWidth={760} plural="payments" />
       </Card>
 
       {open === 'pay' && <PaymentDialog fee={fee} onClose={close} />}

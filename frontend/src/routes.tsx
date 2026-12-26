@@ -29,6 +29,7 @@ import { OrganizationsPage } from './pages/organizations/OrganizationsPage'
 import { ExamsPage } from './pages/exams/ExamsPage'
 import { MyExamsPage } from './pages/exams/MyExamsPage'
 import { NotificationsPage } from './pages/notifications/NotificationsPage'
+import { ProfilePage } from './pages/profile/ProfilePage'
 import { ReportsPage } from './pages/reports/ReportsPage'
 import { ResultsPage } from './pages/exams/ResultsPage'
 import { EnrollmentsPage } from './pages/enrollments/EnrollmentsPage'
@@ -132,6 +133,7 @@ export function AppRoutes() {
               <Route index element={dashboards[role]} />
               {Object.entries(modulePages[role] ?? {}).map(([path, page]) => <Route key={path} path={path} element={page} />)}
               <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="profile" element={<ProfilePage />} />
               <Route path="*" element={<NotFoundPage inline />} />
             </Route>
           </Route>

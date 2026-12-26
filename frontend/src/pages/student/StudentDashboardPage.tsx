@@ -9,7 +9,7 @@ import { KpiGrid } from '../../components/dashboard/KpiGrid'
 import { UpcomingExamsCard } from '../../components/dashboard/UpcomingExamsCard'
 import { PageHeader } from '../../components/PageHeader'
 import { Card, EmptyState } from '../../components/ui'
-import { countLabel, dashboardSubtitle, formatInr, formatPercent, localIsoDate, shortDate } from '../../lib/format'
+import { countLabel, dashboardSubtitle, formatMoney, formatPercent, localIsoDate, shortDate } from '../../lib/format'
 import { AssignmentsCard } from './AssignmentsCard'
 
 const home = roleHome('STUDENT')
@@ -51,7 +51,7 @@ export function StudentDashboardPage() {
             // With no classes recorded the backend sends 0, which would read as "always absent".
             value: student && formatPercent(student.attendance.totalSessions > 0 ? student.attendance.attendancePercentage : null),
           },
-          { label: 'Fees to pay', pending, value: student && formatInr(student.outstandingFees) },
+          { label: 'Fees to pay', pending, value: student && formatMoney(student.outstandingFees) },
           { label: 'Upcoming exams', pending, value: student?.upcomingExams },
           { label: 'Assignments to submit', pending, value: student?.pendingAssignments },
         ]}

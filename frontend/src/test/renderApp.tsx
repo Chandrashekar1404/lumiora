@@ -17,7 +17,7 @@ export function testUser(role: Role): CurrentUser {
 }
 
 export function fakeAuth(partial: Partial<AuthContextValue> = {}): AuthContextValue {
-  return { status: 'signedOut', user: null, signedOutByUser: false, login: vi.fn(), logout: vi.fn(), ...partial }
+  return { status: 'signedOut', user: null, signedOutByUser: false, login: vi.fn(), logout: vi.fn(), updateUser: vi.fn(), replaceSession: vi.fn(), ...partial }
 }
 
 export const signedIn = (role: Role) => fakeAuth({ status: 'signedIn', user: testUser(role) })

@@ -61,7 +61,7 @@ it('says which figures are as of today', async () => {
   const fees = card('Fees')
   expect(fees.getByText('As of today, whatever the period')).toBeInTheDocument()
   expect(await fees.findByText('₹90,000')).toBeInTheDocument()
-  for (const text of ['₹43,000', '₹47,000', '₹35,000']) expect(fees.getByText(text)).toBeInTheDocument()
+  for (const text of ['Total after discounts', '₹43,000', '₹47,000', '₹35,000']) expect(fees.getByText(text)).toBeInTheDocument()
 })
 
 it('shows a dash when there is nothing to count', async () => {

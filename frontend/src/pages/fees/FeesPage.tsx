@@ -47,10 +47,9 @@ export function FeesPage() {
         </>
       ),
     },
-    { key: 'batch', header: 'Batch', width: 244, render: f => <StackedCell main={f.batchName} sub={f.courseName ?? ''} /> },
-    { key: 'payable', header: 'Fee', width: 112, align: 'right', render: f => formatMoney(f.payableAmount) },
-    { key: 'paid', header: 'Paid', width: 112, align: 'right', render: f => formatMoney(f.amountPaid) },
-    { key: 'balance', header: 'Balance', width: 112, align: 'right', render: f => (f.active ? formatMoney(f.balanceAmount) : '—') },
+    { key: 'batch', header: 'Batch', width: 246, render: f => <StackedCell main={f.batchName} sub={f.courseName ?? ''} /> },
+    { key: 'payable', header: 'Fee', width: 118, align: 'right', render: f => <StackedCell main={formatMoney(f.payableAmount)} sub={`${formatMoney(f.amountPaid)} paid`} /> },
+    { key: 'balance', header: 'Balance', width: 116, align: 'right', render: f => (f.active ? formatMoney(f.balanceAmount) : '—') },
     { key: 'due', header: 'Due', width: 112, render: f => (f.dueDate ? shortDate(f.dueDate) : '—') },
     { key: 'status', header: 'Status', width: 116, render: f => <FeeBadge fee={f} /> },
   ]
@@ -81,7 +80,7 @@ export function FeesPage() {
           query={fees}
           columns={columns}
           getRowKey={f => f.id}
-          minWidth={1010}
+          minWidth={880}
           page={page}
           setPage={setPage}
           plural="fees"
