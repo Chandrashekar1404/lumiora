@@ -50,7 +50,7 @@ export function MyFeesPage() {
       </Card>
       <Card title="Payments">
         {receipt.error && <p role="alert" className="mb-4 text-sm text-danger">{receipt.error}</p>}
-        <LoadedList query={payments} rows={payments.data ?? []} columns={paymentColumns(p => void receipt.run(() => downloadReceipt(p)))} getRowKey={p => p.id} minWidth={800} plural="payments" />
+        <LoadedList query={payments} rows={payments.data ?? []} columns={paymentColumns(p => void receipt.run(() => downloadReceipt(p)))} getRowKey={p => p.id} minWidth={720} plural="payments" />
       </Card>
     </div>
   )

@@ -89,6 +89,6 @@ it('a failing fees call breaks only its own card', async () => {
 
 it('links to fees and payments', async () => {
   open()
-  expect(await card('Overdue fees').findByRole('link')).toHaveAttribute('href', '/accountant/fees?status=OVERDUE')
+  expect(await card('Overdue fees').findByRole('link', { name: 'All overdue' })).toHaveAttribute('href', '/accountant/fees?status=OVERDUE')
   expect(card('Recent payments').getByRole('link')).toHaveAttribute('href', '/accountant/fees/payments')
 })

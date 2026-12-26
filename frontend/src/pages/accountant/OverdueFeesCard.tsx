@@ -12,7 +12,7 @@ export function OverdueFeesCard({ to }: { to: string }) {
     <DashboardCard
       title="Overdue fees"
       subtitle={page ? countLabel(page.totalElements, 'fee account', 'fee accounts') : undefined}
-      link={{ to, label: 'All fees' }}
+      link={{ to, label: 'All overdue' }}
       query={fees}
     >
       {page && page.content.length === 0 && <EmptyState title="No overdue fees" />}

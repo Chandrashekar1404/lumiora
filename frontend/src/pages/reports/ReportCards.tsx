@@ -67,7 +67,7 @@ export function FinanceCards({ scope }: { scope: ReportScope }) {
         {summary && (
           <dl className="flex flex-col divide-y divide-line text-sm">
             {[
-              ['To pay', summary.totalPayable],
+              ['Total after discounts', summary.totalPayable],
               ['Paid', summary.totalPaid],
               ['Balance', summary.totalBalance],
               ['Overdue', summary.overdueAmount],
@@ -87,7 +87,7 @@ export function FinanceCards({ scope }: { scope: ReportScope }) {
 export function EnrollmentCard({ scope }: { scope: ReportScope }) {
   const report = useEnrollmentReport(scope)
   return (
-    <ReportCard title="Enrollments" subtitle="Enrolled in this period, by status today" query={report} dataset="enrollments" scope={scope}>
+    <ReportCard title="Enrollments" subtitle="Enrolled in this period" query={report} dataset="enrollments" scope={scope}>
       {report.data && (
         <>
           <Figure value={String(report.data.totalEnrollments)} />
@@ -102,10 +102,10 @@ export function AttendanceCard({ scope }: { scope: ReportScope }) {
   const report = useAttendanceReport(scope)
   const s = report.data?.summary
   return (
-    <ReportCard title="Attendance" subtitle="Late counts as present, a half day as half" query={report} dataset="attendance" scope={scope}>
+    <ReportCard title="Attendance" subtitle="Recorded in this period" query={report} dataset="attendance" scope={scope}>
       {s && (
         <>
-          <Figure value={formatPercent(s.totalSessions > 0 ? s.attendancePercentage : null)} note={countLabel(s.totalSessions, 'record', 'records')} />
+          <Figure value={formatPercent(s.totalSessions > 0 ? s.attendancePercentage : null)} note={`${countLabel(s.totalSessions, 'record', 'records')}. Late counts as present, a half day as half.`} />
           <BarList
             items={[
               { key: 'PRESENT', label: attendanceLabel.PRESENT, count: s.present },
@@ -125,7 +125,7 @@ export function LeadCard({ scope }: { scope: ReportScope }) {
   const { byStatus, conversionPercentage, totalLeads } = report.data ?? {}
   const closed = (byStatus?.CONVERTED ?? 0) + (byStatus?.LOST ?? 0)
   return (
-    <ReportCard title="Leads" subtitle="Added in this period, by stage today" query={report} dataset="leads" scope={scope}>
+    <ReportCard title="Leads" subtitle="Added in this period" query={report} dataset="leads" scope={scope}>
       {report.data && (
         <>
           <Figure

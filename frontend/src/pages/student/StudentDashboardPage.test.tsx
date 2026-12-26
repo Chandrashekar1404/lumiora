@@ -7,7 +7,7 @@ import { renderAt, signedIn } from '../../test/renderApp'
 const student: StudentDashboard = {
   activeEnrollments: 1,
   attendance: { totalSessions: 70, present: 58, absent: 8, late: 2, halfDay: 2, attendancePercentage: 86.43 },
-  outstandingFees: 18000, nextFeeDueDate: '2027-01-31', upcomingExams: 1, pendingAssignments: 2, certificates: 0,
+  outstandingFees: 18000.5, nextFeeDueDate: '2027-01-31', upcomingExams: 1, pendingAssignments: 2, certificates: 0,
 }
 
 const me = (extra: Partial<StudentDashboard> = {}) =>
@@ -60,7 +60,7 @@ it.each([
 it('shows the key figures and the next fee date', async () => {
   open()
   expect(await tile('Attendance').findByText('86.4%')).toBeInTheDocument()
-  expect(tile('Fees to pay').getByText('₹18,000')).toBeInTheDocument()
+  expect(tile('Fees to pay').getByText('₹18,000.50')).toBeInTheDocument()
   expect(tile('Upcoming exams').getByText('1')).toBeInTheDocument()
   expect(tile('Assignments to submit').getByText('2')).toBeInTheDocument()
   expect(screen.getByText('Wednesday, 16 December 2026 · Next fee due 31 Jan 2027')).toBeInTheDocument()
@@ -77,7 +77,7 @@ it.each([
   [null, 'Wednesday, 16 December 2026'],
 ])('with a fee due %s the subtitle is "%s"', async (nextFeeDueDate, text) => {
   open({ '/api/dashboard/me': me({ nextFeeDueDate }) })
-  await tile('Fees to pay').findByText('₹18,000')
+  await tile('Fees to pay').findByText('₹18,000.50')
   expect(screen.getByText(text)).toBeInTheDocument()
 })
 
@@ -108,7 +108,7 @@ it('never lists submitted work as missing when submissions fail to load', async 
   const card = await findCard('Assignments to submit')
   expect(await card.findByText("Couldn't load this.")).toBeInTheDocument()
   expect(card.queryByText('Handed in')).not.toBeInTheDocument()
-  expect(tile('Fees to pay').getByText('₹18,000')).toBeInTheDocument()
+  expect(tile('Fees to pay').getByText('₹18,000.50')).toBeInTheDocument()
 })
 
 it("lists today's classes from batches that are still running", async () => {

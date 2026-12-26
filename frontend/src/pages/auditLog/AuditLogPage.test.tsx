@@ -34,7 +34,7 @@ it('lists entries in plain words, latest first', async () => {
   expect(logCalls(calls)).toEqual(['/api/audit-logs?page=0&size=20'])
   for (const text of ['26 Dec 2026', '14:05', 'asha@demo.in', 'Updated', 'Fee 5', 'Fee changed to 8000.00']) expect(rows()[0].getByText(text)).toBeInTheDocument()
   expect(rows()[1].getByText('Failed sign-in')).toBeInTheDocument()
-  expect(screen.queryByRole('columnheader', { name: 'Organization' })).not.toBeInTheDocument()
+  expect(screen.queryByText('North Campus')).not.toBeInTheDocument()
 })
 
 it('an entry without a person says System', async () => {
@@ -64,6 +64,6 @@ it('the last day counts to its end', async () => {
 
 it('a super admin sees the organization', async () => {
   await start('SUPER_ADMIN')
-  expect(screen.getByRole('columnheader', { name: 'Organization' })).toBeInTheDocument()
-  expect(await rows()[0].findByText('North Campus')).toBeInTheDocument()
+  // Under the person, because a column of its own leaves no room for the details.
+  await waitFor(() => expect(rows()[0].getAllByRole('cell')[1]).toHaveTextContent('asha@demo.inNorth Campus'))
 })

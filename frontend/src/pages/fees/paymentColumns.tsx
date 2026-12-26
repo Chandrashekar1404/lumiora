@@ -11,8 +11,17 @@ import { PaymentState } from './PaymentState'
 /** The columns every list of payments shares. `actions` come after the receipt download. */
 export function paymentColumns(onReceipt: (payment: Payment) => void, actions?: (payment: Payment) => ReactNode): Column<Payment>[] {
   return [
-    { key: 'receipt', header: 'Receipt', width: 156, mono: true, render: p => p.receiptNumber },
-    { key: 'date', header: 'Date', width: 116, render: p => shortDate(p.paymentDate) },
+    {
+      key: 'receipt',
+      header: 'Receipt',
+      width: 160,
+      render: p => (
+        <>
+          <div className="font-mono text-[13px]">{p.receiptNumber}</div>
+          <div className="text-xs text-ink-muted">{shortDate(p.paymentDate)}</div>
+        </>
+      ),
+    },
     { key: 'amount', header: 'Amount', width: 116, align: 'right', render: p => formatMoney(p.amount) },
     { key: 'method', header: 'Method', width: 150, render: p => <StackedCell main={paymentMethodLabel[p.paymentMethod]} sub={p.referenceNumber ?? ''} /> },
     { key: 'status', header: 'Status', render: p => <PaymentState payment={p} /> },

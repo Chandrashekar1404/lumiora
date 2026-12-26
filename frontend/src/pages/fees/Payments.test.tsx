@@ -180,6 +180,12 @@ it('finds payments by student, receipt number, method, status and dates', async 
   await waitFor(() => expect(calls).toContain('/api/payments?search=RCPT-2026&method=UPI&status=SUCCESS&from=2026-12-01&page=0&size=20'))
 })
 
+it('shows the date under the receipt number, so that the list fits a laptop', async () => {
+  await list()
+  expect(row('RCPT-2026-000009').getAllByRole('cell')[0]).toHaveTextContent('RCPT-2026-00000920 Dec 2026')
+  expect(screen.queryByRole('columnheader', { name: 'Date' })).not.toBeInTheDocument()
+})
+
 it('ignores dates in the address that are not dates', async () => {
   const calls = await list({}, '/admin/fees/payments?from=soon&to=2026-02-31')
   expect(calls).toContain('/api/payments?page=0&size=20')
