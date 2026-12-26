@@ -61,6 +61,7 @@ public interface LeadRepository extends JpaRepository<Lead, Long> {
               AND (:search IS NULL
                    OR LOWER(l.firstName) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(l.lastName) LIKE LOWER(CONCAT('%', :search, '%'))
+                   OR LOWER(CONCAT(l.firstName, ' ', COALESCE(l.lastName, ''))) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR LOWER(l.email) LIKE LOWER(CONCAT('%', :search, '%'))
                    OR l.phone LIKE CONCAT('%', :search, '%'))
             """)
