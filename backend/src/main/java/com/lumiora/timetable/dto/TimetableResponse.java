@@ -1,6 +1,7 @@
 package com.lumiora.timetable.dto;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.time.LocalTime;
 
 import com.lumiora.batch.entity.BatchStatus;
@@ -39,6 +40,10 @@ public class TimetableResponse {
     private String batchCode;
 
     private BatchStatus batchStatus;
+
+    private LocalDate batchStartDate;
+
+    private LocalDate batchEndDate;
 
     private Long courseId;
 

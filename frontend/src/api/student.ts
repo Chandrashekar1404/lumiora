@@ -4,13 +4,12 @@ import { api } from './client'
 import { entriesToday } from './dashboard'
 import type { Assignment, AssignmentSubmission, TimetableEntry } from './types'
 
-/** Today's classes of the student's batches. The backend also returns entries of batches that have ended. */
+/** Today's classes of the student's batches. */
 export function useMyClassesToday(now: Date) {
   return useQuery({
     queryKey: ['timetable', 'me'],
     queryFn: () => api<TimetableEntry[]>('/api/timetable/me'),
-    select: entries =>
-      entriesToday(entries, now).filter(e => e.batchStatus !== 'COMPLETED' && e.batchStatus !== 'CANCELLED'),
+    select: entries => entriesToday(entries, now),
   })
 }
 

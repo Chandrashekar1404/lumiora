@@ -2137,6 +2137,10 @@ export interface components {
             batchCode?: string;
             /** @enum {string} */
             batchStatus?: "UPCOMING" | "ONGOING" | "COMPLETED" | "CANCELLED";
+            /** Format: date */
+            batchStartDate?: string;
+            /** Format: date */
+            batchEndDate?: string;
             /** Format: int64 */
             courseId?: number;
             courseName?: string;

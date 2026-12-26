@@ -47,14 +47,21 @@ export function useEnrollmentTrend(today: Date) {
   })
 }
 
+/** The timetable keeps the classes of batches that were completed or cancelled. */
+export function isBatchOver(entry: Pick<TimetableEntry, 'batchStatus'>): boolean {
+  return entry.batchStatus === 'COMPLETED' || entry.batchStatus === 'CANCELLED'
+}
+
 // Date.getDay(): 0 is Sunday.
 const DAYS: DayOfWeek[] = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY']
 
-/** The active entries on today's weekday, earliest first. */
+/** Today's classes, earliest first: active entries of batches that are running on the local day of `now`. */
 export function entriesToday(entries: TimetableEntry[], now: Date): TimetableEntry[] {
-  const today = DAYS[now.getDay()]
+  const weekday = DAYS[now.getDay()]
+  const day = localIsoDate(now)
   return entries
-    .filter(e => e.active && e.dayOfWeek === today)
+    .filter(e => e.active && e.dayOfWeek === weekday && !isBatchOver(e))
+    .filter(e => e.batchStartDate <= day && day <= e.batchEndDate)
     .sort((a, b) => a.startTime.localeCompare(b.startTime))
 }
 

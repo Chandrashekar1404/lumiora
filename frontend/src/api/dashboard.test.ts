@@ -4,7 +4,7 @@ import { createElement, type ReactNode } from 'react'
 import { ok, stubApi } from '../test/api'
 import { testQueryClient } from '../test/renderApp'
 import {
-  classStatus, useEnrollmentTrend, usePaymentsTodayCount, useRecentPayments, useTodaysClasses,
+  classStatus, entriesToday, useEnrollmentTrend, usePaymentsTodayCount, useRecentPayments, useTodaysClasses,
 } from './dashboard'
 import type { TimetableEntry } from './types'
 
@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllGlobals())
 function entry(partial: Partial<TimetableEntry>): TimetableEntry {
   return {
     id: 1, dayOfWeek: 'WEDNESDAY', startTime: '09:30:00', endTime: '11:00:00', room: 'Lab 2', topic: null,
-    active: true, batchStatus: 'ONGOING', batchName: 'Batch 14', courseName: 'Java Full Stack', trainerName: 'Rahul Verma', ...partial,
+    active: true, batchStatus: 'ONGOING', batchStartDate: '2026-12-01', batchEndDate: '2027-02-28', batchName: 'Batch 14', courseName: 'Java Full Stack', trainerName: 'Rahul Verma', ...partial,
   }
 }
 
@@ -50,6 +50,25 @@ describe('useTodaysClasses', () => {
     const { result } = renderHook(() => useTodaysClasses(wednesday), { wrapper })
     await waitFor(() => expect(result.current.isSuccess).toBe(true))
     expect(result.current.data!.map(e => e.id)).toEqual([3, 1])
+  })
+
+  // 16 December 2026 is a Wednesday; late in the evening the UTC day is still the same local day.
+  const ids = (now: Date, ...entries: TimetableEntry[]) => entriesToday(entries, now).map(e => e.id)
+  const evening = new Date(2026, 11, 16, 23, 30)
+  const earlyMorning = new Date(2026, 11, 16, 0, 30)
+
+  it('leaves out a class of a batch that starts tomorrow', () => {
+    expect(ids(evening, entry({ batchStartDate: '2026-12-17' }))).toEqual([])
+  })
+  it('leaves out a class of a batch that ended yesterday', () => {
+    expect(ids(earlyMorning, entry({ batchEndDate: '2026-12-15' }))).toEqual([])
+  })
+  it("keeps a class on the batch's first and last day", () => {
+    expect(ids(earlyMorning, entry({ batchStartDate: '2026-12-16' }))).toEqual([1])
+    expect(ids(evening, entry({ batchEndDate: '2026-12-16' }))).toEqual([1])
+  })
+  it('leaves out classes of completed and cancelled batches', () => {
+    expect(ids(evening, entry({ batchStatus: 'COMPLETED' }), entry({ batchStatus: 'CANCELLED' }))).toEqual([])
   })
 })
 

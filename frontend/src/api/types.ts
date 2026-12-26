@@ -163,6 +163,8 @@ export type TimetableEntry = {
   active: boolean
   batchName: string
   batchStatus: BatchStatus
+  batchStartDate: string
+  batchEndDate: string
   courseName: string | null
   trainerName: string | null
 }
