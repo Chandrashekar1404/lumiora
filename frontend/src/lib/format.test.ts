@@ -1,5 +1,5 @@
 import {
-  countLabel, formatInr, formatPercent, initials, localIsoDate, longDate, monthRanges, parseIsoDate, shortDate, shortDateTime,
+  countLabel, formatInr, formatInrShort, formatPercent, initials, localIsoDate, longDate, monthRanges, parseIsoDate, shortDate, shortDateTime,
 } from './format'
 
 describe('formatInr', () => {
@@ -75,5 +75,13 @@ describe('countLabel', () => {
   it('uses the singular only for one', () => {
     expect(countLabel(1, 'batch', 'batches')).toBe('1 batch')
     expect(countLabel(0, 'batch', 'batches')).toBe('0 batches')
+  })
+})
+
+describe('formatInrShort', () => {
+  it.each([
+    [0, '₹0'], [500, '₹500'], [33000, '₹33K'], [10500, '₹10.5K'], [1250000, '₹12.5L'], [310000, '₹3.1L'], [12000000, '₹1.2Cr'],
+  ])('%d is %s', (amount, text) => {
+    expect(formatInrShort(amount)).toBe(text)
   })
 })

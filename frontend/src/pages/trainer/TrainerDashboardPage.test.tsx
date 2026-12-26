@@ -39,7 +39,7 @@ afterEach(() => {
 
 it('shows the key figures and how many batches need attendance', async () => {
   open()
-  expect(await tile('Current and upcoming batches').findByText('2')).toBeInTheDocument()
+  expect(await tile('Open batches').findByText('2')).toBeInTheDocument()
   expect(tile('Students').getByText('34')).toBeInTheDocument()
   expect(tile('Upcoming exams').getByText('1')).toBeInTheDocument()
   expect(tile('Submissions to grade').getByText('7')).toBeInTheDocument()

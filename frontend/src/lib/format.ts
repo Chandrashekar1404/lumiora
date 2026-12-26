@@ -4,6 +4,15 @@ export function formatInr(amount: number): string {
   return inr.format(amount)
 }
 
+/** For tight spots such as chart labels: '₹33K', '₹12.5L' (lakh), '₹1.2Cr' (crore). */
+export function formatInrShort(amount: number): string {
+  const short = (n: number) => String(Math.round(n * 10) / 10)
+  if (amount >= 1e7) return `₹${short(amount / 1e7)}Cr`
+  if (amount >= 1e5) return `₹${short(amount / 1e5)}L`
+  if (amount >= 1e3) return `₹${short(amount / 1e3)}K`
+  return formatInr(amount)
+}
+
 export function formatPercent(value: number | null): string {
   return value === null ? '—' : `${value.toFixed(1)}%`
 }

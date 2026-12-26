@@ -24,3 +24,12 @@ it('draws flat bars when every value is zero', () => {
   expect(container.innerHTML).not.toContain('NaN')
   expect(container.querySelector('[data-month="Dec"]')).toHaveStyle({ height: '2px' })
 })
+
+it('draws the short amount but names and titles the bar with the full one', () => {
+  render(
+    <BarChart label="Collections" bars={[{ label: 'Dec', value: 1250000, display: '₹12,50,000', short: '₹12.5L', current: true }]} />,
+  )
+  expect(screen.getByRole('img', { name: 'Collections: Dec ₹12,50,000' })).toBeInTheDocument()
+  expect(screen.getByText('₹12.5L')).toBeInTheDocument()
+  expect(screen.getByTitle('Dec: ₹12,50,000')).toBeInTheDocument()
+})

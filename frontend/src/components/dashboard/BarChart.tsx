@@ -3,7 +3,8 @@ import { cn } from '../../lib/cn'
 // Tallest bar; the rest of the 180px plot holds the value label above it.
 const MAX_BAR_PX = 150
 
-export type Bar = { label: string; value: number; display: string; current: boolean }
+/** `short` replaces `display` above the bar when the full value would not fit. */
+export type Bar = { label: string; value: number; display: string; short?: string; current: boolean }
 
 /** One bar per month; only the current month gets the accent. */
 export function BarChart({ label, bars }: { label: string; bars: Bar[] }) {
@@ -16,7 +17,7 @@ export function BarChart({ label, bars }: { label: string; bars: Bar[] }) {
           const height = Math.max(2, Math.round((b.value / max) * MAX_BAR_PX))
           return (
             <div key={b.label} title={`${b.label}: ${b.display}`} className="flex h-[180px] flex-1 flex-col items-center justify-end gap-2">
-              <span className="text-xs tabular-nums text-ink-muted">{b.display}</span>
+              <span className="text-xs tabular-nums text-ink-muted">{b.short ?? b.display}</span>
               <div
                 data-month={b.label}
                 style={{ height }}

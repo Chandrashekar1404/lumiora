@@ -7,7 +7,7 @@ import { DashboardCard } from '../../components/dashboard/DashboardCard'
 import { KpiGrid } from '../../components/dashboard/KpiGrid'
 import { RecentPaymentsCard } from '../../components/dashboard/RecentPaymentsCard'
 import { PageHeader } from '../../components/PageHeader'
-import { dashboardSubtitle, formatInr, overdueAccountsText } from '../../lib/format'
+import { dashboardSubtitle, formatInr, formatInrShort, overdueAccountsText } from '../../lib/format'
 import { OverdueFeesCard } from './OverdueFeesCard'
 
 const feesPage = `${roleHome('ACCOUNTANT')}/fees`
@@ -42,7 +42,13 @@ export function AccountantDashboardPage() {
           {trend && (
             <BarChart
               label="Collections per month"
-              bars={trend.map(m => ({ label: m.label, value: m.amount, display: formatInr(m.amount), current: m.current }))}
+              bars={trend.map(m => ({
+                label: m.label,
+                value: m.amount,
+                display: formatInr(m.amount),
+                short: formatInrShort(m.amount),
+                current: m.current,
+              }))}
             />
           )}
         </DashboardCard>

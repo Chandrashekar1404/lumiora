@@ -30,8 +30,8 @@ export function TrainerDashboardPage() {
       <PageHeader title="Dashboard" subtitle={dashboardSubtitle(now, attendanceText(missing?.length))} />
       <KpiGrid
         tiles={[
-          // The backend counts upcoming batches too, so not "Active".
-          { label: 'Current and upcoming batches', pending, value: trainer?.activeBatches },
+          // Upcoming and ongoing batches; "Active" on the admin dashboard means ongoing only.
+          { label: 'Open batches', pending, value: trainer?.activeBatches },
           { label: 'Students', pending, value: trainer?.students },
           { label: 'Upcoming exams', pending, value: trainer?.upcomingExams },
           { label: 'Submissions to grade', pending, value: trainer?.submissionsToGrade },
