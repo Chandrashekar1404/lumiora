@@ -198,11 +198,23 @@ export type PaymentStatus = 'SUCCESS' | 'CANCELLED'
 export type Payment = {
   id: number
   receiptNumber: string
+  feeAccountId: number
   studentName: string
+  studentEmail: string
+  batchName: string
   amount: number
   paymentDate: string
   paymentMethod: PaymentMethod
+  referenceNumber: string | null
+  installmentNumber: number | null
+  notes: string | null
   status: PaymentStatus
+  recordedBy: string | null
+  /** Missing on older cancelled payments. */
+  cancelledAt: string | null
+  cancellationReason: string | null
+  /** Set when the payment came through the online gateway. */
+  gatewayPaymentId: string | null
 }
 
 export type PageResponse<T> = {
@@ -348,11 +360,26 @@ export type Lead = {
 /** GET /api/fees item (fields the frontend uses). */
 export type FeeAccount = {
   id: number
+  enrollmentId: number
   studentName: string
+  studentEmail: string
   batchName: string
-  dueDate: string
+  courseName: string | null
+  totalAmount: number
+  discountAmount: number
+  /** The total less the discount. */
+  payableAmount: number
+  amountPaid: number
   balanceAmount: number
+  dueDate: string | null
+  /** Works out from today's date, so it is not a status of its own. */
+  overdue: boolean
+  status: FeeStatus
+  /** False once cancelled. */
+  active: boolean
 }
+
+export type FeeStatus = 'PENDING' | 'PARTIALLY_PAID' | 'PAID' | 'CANCELLED'
 
 /** GET /api/courses item. Only admins see inactive ones. */
 export type Course = {

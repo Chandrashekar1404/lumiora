@@ -5966,6 +5966,7 @@ export interface operations {
                 studentId?: number;
                 batchId?: number;
                 overdue?: boolean;
+                search?: string;
                 organizationId?: number;
                 page?: number;
                 size?: number;
@@ -7202,6 +7203,7 @@ export interface operations {
                 status?: "SUCCESS" | "CANCELLED";
                 from?: string;
                 to?: string;
+                search?: string;
                 organizationId?: number;
                 page?: number;
                 size?: number;

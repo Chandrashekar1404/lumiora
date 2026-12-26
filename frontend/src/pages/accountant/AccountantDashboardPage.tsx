@@ -52,9 +52,9 @@ export function AccountantDashboardPage() {
             />
           )}
         </DashboardCard>
-        <OverdueFeesCard to={feesPage} />
+        <OverdueFeesCard to={`${feesPage}?status=OVERDUE`} />
       </div>
-      <RecentPaymentsCard today={now} to={feesPage} />
+      <RecentPaymentsCard today={now} to={`${feesPage}/payments`} />
     </div>
   )
 }

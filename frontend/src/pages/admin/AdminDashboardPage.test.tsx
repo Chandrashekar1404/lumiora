@@ -241,6 +241,6 @@ describe('recent payments', () => {
   it('links to fees and payments', async () => {
     stubDashboard()
     renderAt('/admin', signedIn('ADMIN'))
-    expect(await card().findByRole('link', { name: 'View all' })).toHaveAttribute('href', '/admin/fees')
+    expect(await card().findByRole('link', { name: 'View all' })).toHaveAttribute('href', '/admin/fees/payments')
   })
 })

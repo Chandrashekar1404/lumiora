@@ -35,7 +35,7 @@ export function AdminDashboardPage() {
       {/* Side by side only from the design's 1440px up: below that the payments table would be cut off. */}
       <div className="grid gap-4 min-[1440px]:grid-cols-[420fr_676fr]">
         <TodaysClassesCard now={now} to={`${home}/timetable`} />
-        <RecentPaymentsCard today={now} to={`${home}/fees`} />
+        <RecentPaymentsCard today={now} to={`${home}/fees/payments`} />
       </div>
     </div>
   )

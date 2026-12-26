@@ -12,7 +12,7 @@ import { StackedCell } from '../../components/StackedCell'
 import { Badge, Button, Card, Select, type Column } from '../../components/ui'
 import { activeOptions, knownValue } from '../../lib/activeFilter'
 import { cn } from '../../lib/cn'
-import { countLabel, formatInr } from '../../lib/format'
+import { countLabel, formatMoney } from '../../lib/format'
 import { useListParams } from '../../lib/useListParams'
 import { CourseFormDialog } from './CourseFormDialog'
 import { CourseTabs } from './CourseTabs'
@@ -32,7 +32,7 @@ export function CoursesPage() {
   const columns: Column<Course>[] = [
     { key: 'name', header: 'Course', render: c => <StackedCell main={c.name} sub={c.duration || 'No duration'} /> },
     { key: 'code', header: 'Code', width: 170, mono: true, render: c => c.code },
-    { key: 'fee', header: 'Fee', width: 120, align: 'right', render: c => (c.fee === null ? '—' : formatInr(c.fee)) },
+    { key: 'fee', header: 'Fee', width: 120, align: 'right', render: c => (c.fee === null ? '—' : formatMoney(c.fee)) },
   ]
   if (canManage) {
     columns.push(

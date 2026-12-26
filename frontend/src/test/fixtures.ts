@@ -1,4 +1,4 @@
-import type { Assignment, AssignmentSubmission, AttendanceRecord, Batch, Certificate, Course, DashboardOverview, Enrollment, Exam, ExamResult, Lead, LeadStats, Material, Organization, PageResponse, TimetableEntry, User } from '../api/types'
+import type { Assignment, AssignmentSubmission, AttendanceRecord, Batch, Certificate, Course, DashboardOverview, Enrollment, Exam, ExamResult, Lead, FeeAccount, LeadStats, Material, Organization, Payment, PageResponse, TimetableEntry, User } from '../api/types'
 
 /** A complete admin overview, as GET /api/dashboard/me returns it. */
 export const overview: DashboardOverview = {
@@ -92,6 +92,18 @@ export const makeMaterial = (extra: Partial<Material> = {}): Material => ({
 export const makeCertificate = (extra: Partial<Certificate> = {}): Certificate => ({
   id: 1, certificateNumber: 'LUM-2026-ABC123DEF456', issueDate: '2026-12-20', achievement: 'With distinction', enrollmentId: 1, studentId: 30,
   studentName: 'Meena Rao', studentEmail: 'meena@demo.in', courseName: 'Full Stack Java', batchName: 'Morning Batch', ...extra,
+})
+
+export const makeFee = (extra: Partial<FeeAccount> = {}): FeeAccount => ({
+  id: 5, enrollmentId: 1, studentName: 'Meena Rao', studentEmail: 'meena@demo.in', batchName: 'Morning Batch', courseName: 'Full Stack Java',
+  totalAmount: 36000, discountAmount: 1000, payableAmount: 35000, amountPaid: 5000, balanceAmount: 30000, dueDate: '2027-01-10', overdue: false,
+  status: 'PARTIALLY_PAID', active: true, ...extra,
+})
+
+export const makePayment = (extra: Partial<Payment> = {}): Payment => ({
+  id: 9, receiptNumber: 'RCPT-2026-000009', feeAccountId: 5, studentName: 'Meena Rao', studentEmail: 'meena@demo.in', batchName: 'Morning Batch',
+  amount: 5000, paymentDate: '2026-12-20', paymentMethod: 'UPI', referenceNumber: 'UPI-77', installmentNumber: 1, notes: null, status: 'SUCCESS',
+  recordedBy: 'Asha Accounts', cancelledAt: null, cancellationReason: null, gatewayPaymentId: null, ...extra,
 })
 
 /** `content` as one page of a longer list. */

@@ -31,6 +31,8 @@ import { MyExamsPage } from './pages/exams/MyExamsPage'
 import { ResultsPage } from './pages/exams/ResultsPage'
 import { EnrollmentsPage } from './pages/enrollments/EnrollmentsPage'
 import { MaterialsPage } from './pages/materials/MaterialsPage'
+import { FeePage } from './pages/fees/FeePage'
+import { FeesPage } from './pages/fees/FeesPage'
 import { LeadsPage } from './pages/leads/LeadsPage'
 import { TimetablePage } from './pages/timetable/TimetablePage'
 import { UsersPage } from './pages/users/UsersPage'
@@ -60,6 +62,8 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     enrollments: <EnrollmentsPage />,
     exams: <ExamsPage />,
     'exams/:examId/results': <ResultsPage />,
+    fees: <FeesPage />,
+    'fees/:feeId': <FeePage />,
     leads: <LeadsPage />,
     timetable: <TimetablePage />,
     users: <UsersPage />,
@@ -85,6 +89,10 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     courses: <CoursesPage />,
     'courses/batches': <BatchesPage />,
     leads: <LeadsPage />,
+  },
+  ACCOUNTANT: {
+    fees: <FeesPage />,
+    'fees/:feeId': <FeePage />,
   },
 }
 

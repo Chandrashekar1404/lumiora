@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { findOpenBatches } from '../api/batches'
 import { defaultDueDate } from '../lib/feeTerms'
-import { formatInr, localIsoDate } from '../lib/format'
+import { formatMoney, localIsoDate } from '../lib/format'
 import type { BatchTerms, TermValues } from '../lib/useBatchTerms'
 import type { FieldProps } from '../lib/useForm'
 import { Lookup } from './Lookup'
@@ -54,7 +54,7 @@ export function BatchTermsFields({ terms, courseId, form }: BatchTermsFieldsProp
                 />
               </div>
               {fee !== undefined && toPay !== undefined && toPay >= 0 && (
-                <p className="text-sm text-ink-muted tabular-nums">{`Course fee ${formatInr(fee)} · to pay ${formatInr(toPay)}`}</p>
+                <p className="text-sm text-ink-muted tabular-nums">{`Course fee ${formatMoney(fee)} · to pay ${formatMoney(toPay)}`}</p>
               )}
               {terms.feeFailed && <p className="text-sm text-ink-muted">Couldn't load the course fee, so the amount to pay isn't shown.</p>}
             </>
