@@ -60,8 +60,10 @@ public class FeeServiceImpl implements FeeService {
         if (enrollment.getStatus() == EnrollmentStatus.CANCELLED || enrollment.getStatus() == EnrollmentStatus.DROPPED) {
             throw new BadRequestException("Cannot create fees for a cancelled or dropped enrollment");
         }
-        if (feeAccountRepository.existsByEnrollment_IdAndOrganization_Id(
-                enrollment.getId(), enrollment.getOrganization().getId())) {
+        // A cancelled fee may be charged again: createForEnrollment reopens it.
+        if (feeAccountRepository.findByEnrollment_IdAndOrganization_Id(
+                        enrollment.getId(), enrollment.getOrganization().getId())
+                .filter(existing -> existing.getStatus() != FeeStatus.CANCELLED).isPresent()) {
             throw new ConflictException("A fee account already exists for this enrollment");
         }
 
