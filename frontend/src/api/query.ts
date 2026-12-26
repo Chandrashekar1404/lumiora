@@ -26,3 +26,9 @@ export function toOptions<T>(page: PageResponse<T> | undefined, isError: boolean
     hint: missing ? `Showing the first ${MAX_OPTIONS}. Ask for more if yours is missing.` : undefined,
   }
 }
+
+/** Adds the record's current value when it is not among the choices any more, e.g. a trainer who was deactivated. */
+export function withCurrent(options: Options['options'], id: number | null | undefined, label: string | null | undefined): Options['options'] {
+  if (!id || options.some(o => o.value === String(id))) return options
+  return [{ value: String(id), label: label ?? `#${id}` }, ...options]
+}

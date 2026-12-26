@@ -12,6 +12,7 @@ import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
 import { AccountantDashboardPage } from './pages/accountant/AccountantDashboardPage'
+import { BatchesPage } from './pages/courses/BatchesPage'
 import { CoursesPage } from './pages/courses/CoursesPage'
 import { CounselorDashboardPage } from './pages/counselor/CounselorDashboardPage'
 import { StudentDashboardPage } from './pages/student/StudentDashboardPage'
@@ -31,11 +32,11 @@ const dashboards: Record<Role, ReactNode> = {
   ACCOUNTANT: <AccountantDashboardPage />,
 }
 
-/** Menu pages that are built, by the path in `nav.ts`. The rest show a placeholder. */
+/** Pages that are built, by path: menu entries from `nav.ts` and pages below them. Other menu entries show a placeholder. */
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
   SUPER_ADMIN: { organizations: <OrganizationsPage />, users: <UsersPage /> },
-  ADMIN: { courses: <CoursesPage />, users: <UsersPage /> },
-  COUNSELOR: { courses: <CoursesPage /> },
+  ADMIN: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, users: <UsersPage /> },
+  COUNSELOR: { courses: <CoursesPage />, 'courses/batches': <BatchesPage /> },
 }
 
 function HomeRedirect() {
@@ -59,8 +60,9 @@ export function AppRoutes() {
           <Route key={role} element={<RequireRole roles={[role]} />}>
             <Route path={roleHome(role)} element={<AppShell />}>
               <Route index element={dashboards[role]} />
-              {allPaths(role).map(({ path, label }) => (
-                <Route key={path} path={path} element={modulePages[role]?.[path] ?? <ModulePlaceholder title={label} />} />
+              {Object.entries(modulePages[role] ?? {}).map(([path, page]) => <Route key={path} path={path} element={page} />)}
+              {allPaths(role).filter(({ path }) => !modulePages[role]?.[path]).map(({ path, label }) => (
+                <Route key={path} path={path} element={<ModulePlaceholder title={label} />} />
               ))}
               <Route path="notifications" element={<ModulePlaceholder title="Notifications" />} />
               <Route path="*" element={<NotFoundPage inline />} />

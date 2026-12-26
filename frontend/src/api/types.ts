@@ -246,6 +246,29 @@ export type Course = {
   active: boolean
 }
 
+/** GET /api/batches item. Dates are 'YYYY-MM-DD', times 'HH:mm:ss'. */
+export type Batch = {
+  id: number
+  name: string
+  code: string
+  description: string | null
+  startDate: string
+  endDate: string
+  schedule: string | null
+  startTime: string
+  endTime: string
+  capacity: number
+  enrolledCount: number
+  availableSeats: number
+  /** Set by hand: it does not follow the dates. */
+  status: BatchStatus
+  active: boolean
+  courseId: number
+  courseName: string
+  trainerId: number | null
+  trainerName: string | null
+}
+
 /** GET /api/organizations item. */
 export type Organization = {
   id: number
