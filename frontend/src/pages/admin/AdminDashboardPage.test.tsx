@@ -69,6 +69,21 @@ describe('KPI row', () => {
     expect(document.body.innerHTML).not.toContain('null%')
   })
 
+  it.each([
+    ['no records at all', {}],
+    ['only zero counts', { PRESENT: 0, ABSENT: 0 }],
+  ])('shows a dash instead of zero percent with %s', async (_case, attendanceLast30Days) => {
+    stubDashboard({ '/api/dashboard/me': withAdmin({ attendancePercentageLast30Days: 0, attendanceLast30Days }) })
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await tile('Attendance, last 30 days').findByText('—')).toBeInTheDocument()
+  })
+
+  it('still shows 0.0% when everyone really was absent', async () => {
+    stubDashboard({ '/api/dashboard/me': withAdmin({ attendancePercentageLast30Days: 0, attendanceLast30Days: { ABSENT: 4 } }) })
+    renderAt('/admin', signedIn('ADMIN'))
+    expect(await tile('Attendance, last 30 days').findByText('0.0%')).toBeInTheDocument()
+  })
+
   it('says it could not load and retries on request', async () => {
     const calls = stubDashboard({ '/api/dashboard/me': fail(500) })
     renderAt('/admin', signedIn('ADMIN'))

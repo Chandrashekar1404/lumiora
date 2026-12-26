@@ -12,6 +12,9 @@ export function KpiRow() {
   const admin = me.data?.admin
   const summary = finance.data?.summary
 
+  // With no attendance records the backend sends 0, which would read as "everyone was absent".
+  const hasAttendance = Object.values(admin?.attendanceLast30Days ?? {}).some(n => n > 0)
+
   const value = (pending: boolean, v: ReactNode | undefined) => (pending ? skeleton : (v ?? '—'))
 
   return (
@@ -21,7 +24,7 @@ export function KpiRow() {
         <StatTile label="Active batches" value={value(me.isPending, admin && (admin.batchesByStatus.ONGOING ?? 0))} />
         <StatTile
           label="Attendance, last 30 days"
-          value={value(me.isPending, admin && formatPercent(admin.attendancePercentageLast30Days))}
+          value={value(me.isPending, admin && formatPercent(hasAttendance ? admin.attendancePercentageLast30Days : null))}
         />
         <StatTile label="Overdue fees" value={value(finance.isPending, summary && formatInr(summary.overdueAmount))} />
       </div>
