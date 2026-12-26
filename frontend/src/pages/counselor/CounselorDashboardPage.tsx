@@ -39,7 +39,7 @@ export function CounselorDashboardPage() {
         onRetry={me.isError ? () => void me.refetch() : undefined}
       />
       <div className="grid gap-4 lg:grid-cols-2">
-        <FollowUpsCard today={now} to={leadsPage} />
+        <FollowUpsCard today={now} to={`${leadsPage}?view=due`} />
         <LeadPipelineCard leads={stats?.byStatus} subtitle="Your leads" to={leadsPage} query={me} />
       </div>
     </div>

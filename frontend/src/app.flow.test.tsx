@@ -32,7 +32,7 @@ it('after signing in, the user lands on the page they first asked for, not the d
   render(
     <QueryClientProvider client={testQueryClient()}>
     <AuthProvider>
-      <MemoryRouter initialEntries={['/admin/leads']}>
+      <MemoryRouter initialEntries={['/admin/reports']}>
         <AppRoutes />
         <Where />
       </MemoryRouter>
@@ -43,8 +43,8 @@ it('after signing in, the user lands on the page they first asked for, not the d
   await userEvent.type(screen.getByLabelText('Email'), 'x@y.z')
   await userEvent.type(screen.getByLabelText('Password'), 'secret123')
   await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-  await screen.findByRole('heading', { level: 1, name: 'Leads' })
-  expect(screen.getByTestId('where')).toHaveTextContent('/admin/leads')
+  await screen.findByRole('heading', { level: 1, name: 'Reports' })
+  expect(screen.getByTestId('where')).toHaveTextContent('/admin/reports')
 })
 
 function session(role: string, firstName: string) {
@@ -71,7 +71,7 @@ it.each([
   render(
     <QueryClientProvider client={testQueryClient()}>
       <AuthProvider>
-        <MemoryRouter initialEntries={['/admin/leads']}>
+        <MemoryRouter initialEntries={['/admin/reports']}>
           <AppRoutes />
           <Where />
         </MemoryRouter>

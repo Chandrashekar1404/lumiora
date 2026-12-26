@@ -15,12 +15,14 @@ type PagedListProps<T> = {
   setPage: (page: number, options?: { replace?: boolean }) => void
   /** What the rows are, as in "No users yet". */
   plural: string
+  /** Said instead of "No … yet" when an empty list is good news. */
+  emptyTitle?: string
   filtered: boolean
   onClearFilters: () => void
 }
 
 /** A paged table with its loading, failed, empty and "no match" states. */
-export function PagedList<T>({ query, columns, getRowKey, minWidth, page, setPage, plural, filtered, onClearFilters }: PagedListProps<T>) {
+export function PagedList<T>({ query, columns, getRowKey, minWidth, page, setPage, plural, emptyTitle, filtered, onClearFilters }: PagedListProps<T>) {
   const { data } = query
 
   // The last row of the last page is gone, e.g. deactivated while filtering by Active.
@@ -42,7 +44,7 @@ export function PagedList<T>({ query, columns, getRowKey, minWidth, page, setPag
           filtered ? (
             <EmptyState title={`No ${plural} match these filters`} action={<Button size="sm" variant="secondary" onClick={onClearFilters}>Clear filters</Button>} />
           ) : (
-            <EmptyState title={`No ${plural} yet`} />
+            <EmptyState title={emptyTitle ?? `No ${plural} yet`} />
           )
         }
       />

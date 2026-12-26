@@ -215,15 +215,23 @@ export type Assignment = {
 /** GET /api/assignment-submissions/me item; the reply holds only active submissions. */
 export type AssignmentSubmission = { id: number; assignmentId: number }
 
-/** GET /api/leads item (fields the frontend uses). */
+/** GET /api/leads item. */
 export type Lead = {
   id: number
   firstName: string
   lastName: string | null
-  phone: string | null
-  courseName: string | null
+  email: string | null
+  phone: string
+  notes: string | null
   followUpDate: string | null
   status: LeadStatus
+  source: LeadSource
+  courseId: number | null
+  courseName: string | null
+  counselorId: number | null
+  counselorName: string | null
+  convertedAt: string | null
+  lostReason: string | null
 }
 
 /** GET /api/fees item (fields the frontend uses). */

@@ -19,6 +19,7 @@ import { StudentDashboardPage } from './pages/student/StudentDashboardPage'
 import { SuperAdminDashboardPage } from './pages/superAdmin/SuperAdminDashboardPage'
 import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
 import { OrganizationsPage } from './pages/organizations/OrganizationsPage'
+import { LeadsPage } from './pages/leads/LeadsPage'
 import { UsersPage } from './pages/users/UsersPage'
 import { allPaths } from './shell/nav'
 import { AppShell } from './shell/AppShell'
@@ -35,8 +36,8 @@ const dashboards: Record<Role, ReactNode> = {
 /** Pages that are built, by path: menu entries from `nav.ts` and pages below them. Other menu entries show a placeholder. */
 const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
   SUPER_ADMIN: { organizations: <OrganizationsPage />, users: <UsersPage /> },
-  ADMIN: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, users: <UsersPage /> },
-  COUNSELOR: { courses: <CoursesPage />, 'courses/batches': <BatchesPage /> },
+  ADMIN: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, leads: <LeadsPage />, users: <UsersPage /> },
+  COUNSELOR: { courses: <CoursesPage />, 'courses/batches': <BatchesPage />, leads: <LeadsPage /> },
 }
 
 function HomeRedirect() {

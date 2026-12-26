@@ -1,16 +1,10 @@
+import { leadStatusLabel } from '../../api/leads'
 import type { LeadStatus } from '../../api/types'
 import { cn } from '../../lib/cn'
 import { EmptyState } from '../ui'
 import { DashboardCard, type CardQuery } from './DashboardCard'
 
-const STAGES: { status: LeadStatus; label: string }[] = [
-  { status: 'NEW', label: 'New' },
-  { status: 'CONTACTED', label: 'Contacted' },
-  { status: 'INTERESTED', label: 'Interested' },
-  // Not "Follow-up due": this counts the stage, whatever the follow-up date.
-  { status: 'FOLLOW_UP', label: 'Follow-up' },
-  { status: 'CONVERTED', label: 'Converted' },
-]
+const STAGES: LeadStatus[] = ['NEW', 'CONTACTED', 'INTERESTED', 'FOLLOW_UP', 'CONVERTED']
 
 type LeadPipelineCardProps = {
   leads?: Partial<Record<LeadStatus, number>>
@@ -23,7 +17,7 @@ type LeadPipelineCardProps = {
 
 export function LeadPipelineCard({ leads, subtitle, to, showConverted = false, query }: LeadPipelineCardProps) {
   const total = leads ? Object.values(leads).reduce((sum, n) => sum + (n ?? 0), 0) : 0
-  const counts = STAGES.map(s => ({ ...s, count: leads?.[s.status] ?? 0 }))
+  const counts = STAGES.map(status => ({ status, label: leadStatusLabel[status], count: leads?.[status] ?? 0 }))
   const max = Math.max(1, ...counts.map(c => c.count))
 
   return (
