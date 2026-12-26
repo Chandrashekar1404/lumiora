@@ -6,7 +6,7 @@ export type TabsProps = { label: string; items: { to: string; label: string; cur
 /** Links between sibling pages or views of one menu entry. */
 export function Tabs({ label, items }: TabsProps) {
   return (
-    <nav aria-label={label} className="flex gap-6 overflow-x-auto border-b border-line">
+    <nav aria-label={label} className="flex gap-6 border-b border-line">
       {items.map(item => (
         <Link
           key={item.to}

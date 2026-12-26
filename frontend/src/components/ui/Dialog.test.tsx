@@ -62,10 +62,12 @@ describe('ConfirmDialog', () => {
   })
 
   it('calls the action once on a double click, then closes', async () => {
-    const action = vi.fn(() => new Promise(resolve => setTimeout(resolve, 50)))
+    let finish = () => {}
+    const action = vi.fn(() => new Promise<void>(resolve => { finish = resolve }))
     const onClose = show(action)
     await userEvent.dblClick(screen.getByRole('button', { name: 'Deactivate' }))
     expect(action).toHaveBeenCalledTimes(1)
+    finish()
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
   })
 

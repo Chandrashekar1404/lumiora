@@ -68,6 +68,7 @@ type DialogFooterProps = {
   error: string | null
   busy: boolean
   submitLabel: string
+  cancelLabel?: string
   danger?: boolean
   onCancel: () => void
   /** Without it the button submits the surrounding form. */
@@ -75,12 +76,12 @@ type DialogFooterProps = {
 }
 
 /** The error line and buttons that end every dialog which sends something. */
-export function DialogFooter({ error, busy, submitLabel, danger, onCancel, onSubmit }: DialogFooterProps) {
+export function DialogFooter({ error, busy, submitLabel, cancelLabel = 'Cancel', danger, onCancel, onSubmit }: DialogFooterProps) {
   return (
     <>
       {error && <p role="alert" className="mb-4 text-sm text-danger">{error}</p>}
       <div className="flex justify-end gap-3">
-        <Button variant="secondary" disabled={busy} onClick={onCancel}>Cancel</Button>
+        <Button variant="secondary" disabled={busy} onClick={onCancel}>{cancelLabel}</Button>
         <Button type={onSubmit ? 'button' : 'submit'} variant={danger ? 'danger' : 'primary'} loading={busy} onClick={onSubmit}>
           {submitLabel}
         </Button>

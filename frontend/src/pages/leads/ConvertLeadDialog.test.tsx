@@ -147,11 +147,16 @@ it('asks for a missing email first, saves it, then continues', async () => {
 })
 
 it('a double click sends one request, and a refusal keeps the dialog open', async () => {
-  await start(makeLead(), { [`POST ${PATH}`]: refuse(409, 'A user with this email already exists') })
+  let finish = () => {}
+  await start(makeLead(), {
+    [`POST ${PATH}`]: () => new Promise(resolve => { finish = () => resolve(refuse(409, 'A user with this email already exists')) }),
+  })
   await open()
   await pickBatch(/Morning Batch/)
   put('Initial password', 'secret123')
   await userEvent.dblClick(dialog().getByRole('button', { name: 'Convert to student' }))
+  expect(sentBodies('POST', PATH)).toHaveLength(1)
+  finish()
   expect(await dialog().findByRole('alert')).toHaveTextContent('A user with this email already exists')
   expect(field('Initial password')).toHaveValue('secret123')
   expect(screen.queryByText(/is now a student/)).not.toBeInTheDocument()

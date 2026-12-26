@@ -123,6 +123,10 @@ it('cancelling explains what happens to the fee, then refreshes', async () => {
   await click('Change enrollment of Meena Rao')
   await press('Cancel enrollment')
   expect(dialog().getByText(/If nothing has been paid, the fee is cancelled too. A fee with payments is kept/)).toBeInTheDocument()
+  // Two buttons that both say "Cancel" would be a trap.
+  expect(dialog().getByText(/^Meena Rao, Morning Batch\./)).toBeInTheDocument()
+  expect(dialog().queryByRole('button', { name: 'Cancel' })).not.toBeInTheDocument()
+  expect(dialog().getByRole('button', { name: 'Go back' })).toBeInTheDocument()
   const before = calls.length
   await press('Cancel enrollment')
   expect(await screen.findByText('Cancelled the enrollment of Meena Rao')).toBeInTheDocument()

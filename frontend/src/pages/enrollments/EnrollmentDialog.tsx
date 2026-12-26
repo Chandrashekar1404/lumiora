@@ -18,7 +18,7 @@ export function EnrollmentDialog({ enrollment, onClose }: { enrollment: Enrollme
     {
       label: 'Mark as completed',
       danger: false,
-      description: `${studentName} has finished the course. This can't be changed back here, and their fee stays as it is.`,
+      description: "Use this when a student has finished the course. It can't be changed back here, and the fee stays as it is.",
       run: () => setEnrollmentStatus(id, 'COMPLETED'),
       done: `${studentName} has completed ${batchName}`,
     },
@@ -42,8 +42,9 @@ export function EnrollmentDialog({ enrollment, onClose }: { enrollment: Enrollme
     return (
       <ConfirmDialog
         title={`${chosen.label}?`}
-        description={chosen.description}
+        description={`${studentName}, ${batchName}. ${chosen.description}`}
         confirmLabel={chosen.label}
+        cancelLabel="Go back"
         danger={chosen.danger}
         onConfirm={async () => {
           await chosen.run()
