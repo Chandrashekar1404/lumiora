@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type {
-  DayOfWeek, EnrollmentReport, FinanceDashboard, PageResponse, Payment, Role, RoleDashboard, TimetableEntry,
+  DayOfWeek, EnrollmentReport, Exam, FinanceDashboard, PageResponse, Payment, Role, RoleDashboard, TimetableEntry,
 } from './types'
 import { api } from './client'
 import type { NavCountKey } from '../shell/nav'
@@ -89,5 +89,18 @@ export function usePaymentsTodayCount(today: Date) {
     queryKey: ['payments', 'today', d],
     queryFn: () => api<PageResponse<Payment>>(`/api/payments?from=${d}&to=${d}&status=SUCCESS&size=1`),
     select: page => page.totalElements,
+  })
+}
+
+/** The signed-in trainer's or student's exams still to come, soonest first: the same rule as the backend's counter. */
+export function useUpcomingExams(today: Date) {
+  const from = localIsoDate(today)
+  return useQuery({
+    queryKey: ['exams', 'me'],
+    queryFn: () => api<Exam[]>('/api/exams/me'),
+    select: exams =>
+      exams
+        .filter(e => e.active && e.status === 'SCHEDULED' && e.examDate >= from)
+        .sort((a, b) => a.examDate.localeCompare(b.examDate)),
   })
 }

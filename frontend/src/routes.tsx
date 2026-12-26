@@ -12,11 +12,13 @@ import { RoleHomePage } from './pages/RoleHomePage'
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage'
 import { LoginPage } from './pages/auth/LoginPage'
 import { ResetPasswordPage } from './pages/auth/ResetPasswordPage'
+import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
 import { allPaths } from './shell/nav'
 import { AppShell } from './shell/AppShell'
 
 const dashboards: Partial<Record<Role, ReactNode>> = {
   ADMIN: <AdminDashboardPage />,
+  TRAINER: <TrainerDashboardPage />,
 }
 
 function HomeRedirect() {

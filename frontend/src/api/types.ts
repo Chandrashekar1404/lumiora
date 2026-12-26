@@ -190,3 +190,13 @@ export type PageResponse<T> = {
 }
 
 export type EnrollmentReport = { totalEnrollments: number }
+
+/** GET /api/exams/me item (fields the frontend uses). `examDate` is 'YYYY-MM-DD'. */
+export type Exam = {
+  id: number
+  name: string
+  examDate: string
+  status: 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED'
+  active: boolean
+  batchName: string
+}
