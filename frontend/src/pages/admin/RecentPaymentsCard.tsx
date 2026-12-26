@@ -17,13 +17,14 @@ const methodLabel: Record<PaymentMethod, string> = {
 }
 
 const columns: Column<Payment>[] = [
-  { key: 'receipt', header: 'Receipt', render: p => p.receiptNumber, mono: true },
+  { key: 'receipt', header: 'Receipt', render: p => p.receiptNumber, mono: true, width: 152 },
   { key: 'student', header: 'Student', render: p => p.studentName },
-  { key: 'amount', header: 'Amount', render: p => formatInr(p.amount), align: 'right' },
-  { key: 'method', header: 'Method', render: p => methodLabel[p.paymentMethod] ?? p.paymentMethod },
+  { key: 'amount', header: 'Amount', render: p => formatInr(p.amount), align: 'right', width: 88 },
+  { key: 'method', header: 'Method', render: p => methodLabel[p.paymentMethod] ?? p.paymentMethod, width: 118 },
   {
     key: 'status',
     header: 'Status',
+    width: 122,
     render: p =>
       p.status === 'SUCCESS' ? <Badge status="success">Paid</Badge> : <Badge status="danger">Cancelled</Badge>,
   },
@@ -45,7 +46,7 @@ export function RecentPaymentsCard({ today }: { today: Date }) {
           rows={payments.data ?? []}
           getRowKey={p => p.id}
           loading={payments.isPending}
-          minWidth={520}
+          minWidth={600}
           empty={<EmptyState title="No payments yet" />}
         />
       )}
