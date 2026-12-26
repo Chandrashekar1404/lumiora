@@ -46,7 +46,7 @@ it('shows nothing protected while the session is loading', () => {
   renderAt('/admin', auth({ status: 'loading' }))
   expect(screen.queryByRole('heading', { name: 'Dashboard' })).not.toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Sign in to Lumiora' })).not.toBeInTheDocument()
-  expect(screen.getByRole('status')).toHaveTextContent('Loading')
+  expect(screen.getByText('Loading')).toHaveAttribute('role', 'status')
 })
 
 it('a student opening /admin sees the no-access page', () => {

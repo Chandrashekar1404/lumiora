@@ -5,12 +5,14 @@ export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
   hint?: string
   error?: string
+  /** For filter bars: the label is read out but not drawn. */
+  hideLabel?: boolean
   /** A small control shown inside the right edge, e.g. a show-password button. */
   trailing?: ReactNode
   ref?: Ref<HTMLInputElement>
 }
 
-export function Input({ label, hint, error, trailing, id, className, ...rest }: InputProps) {
+export function Input({ label, hint, error, hideLabel, trailing, id, className, ...rest }: InputProps) {
   const autoId = useId()
   const inputId = id ?? autoId
   const message = error ?? hint
@@ -18,7 +20,7 @@ export function Input({ label, hint, error, trailing, id, className, ...rest }: 
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={inputId} className="text-sm font-medium text-ink">
+      <label htmlFor={inputId} className={hideLabel ? 'sr-only' : 'text-sm font-medium text-ink'}>
         {label}
       </label>
       <div className="relative">
