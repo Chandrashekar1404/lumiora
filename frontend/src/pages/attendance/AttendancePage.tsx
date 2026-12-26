@@ -8,7 +8,8 @@ import { Card, EmptyState, Input, Select } from '../../components/ui'
 import { localIsoDate, shortDate } from '../../lib/format'
 import { useListParams } from '../../lib/useListParams'
 import { useUnsaved } from '../../lib/useUnsaved'
-import { AttendanceSheet, changedRows, type Marks } from './AttendanceSheet'
+import { AttendanceSheet } from './AttendanceSheet'
+import { changedRows, type Marks } from './marks'
 
 const FILTERS = ['batchId', 'date'] as const
 const noMarks: Marks = {}

@@ -6,22 +6,9 @@ import { Button, Card, Input, useToast } from '../../components/ui'
 import { cn } from '../../lib/cn'
 import { countLabel, longDate, parseIsoDate } from '../../lib/format'
 import { useSubmit } from '../../lib/useSubmit'
+import { changedRows, stored, type Mark, type Marks } from './marks'
 
 const statuses = Object.keys(attendanceLabel) as AttendanceStatus[]
-
-export type Mark = { status: AttendanceStatus | null; remarks: string }
-/** What was changed on the sheet and is not saved yet, by student. */
-export type Marks = Record<number, Mark>
-
-const stored = (row: SheetRow): Mark => ({ status: row.status, remarks: row.remarks ?? '' })
-
-/** The rows that differ from what is stored. */
-export function changedRows(rows: SheetRow[], marks: Marks): SheetRow[] {
-  return rows.filter(row => {
-    const mark = marks[row.studentId]
-    return mark?.status && (mark.status !== row.status || mark.remarks.trim() !== stored(row).remarks)
-  })
-}
 
 function countsText(marks: Mark[]): string {
   const missing = marks.filter(m => !m.status).length

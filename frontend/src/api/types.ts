@@ -217,14 +217,38 @@ export type PageResponse<T> = {
 
 export type EnrollmentReport = { totalEnrollments: number }
 
-/** GET /api/exams/me item (fields the frontend uses). `examDate` is 'YYYY-MM-DD'. */
+export type ExamStatus = 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED'
+
+/** GET /api/exams and /api/exams/me item (fields the frontend uses). `examDate` is 'YYYY-MM-DD'. */
 export type Exam = {
   id: number
   name: string
+  description: string | null
   examDate: string
-  status: 'SCHEDULED' | 'ONGOING' | 'COMPLETED' | 'CANCELLED'
+  maxMarks: number
+  status: ExamStatus
   active: boolean
+  batchId: number
   batchName: string
+  courseName: string | null
+}
+
+/** `percentage` and `grade` are worked out by the backend when marks are saved. */
+export type ExamResult = {
+  id: number
+  examId: number
+  examName: string
+  examDate: string
+  maxMarks: number
+  studentId: number
+  studentName: string
+  studentEmail: string
+  marks: number
+  percentage: number
+  grade: string
+  remarks: string | null
+  active: boolean
+  batchName: string | null
 }
 
 /** GET /api/assignments/me item (fields the frontend uses). `dueDate` is a local date-time without a zone. */

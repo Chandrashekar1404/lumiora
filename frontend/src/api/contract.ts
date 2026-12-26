@@ -45,6 +45,7 @@ export type Contract = [
   Check<Mismatch<T.Payment, Schemas['PaymentResponse']>>,
   Check<Mismatch<T.PageResponse<T.User>, Schemas['PageResponseUserResponse']>>,
   Check<Mismatch<T.EnrollmentReport, Schemas['EnrollmentReportResponse']>>,
+  Check<Mismatch<T.ExamResult, Schemas['ExamResultResponse']>>,
   Check<Mismatch<T.Exam, Schemas['ExamResponse']>>,
   Check<Mismatch<T.Assignment, Schemas['AssignmentResponse']>>,
   Check<Mismatch<T.AssignmentSubmission, Schemas['AssignmentSubmissionResponse']>>,
