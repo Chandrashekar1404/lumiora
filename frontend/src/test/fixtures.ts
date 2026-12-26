@@ -1,4 +1,4 @@
-import type { DashboardOverview, LeadStats } from '../api/types'
+import type { DashboardOverview, LeadStats, Organization, PageResponse, User } from '../api/types'
 
 /** A complete admin overview, as GET /api/dashboard/me returns it. */
 export const overview: DashboardOverview = {
@@ -20,3 +20,20 @@ export const leadStats: LeadStats = {
   followUpsDue: 3,
   conversionRate: 62.5,
 }
+
+/** One user of organization 1, as GET /api/users returns them. */
+export const makeUser = (extra: Partial<User> = {}): User => ({
+  id: 7, firstName: 'Asha', lastName: 'Reddy', fullName: 'Asha Reddy', email: 'asha@demo.in', phone: '9876543210',
+  role: 'TRAINER', status: 'ACTIVE', locked: false, organizationId: 1, organizationName: 'Demo Institute',
+  lastLoginAt: '2026-12-20T09:15:00', createdAt: '2026-11-01T10:00:00', ...extra,
+})
+
+export const makeOrganization = (extra: Partial<Organization> = {}): Organization => ({
+  id: 1, name: 'Demo Institute', code: 'DEMO', email: 'office@demo.in', phone: '0401234567', address: 'Hyderabad',
+  active: true, createdAt: '2026-10-01T10:00:00', ...extra,
+})
+
+/** `content` as one page of a longer list. */
+export const pageOf = <T>(content: T[], extra: Partial<PageResponse<T>> = {}): PageResponse<T> => ({
+  content, page: 0, size: 20, totalElements: content.length, totalPages: content.length ? 1 : 0, first: true, last: true, ...extra,
+})

@@ -1,4 +1,4 @@
-import { useOrganizations } from '../../api/superAdmin'
+import { useOrganizations } from '../../api/organizations'
 import type { Organization } from '../../api/types'
 import { DashboardCard } from '../../components/dashboard/DashboardCard'
 import { MAX_ROWS } from '../../components/dashboard/limits'

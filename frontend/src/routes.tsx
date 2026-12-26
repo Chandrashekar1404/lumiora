@@ -16,6 +16,7 @@ import { CounselorDashboardPage } from './pages/counselor/CounselorDashboardPage
 import { StudentDashboardPage } from './pages/student/StudentDashboardPage'
 import { SuperAdminDashboardPage } from './pages/superAdmin/SuperAdminDashboardPage'
 import { TrainerDashboardPage } from './pages/trainer/TrainerDashboardPage'
+import { UsersPage } from './pages/users/UsersPage'
 import { allPaths } from './shell/nav'
 import { AppShell } from './shell/AppShell'
 
@@ -26,6 +27,12 @@ const dashboards: Record<Role, ReactNode> = {
   STUDENT: <StudentDashboardPage />,
   COUNSELOR: <CounselorDashboardPage />,
   ACCOUNTANT: <AccountantDashboardPage />,
+}
+
+/** Menu pages that are built, by the path in `nav.ts`. The rest show a placeholder. */
+const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
+  SUPER_ADMIN: { users: <UsersPage /> },
+  ADMIN: { users: <UsersPage /> },
 }
 
 function HomeRedirect() {
@@ -50,7 +57,7 @@ export function AppRoutes() {
             <Route path={roleHome(role)} element={<AppShell />}>
               <Route index element={dashboards[role]} />
               {allPaths(role).map(({ path, label }) => (
-                <Route key={path} path={path} element={<ModulePlaceholder title={label} />} />
+                <Route key={path} path={path} element={modulePages[role]?.[path] ?? <ModulePlaceholder title={label} />} />
               ))}
               <Route path="notifications" element={<ModulePlaceholder title="Notifications" />} />
               <Route path="*" element={<NotFoundPage inline />} />

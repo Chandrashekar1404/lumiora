@@ -1,12 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { MAX_ROWS } from '../components/dashboard/limits'
 import { api } from './client'
-import type { AuditAction, AuditEntry, Organization, PageResponse } from './types'
-
-/** Every organization, active or not. */
-export function useOrganizations() {
-  return useQuery({ queryKey: ['organizations'], queryFn: () => api<Organization[]>('/api/organizations') })
-}
+import type { AuditAction, AuditEntry, PageResponse } from './types'
 
 /** The latest audit log entries, newest first. */
 export function useRecentActivity() {

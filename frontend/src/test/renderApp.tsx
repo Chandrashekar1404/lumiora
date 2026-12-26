@@ -27,7 +27,8 @@ export function testQueryClient() {
 }
 
 function Where() {
-  return <p data-testid="where">{useLocation().pathname}</p>
+  const { pathname, search } = useLocation()
+  return <p data-testid="where" data-search={search}>{pathname}</p>
 }
 
 /** Renders `ui` (default: the whole app's routes) at `path` with a fake auth context and a fresh query client. */
