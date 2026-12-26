@@ -1,6 +1,6 @@
 import {
   Award, BookOpen, Building2, CalendarDays, ChartColumn, ClipboardCheck, FileText, FolderOpen,
-  GraduationCap, LayoutDashboard, NotebookPen, Shield, UserPlus, Users, Wallet, type LucideIcon,
+  GraduationCap, LayoutDashboard, NotebookPen, Shield, TrendingUp, UserPlus, Users, Wallet, type LucideIcon,
 } from 'lucide-react'
 import type { Role } from '../api/types'
 
@@ -23,6 +23,7 @@ const item = {
   certificates: { label: 'Certificates', path: 'certificates', icon: Award },
   fees: { label: 'Fees & payments', path: 'fees', icon: Wallet },
   reports: { label: 'Reports', path: 'reports', icon: ChartColumn },
+  performance: { label: 'Performance', path: 'performance', icon: TrendingUp },
   users: { label: 'Users', path: 'users', icon: Users },
   auditLog: { label: 'Audit log', path: 'audit-log', icon: Shield },
   organizations: { label: 'Organizations', path: 'organizations', icon: Building2 },
@@ -38,14 +39,14 @@ const menus: Record<Role, NavGroup[]> = {
       items: [item.courses, item.enrollments, item.timetable, item.attendance, item.exams, item.certificates],
     },
     { label: 'Finance', items: [{ ...item.fees, count: 'overdueFees' }, item.reports] },
-    { label: 'Organization', items: [item.users, item.auditLog] },
+    { label: 'Organization', items: [item.users, item.performance, item.auditLog] },
   ],
   SUPER_ADMIN: [
     { label: 'Platform', items: [item.organizations, item.users, item.auditLog] },
     { label: 'Insights', items: [item.reports] },
   ],
-  TEAM_LEADER: [{ label: 'Admissions', items: [item.leads, item.courses] }],
-  TRAINER_QUALITY_MANAGER: [{ label: 'Academics', items: [item.courses, item.timetable] }],
+  TEAM_LEADER: [{ label: 'Admissions', items: [item.leads, item.courses, item.performance] }],
+  TRAINER_QUALITY_MANAGER: [{ label: 'Academics', items: [item.courses, item.timetable, item.performance] }],
   TRAINER: [
     { label: 'Teaching', items: [item.timetable, item.attendance, item.assignments, item.exams, item.materials] },
   ],

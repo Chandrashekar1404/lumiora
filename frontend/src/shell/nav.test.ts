@@ -12,7 +12,7 @@ it('the admin menu has the Figma entries in order', () => {
     'Leads',
     'Courses & batches', 'Enrollments', 'Timetable', 'Attendance', 'Exams & results', 'Certificates',
     'Fees & payments', 'Reports',
-    'Users', 'Audit log',
+    'Users', 'Performance', 'Audit log',
   ])
 })
 
@@ -23,8 +23,8 @@ it('the admin menu counts new leads and overdue fees', () => {
 })
 
 it.each([
-  ['TEAM_LEADER', ['Dashboard', 'Leads', 'Courses & batches']],
-  ['TRAINER_QUALITY_MANAGER', ['Dashboard', 'Courses & batches', 'Timetable']],
+  ['TEAM_LEADER', ['Dashboard', 'Leads', 'Courses & batches', 'Performance']],
+  ['TRAINER_QUALITY_MANAGER', ['Dashboard', 'Courses & batches', 'Timetable', 'Performance']],
 ] as const)('the %s menu has only their work', (role, labels) => {
   expect(navFor(role).flatMap(g => g.items.map(i => i.label))).toEqual(labels)
 })

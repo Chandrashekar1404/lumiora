@@ -11,6 +11,8 @@ export type Column<T> = {
   mono?: boolean
   /** Fixed width in px, padding included. Columns without one share what is left. */
   width?: number
+  /** Set on the column the rows are sorted by. */
+  sort?: 'ascending' | 'descending'
 }
 
 export type TableProps<T> = {
@@ -37,6 +39,7 @@ export function Table<T>({ columns, rows, getRowKey, empty, loading = false, min
               <th
                 key={col.key}
                 scope="col"
+                aria-sort={col.sort}
                 style={{ width: col.width }}
                 className={cn(
                   'px-3 py-2.5 text-xs font-medium text-ink-muted',

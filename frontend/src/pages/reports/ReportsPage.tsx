@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useOrganizations } from '../../api/organizations'
 import { useAuth } from '../../auth/authContext'
 import { PageHeader } from '../../components/PageHeader'
-import { Input, Select } from '../../components/ui'
+import { PeriodFields } from '../../components/PeriodFields'
+import { Select } from '../../components/ui'
 import { knownDate, knownId, knownValue } from '../../lib/activeFilter'
 import { shortDate } from '../../lib/format'
 import { periodOptions, periodRange, type DateRange, type Period } from '../../lib/periods'
@@ -36,13 +37,7 @@ export function ReportsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader title="Reports" subtitle={undated || backwards ? undefined : rangeText(range)} />
       <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Select label="Period" options={periodOptions} value={period} onChange={e => set('period', e.target.value === 'this-month' ? '' : e.target.value)} />
-        {period === 'custom' && (
-          <>
-            <Input label="From" type="date" value={custom.from} onChange={e => set('from', e.target.value)} />
-            <Input label="To" type="date" value={custom.to} error={backwards ? 'The end is before the start' : undefined} onChange={e => set('to', e.target.value)} />
-          </>
-        )}
+        <PeriodFields period={period} custom={custom} error={backwards ? 'The end is before the start' : undefined} set={set} />
         {isSuperAdmin && (
           <Select
             label="Organization"

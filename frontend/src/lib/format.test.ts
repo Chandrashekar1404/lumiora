@@ -1,5 +1,5 @@
 import {
-  countLabel, formatInr, formatInrShort, formatMoney, formatPercent, initials, localIsoDate, longDate, monthRanges, parseIsoDate, shortDate, shortDateTime,
+  countLabel, formatInr, formatMinutes, formatInrShort, formatMoney, formatPercent, initials, localIsoDate, longDate, monthRanges, parseIsoDate, shortDate, shortDateTime,
 } from './format'
 
 describe('formatInr', () => {
@@ -90,4 +90,8 @@ it('formatMoney keeps paise and leaves out empty ones', () => {
   expect(formatMoney(35000)).toBe('₹35,000')
   expect(formatMoney(1000.5)).toBe('₹1,000.50')
   expect(formatMoney(123456.05)).toBe('₹1,23,456.05')
+})
+
+it.each([[0, '0 min'], [45, '45 min'], [120, '2 h'], [200, '3 h 20 min']])('writes %i minutes as %s', (minutes, text) => {
+  expect(formatMinutes(minutes)).toBe(text)
 })

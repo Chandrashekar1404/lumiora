@@ -1,5 +1,6 @@
-import { screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { roleHome } from '../auth/roles'
 import { ok, stubApi } from '../test/api'
 import { leadStats, overview } from '../test/fixtures'
 import { renderAt, signedIn } from '../test/renderApp'
@@ -104,4 +105,17 @@ it("a trainer's shell never asks for finance figures", async () => {
   renderAt('/trainer', signedIn('TRAINER'))
   await screen.findByRole('link', { name: 'Notifications, 1 unread' })
   expect(calls).not.toContain('/api/dashboard/finance')
+})
+
+it.each([['COUNSELOR', 1], ['TEAM_LEADER', 0]] as const)('counts active time for a %s: %i report', async (role, reports) => {
+  vi.useFakeTimers()
+  try {
+    const calls = stubApi({})
+    renderAt(roleHome(role), signedIn(role))
+    fireEvent.keyDown(document.body)
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    expect(calls.filter(c => c === '/api/activity/ping')).toHaveLength(reports)
+  } finally {
+    vi.useRealTimers()
+  }
 })

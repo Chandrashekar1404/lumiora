@@ -93,3 +93,14 @@ it('links to the leads page', async () => {
   expect(await card('Follow-ups due').findByRole('link')).toHaveAttribute('href', '/counselor/leads?view=due')
   expect(card('Lead pipeline').getByRole('link')).toHaveAttribute('href', '/counselor/leads')
 })
+
+it('shows their own active time this month, latest day first', async () => {
+  open({
+    '/api/performance/counselors/1/activity?from=2026-12-01&to=2026-12-16': ok([
+      { date: '2026-12-15', minutes: 90, firstAt: '2026-12-15T09:00:00', lastAt: '2026-12-15T17:00:00' },
+      { date: '2026-12-16', minutes: 35, firstAt: '2026-12-16T09:00:00', lastAt: '2026-12-16T10:00:00' },
+    ]),
+  })
+  expect(await card('Your active time').findByText('This month · 2 h 5 min')).toBeInTheDocument()
+  expect(card('Your active time').getAllByRole('listitem')[0]).toHaveTextContent('16 Dec 2026, 09:00 to 10:0035 min')
+})

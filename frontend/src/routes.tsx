@@ -41,6 +41,8 @@ import { FeesPage } from './pages/fees/FeesPage'
 import { MyFeesPage } from './pages/fees/MyFeesPage'
 import { PaymentsPage } from './pages/fees/PaymentsPage'
 import { LeadsPage } from './pages/leads/LeadsPage'
+import { CounselorPerformancePage } from './pages/performance/CounselorPerformancePage'
+import { TrainerPerformancePage } from './pages/performance/TrainerPerformancePage'
 import { TimetablePage } from './pages/timetable/TimetablePage'
 import { UsersPage } from './pages/users/UsersPage'
 import { AppShell } from './shell/AppShell'
@@ -78,6 +80,8 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     'fees/:feeId': <FeePage />,
     'fees/payments': <PaymentsPage />,
     leads: <LeadsPage />,
+    performance: <CounselorPerformancePage />,
+    'performance/trainers': <TrainerPerformancePage />,
     timetable: <TimetablePage />,
     users: <UsersPage />,
   },
@@ -85,10 +89,12 @@ const modulePages: Partial<Record<Role, Record<string, ReactNode>>> = {
     courses: <CoursesPage />,
     'courses/batches': <BatchesPage />,
     leads: <LeadsPage />,
+    performance: <CounselorPerformancePage />,
   },
   TRAINER_QUALITY_MANAGER: {
     courses: <CoursesPage />,
     'courses/batches': <BatchesPage />,
+    performance: <TrainerPerformancePage />,
     timetable: <TimetablePage />,
   },
   TRAINER: {

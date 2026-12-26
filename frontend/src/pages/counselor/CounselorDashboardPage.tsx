@@ -6,6 +6,7 @@ import { KpiGrid } from '../../components/dashboard/KpiGrid'
 import { LeadPipelineCard } from '../../components/dashboard/LeadPipelineCard'
 import { PageHeader } from '../../components/PageHeader'
 import { countLabel, dashboardSubtitle, formatPercent } from '../../lib/format'
+import { ActiveTimeCard } from './ActiveTimeCard'
 import { FollowUpsCard } from './FollowUpsCard'
 
 const leadsPage = `${roleHome('COUNSELOR')}/leads`
@@ -41,6 +42,7 @@ export function CounselorDashboardPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <FollowUpsCard today={now} to={`${leadsPage}?view=due`} />
         <LeadPipelineCard leads={stats?.byStatus} subtitle="Your leads" to={leadsPage} query={me} />
+        <ActiveTimeCard today={now} />
       </div>
     </div>
   )

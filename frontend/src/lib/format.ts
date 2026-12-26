@@ -77,6 +77,14 @@ export function shortDateTime(iso: string): string {
   return `${dayMonth(parseIsoDate(iso))}, ${iso.slice(11, 16)}`
 }
 
+/** '3 h 20 min', '45 min', '2 h' */
+export function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours === 0) return `${rest} min`
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
+}
+
 export function countLabel(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`
 }

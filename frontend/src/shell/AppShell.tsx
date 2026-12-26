@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router'
 import { useMyDashboard, useNavCounts } from '../api/dashboard'
 import { useAuth } from '../auth/authContext'
+import { useActivityPing } from '../lib/useActivityPing'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 
@@ -12,6 +13,7 @@ export function AppShell() {
   // RequireRole sits above this route, so there is always a user here.
   const role = user!.role
   const counts = useNavCounts(role)
+  useActivityPing(role === 'COUNSELOR')
   const unread = useMyDashboard().data?.unreadNotifications ?? 0
   const [drawerOpen, setDrawerOpen] = useState(false)
 
